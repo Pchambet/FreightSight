@@ -13,12 +13,12 @@
     "e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
-    "@clerk/localizations": "^4.25.0",
-    "@clerk/nextjs": "^7.10.1",
+    "@clerk/localizations": "^4.29.2",
+    "@clerk/nextjs": "^7.12.2",
     "@sentry/nextjs": "^10.78.0",
-    "lucide-react": "^1.74.0",
-    "next": "16.4.6",
-    "next-intl": "^4.14.2",
+    "lucide-react": "^1.88.0",
+    "next": "16.5.1",
+    "next-intl": "^4.16.4",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -26,13 +26,13 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.4.6",
+    "eslint-config-next": "16.5.1",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
     "typescript": "^5"
