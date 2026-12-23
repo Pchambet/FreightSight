@@ -31,7 +31,7 @@ const PROCESSING = [
     data: "Adresse e-mail, nom, société, contenu du message ; pour l'essai « une facture, un coût rendu sous 24 h », les documents joints ; pour un rendez-vous, le créneau choisi.",
     why: "Répondre, organiser l'appel, réaliser l'essai demandé.",
     basis: "Intérêt légitime à répondre aux demandes professionnelles qui nous sont adressées (art. 6.1.f).",
-    keep: "3 ans à compter de votre dernier message, puis supprimé ; plus tôt sur simple demande.",
+    keep: "Documents joints pour l'essai : supprimés sept jours après notre réponse. Le reste de l'échange : 3 ans à compter de votre dernier message, puis supprimé. Plus tôt, dans les deux cas, sur simple demande.",
   },
   {
     when: "Vous visitez le site",

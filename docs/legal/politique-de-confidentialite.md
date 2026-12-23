@@ -27,7 +27,7 @@ personne nommée dans les documents d'un client s'adresse au client.
 
 | Situation | Données (source) | Base | Durée affichée (source) |
 |---|---|---|---|
-| E-mail ou rendez-vous | E-mail, nom, message, pièces jointes de l'essai « une facture, un coût rendu sous 24 h » (`site.quickCheckUrl`) ; créneau Cal.com (`NEXT_PUBLIC_BOOKING_URL`, `https://cal.com/pierre-chambet/20min` lu sur la production le 16/10/2026) | Intérêt légitime (6.1.f) | 3 ans après le dernier message du prospect (référentiel CNIL « gestion commerciale », voir README, non vérifié en source primaire) |
+| E-mail ou rendez-vous | E-mail, nom, message, pièces jointes de l'essai « une facture, un coût rendu sous 24 h » (`site.quickCheckUrl`) ; créneau Cal.com (`NEXT_PUBLIC_BOOKING_URL`, `https://cal.com/pierre-chambet/20min` lu sur la production le 16/10/2026) | Intérêt légitime (6.1.f) | Pièces jointes de l'essai : sept jours après la réponse, la promesse faite sur `/demo` et dans les premiers messages. Le reste : 3 ans après le dernier message du prospect (référentiel CNIL « gestion commerciale », voir README, non vérifié en source primaire) |
 | Visite du site | Journaux de Vercel (IP, page, navigateur) ; erreurs navigateur et serveur vers Sentry, `sendDefaultPii: false`, pas de replay (`frontend/src/instrumentation-client.ts`, `frontend/sentry.server.config.ts`) | Intérêt légitime (6.1.f) | Journaux : durée de Vercel (critère, pas de chiffre : non vérifiée pour l'offre souscrite). Erreurs : 90 jours au plus (offres Developer 30 j, Team/Business 90 j) |
 | Application | `users` : e-mail, nom, identifiant Clerk ; `memberships` : société et rôle ; `audit_log` : qui a fait quoi et quand (`backend/app/domain/models.py`) ; destinataires des alertes à l'activation de Resend | Intérêt légitime (6.1.f) : le contrat est conclu avec la société, pas avec l'utilisateur | Durée d'utilisation par la société, puis 30 jours (engagement déjà publié sur `/securite`) ; sauvegardes : 30 jours (quotidiennes) et 12 mois (mensuelles), `backend/app/ops/backup.py` `DAILY_KEPT = 30`, `MONTHLY_KEPT = 12` |
 
@@ -82,7 +82,8 @@ l'e-mail pour créer un compte (Clerk, connexion par e-mail ou Google) ; le rest
 - [À VÉRIFIER par Pierre] les points de la section « Non vérifié » du `README.md` qui touchent cette
   page : clé `EXTRACTION_API_KEY` absente en production, DSN Sentry en région UE, offre Sentry, durée
   des journaux Vercel, noms des cookies Clerk.
-- [À TENIR par Pierre] la purge des échanges prospects à 3 ans, et la suppression sous 30 jours
+- [À TENIR par Pierre] la suppression des factures reçues pour l'essai sept jours après la réponse (e-mails, copies
+  locales, corbeille), la purge des échanges prospects à 3 ans, et la suppression sous 30 jours
   (`python -m app.erase` et `docs/04_ops_railway_vercel.md` §9, pas encore joués en production).
 - Si la page devait exister en anglais : le site public n'a pas de version anglaise aujourd'hui, la page
   n'en a donc pas non plus.
