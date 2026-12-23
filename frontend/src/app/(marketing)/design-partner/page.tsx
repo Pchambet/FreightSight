@@ -92,7 +92,7 @@ export default function DesignPartnerPage() {
       </section>
 
       <div className="mt-10 print:mt-5 border-t border-slate-200 pt-5 print:pt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <div className="text-slate-700">Pierre Chambet, fondateur · <span className="text-slate-500">ancien intégrateur Odoo côté client</span></div>
+        <div className="text-slate-700">Pierre Chambet, fondateur · <span className="text-slate-500">ingénieur, seul sur le projet</span></div>
         <div className="flex flex-col items-end gap-1.5">
           <a href={site.bookingUrl} className="inline-flex items-center bg-slate-900 text-white font-medium py-2 px-4 rounded-md print:bg-white print:text-slate-900 print:border print:border-slate-300">Réserver 20 minutes</a>
           <a href={site.quickCheckUrl} className="print:hidden text-slate-500 hover:underline text-xs">Ou envoyez une facture transitaire : coût rendu sous 24&nbsp;h.</a>

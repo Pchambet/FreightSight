@@ -203,8 +203,8 @@ export default function LandingPage() {
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-start">
           <div className="w-14 h-14 rounded-full bg-slate-900 text-white flex items-center justify-center text-lg font-semibold shrink-0">PC</div>
           <div>
-            <div className="font-semibold text-slate-900">Pierre Chambet, fondateur <span className="font-normal text-slate-500">· ancien intégrateur Odoo côté client</span></div>
-            <p className="mt-2 text-sm text-slate-700 leading-relaxed max-w-2xl">Une PME qui importe fixe ses prix sur le FOB et découvre son coût réel par commande 30 à 60 jours plus tard, quand arrivent les factures du transitaire, de la douane et les surestaries. C&apos;est le problème que j&apos;ai vu de l&apos;intérieur, chez des clients Odoo, avant de le corriger avec FreightSight.</p>
+            <div className="font-semibold text-slate-900">Pierre Chambet, fondateur</div>
+            <p className="mt-2 text-sm text-slate-700 leading-relaxed max-w-2xl">Je suis ingénieur, et je construis FreightSight seul. Je ne viens pas du transport&nbsp;: je suis parti d&apos;une idée simple, une PME devrait savoir ce que lui coûte vraiment chaque article qu&apos;elle importe. C&apos;est pour cela que je cherche des importateurs prêts à me montrer de vrais dossiers, et à me dire franchement ce qui est juste et ce qui ne l&apos;est pas.</p>
           </div>
         </div>
       </section>
