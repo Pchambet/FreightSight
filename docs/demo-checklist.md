@@ -1,6 +1,6 @@
 # Check-list de démo et de recette humaine
 
-**Démo commerciale (15 min, valeur métier)** → voir [`demo-commercial.md`](demo-commercial.md).  
+**Démo commerciale (10 min, sans compte)** → voir [`demo-commercial.md`](demo-commercial.md).  
 Ce fichier = **recette technique Odoo** (sync, push, brouillon).
 
 Ce qui suit est **la partie que seule une personne peut vérifier** : le parcours dans le navigateur, avec

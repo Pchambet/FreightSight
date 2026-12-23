@@ -12,7 +12,7 @@ purchase-order line, in Decimal, to the cent, with the method written on each co
 ![Unit landed cost of two SKUs from the same container under three allocation policies](docs/figures/worked-example.png)
 
 > FastAPI + PostgreSQL back end, Next.js front end. Status: pre-alpha, built and maintained by one
-> person. The hosted site: [freight-sight-two.vercel.app](https://freight-sight-two.vercel.app).
+> person. Two-minute demo, no account (in French): [freight-sight-two.vercel.app/demo](https://freight-sight-two.vercel.app/demo).
 
 ## TL;DR
 

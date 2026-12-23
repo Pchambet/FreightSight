@@ -242,9 +242,10 @@ testeur, ou dès que ces dates sont loin :
 
 ```bash
 python3 docs/demo/kit-testeur/generate_kit.py     # Google Chrome imprime les PDF
-cd backend && uv run pytest tests/test_tester_kit.py
+cd backend && WRITE_DEMO_STORY=1 uv run pytest tests/test_tester_kit.py tests/test_public_demo.py
 ```
 
 Les montants ne dépendent pas de la date ; `backend/tests/test_tester_kit.py` charge ces fichiers par
 l'API, vérifie chaque chiffre cité ici, et que les fichiers sont bien ceux que le script écrit pour le
-jour indiqué dans l'encadré.
+jour indiqué dans l'encadré. La démo publique (`/demo`) raconte ces mêmes données : la seconde ligne réécrit aussi
+ses chiffres, à committer avec le kit.
