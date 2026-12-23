@@ -32,7 +32,7 @@ export default function MarginStep({ tour, shown, onShow }: { tour: Tour; shown:
           <div className="flex items-end justify-between gap-4">
             <div aria-live="polite">
               <div className="text-sm text-slate-600">{shown ? "Marge réelle, toutes factures reçues" : "Marge selon votre coefficient"}</div>
-              <div className={`mt-1 text-6xl font-semibold tracking-tight figure-proportional sm:text-7xl ${shown ? "text-red-700" : "text-slate-900"}`}>
+              <div className={`mt-1 text-5xl font-semibold tracking-tight figure-proportional min-[380px]:text-6xl sm:text-7xl ${shown ? "text-red-700" : "text-slate-900"}`}>
                 {percent(shown ? tour.chair.margin_real_pct : believed)}
               </div>
               <div className="mt-2 text-base text-slate-600">

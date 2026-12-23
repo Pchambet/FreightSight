@@ -20,7 +20,8 @@ export default function DemoAuditPage() {
         <div className="mx-auto flex h-14 max-w-[56rem] items-center justify-between gap-3 px-4">
           <Link href="/demo#anomalies" className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-slate-900"><ArrowLeft className="h-4 w-4" aria-hidden />Revenir à la démo</Link>
           <div className="flex items-center gap-3">
-            <PrintButton label="Imprimer" />
+            {/* On a phone the row has room for the way back and the next step, not for a printer. */}
+            <div className="hidden sm:block"><PrintButton label="Imprimer" /></div>
             <Link href="/demo#vous" className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700">Le même sur vos factures</Link>
           </div>
         </div>
