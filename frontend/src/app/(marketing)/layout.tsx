@@ -36,7 +36,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-2 text-sm">
             <AccountLink className="hidden lg:inline-flex px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900" />
-            <a href={site.bookingUrl} className="inline-flex items-center whitespace-nowrap bg-slate-900 hover:bg-slate-800 text-white font-medium py-1.5 px-2.5 sm:px-3.5 rounded-md">Réserver 20 minutes</a>
+            <a href={site.bookingUrl} className="inline-flex items-center whitespace-nowrap bg-slate-900 hover:bg-slate-800 text-white font-medium py-1.5 px-3.5 rounded-md">Réserver<span className="hidden sm:inline">&nbsp;20 minutes</span></a>
             <MobileNav items={NAV} />
           </div>
         </div>

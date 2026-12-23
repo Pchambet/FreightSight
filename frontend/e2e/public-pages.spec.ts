@@ -284,7 +284,8 @@ test("the demo's audit is the customer's own document, and leads back to a next 
   await expect(page.getByRole("link", { name: "Envoyer une facture" })).toBeVisible();
 });
 
-for (const width of [360, 390, 768, 1024]) {
+// 320 px is below any phone it must fit: fonts are a few pixels wider on some systems than on others.
+for (const width of [320, 360, 390, 768, 1024]) {
   test(`no public page scrolls sideways at ${width} px`, async ({ page }) => {
     // The landing page was 84 px wider than a phone, and 94 px wider than a tablet, until 23 December 2026.
     await page.setViewportSize({ width, height: 844 });
