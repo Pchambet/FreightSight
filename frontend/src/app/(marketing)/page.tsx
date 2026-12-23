@@ -46,10 +46,8 @@ export default function LandingPage() {
     <main>
       <div className={`${frame} pb-6 pt-6 sm:pb-10 sm:pt-10`}>
         <h1 className="font-display text-[clamp(2.75rem,8.2vw,7rem)] leading-[0.95]">Retrouvez votre marge</h1>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 sm:mt-6">
-          <p className="max-w-[46ch] text-lg leading-snug sm:text-xl">FreightSight lit les factures de votre transitaire et calcule ce que chaque article importé vous rapporte vraiment.</p>
-          <Link href="/demo" className={primaryButton}>Voir la démo</Link>
-        </div>
+        <p className="mt-4 max-w-[46ch] text-lg leading-snug sm:mt-6 sm:text-xl">FreightSight lit les factures de votre transitaire et calcule ce que chaque article importé vous rapporte vraiment.</p>
+        <Link href="/demo" className={`${primaryButton} mt-4 sm:mt-6`}>Voir la démo</Link>
       </div>
       <BeforeAfter />
 
