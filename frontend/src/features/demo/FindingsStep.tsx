@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { eur } from "./format";
-import Step, { primaryButton } from "./Step";
+import { primaryButton } from "@/features/marketing/styles";
+import Step from "./Step";
 import type { Tour } from "./story";
 
 /** What the quarter's invoices hide, each as a question to put to someone, never as a promised saving. */

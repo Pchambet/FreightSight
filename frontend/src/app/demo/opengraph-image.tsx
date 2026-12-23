@@ -5,5 +5,5 @@ export const size = ogImageSize;
 export const contentType = ogImageContentType;
 
 export default function Image() {
-  return renderOgImage("Cette chaise importée se vend 39 €. Combien gagnez-vous vraiment dessus ?", "Démo, 2 minutes, sans compte");
+  return renderOgImage("Cette chaise se vend 39 €. Que gagnez-vous dessus ?", "Démo, 2 minutes, sans compte");
 }

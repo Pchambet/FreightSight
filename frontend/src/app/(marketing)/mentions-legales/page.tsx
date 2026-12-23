@@ -20,8 +20,7 @@ export default function LegalNoticePage() {
   const { publisher, hosts } = site;
   return (
     <main className={prose.main}>
-      <div className={prose.eyebrow}>Mentions légales</div>
-      <h1 className={prose.h1}>Qui publie ce site, et qui l&apos;héberge.</h1>
+      <h1 className={prose.h1}>Mentions légales</h1>
 
       <h2 className={prose.h2}>Éditeur</h2>
       <ul className="mt-3 space-y-1 text-slate-700">

@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* No messages at the root: the public site, the sign-in pages and a shared report render their
             words on the server, and shipping the whole dictionary (about 120 kB) to an anonymous visitor
             would only make those pages heavier. The application's own layout provides the messages its
-            client components use; a client component outside it brings its own (see ProductShowcase). */}
+            client components use; a client component outside it brings its own. */}
         <NextIntlClientProvider messages={null}>
           <ClerkProvider nonce={nonce} localization={clerkLocalization(locale)} taskUrls={{ "choose-organization": "/choose-organization" }} afterSignOutUrl="/">
             {children}

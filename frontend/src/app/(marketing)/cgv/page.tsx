@@ -21,8 +21,8 @@ export default function TermsPage() {
   const { publisher } = site;
   return (
     <main className={prose.main}>
-      <div className={prose.eyebrow}>Conditions générales de vente · applicables à compter du {site.termsEffectiveDate}</div>
       <h1 className={prose.h1}>Conditions générales de vente.</h1>
+      <p className={prose.updated}>Conditions générales de vente, applicables à compter du {site.termsEffectiveDate}.</p>
 
       <h2 className={prose.h2}>1. Parties et champ d&apos;application</h2>
       <p className={prose.p}>Ces conditions s&apos;appliquent à toute vente du service FreightSight par {publisher.legalName}, {publisher.legalForm}, SIREN {publisher.siren}, {publisher.address} (« FreightSight »), à un client professionnel (« le Client »). Le service est réservé aux professionnels ; il n&apos;est pas proposé aux consommateurs. Les conditions particulières d&apos;un devis ou d&apos;un bon de commande accepté prévalent sur ces conditions générales.</p>

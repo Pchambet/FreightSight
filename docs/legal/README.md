@@ -62,8 +62,7 @@ Dans les brouillons de contrats, les seuls `[À COMPLÉTER]` d'identité restant
 2. **CGV** (`cgv.md`) : plafond de responsabilité (proposé : 12 mois de sommes payées), délai de
    paiement (proposé : 30 jours date de facture), abonnement mensuel résiliable en fin de mois,
    suspension 15 jours après mise en demeure. Ce sont des propositions prudentes, pas des obligations.
-3. **Prix HT** : la grille de la page d'accueil (299 / 499 / 999 € par mois) n'indique pas « HT ». Pour
-   une vente B2B, l'écrire (diagnostic D7-F10).
+3. **Prix HT** : écrit sous la grille de la page d'accueil depuis le 23 décembre 2026 (diagnostic D7-F10).
 4. **DPA** (`dpa-article-28.md`) : délai de notification d'une violation (proposé : 48 h) et conditions
    d'audit (proposées : préavis 30 jours, une fois par an, aux frais du client).
 5. **Accord de pilote** : prix de l'audit (490 à 990 € HT), seuils de succès, prix cible après pilote.

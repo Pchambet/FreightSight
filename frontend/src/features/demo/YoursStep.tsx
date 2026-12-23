@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 import { site } from "@/lib/site";
-import { count, eur } from "./format";
-import Step, { primaryButton, quietButton } from "./Step";
+import { onDarkButton, primaryButton } from "@/features/marketing/styles";
+import { count, eur, wholeNumber } from "./format";
+import Step from "./Step";
 
 const DEFAULT_PURCHASES = 1_000_000;
 
-/** An amount as people type or paste it: "1 000 000", "1.000.000", "1000000,50" (the cents are dropped). */
-const amount = (typed: string) => Number(typed.replace(/[.,]\d{1,2}$/, "").replace(/\D/g, ""));
 const grouped = (n: number) => (n ? count(n) : "");
 
 /** From the made-up importer to the visitor: what a small gap weighs on their purchases, and one next step. */
 export default function YoursStep() {
   const [typed, setTyped] = useState(grouped(DEFAULT_PURCHASES));
   const [copied, setCopied] = useState(false);
-  const purchases = amount(typed);
+  const purchases = wholeNumber(typed);
 
   async function copyAddress() {
     try {
@@ -35,7 +34,7 @@ export default function YoursStep() {
           <p className="mt-3 text-lg leading-relaxed text-slate-300">Vous recevez le coût réel de chaque article avant la fin du jour ouvré suivant. C&apos;est gratuit, et vos fichiers sont supprimés sept jours après.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={site.quickCheckUrl} className={primaryButton}>Envoyer une facture</a>
-            <a href={site.bookingUrl} className={quietButton}>Réserver 20 minutes</a>
+            <a href={site.bookingUrl} className={onDarkButton}>Réserver 20 minutes</a>
           </div>
           <p className="mt-6 text-sm text-slate-300">
             Ou écrivez à <span className="select-all font-medium text-white">{site.contactEmail}</span>{" "}

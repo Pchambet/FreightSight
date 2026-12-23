@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Chair from "./Chair";
 import { eur, percent, ratio } from "./format";
-import Step, { primaryButton } from "./Step";
+import { primaryButton } from "@/features/marketing/styles";
+import Step from "./Step";
 import type { Tour } from "./story";
 
 /** The hook: a price everybody can picture, a margin the visitor commits to, then the real one. */
@@ -26,7 +27,7 @@ export default function MarginStep({ tour, shown, onShow }: { tour: Tour; shown:
 
   return (
     <Step
-      title={<>Cette chaise se vend {eur(price)}. Combien gagnez-vous dessus&nbsp;?</>}
+      title={<>Cette chaise se vend {eur(price)}. Combien <span className="whitespace-nowrap">gagnez-vous</span> dessus&nbsp;?</>}
       stage={
         <div className="rounded-2xl bg-slate-100 p-5 sm:p-8">
           <div className="flex items-end justify-between gap-4">

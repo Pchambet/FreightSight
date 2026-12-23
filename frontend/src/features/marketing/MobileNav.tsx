@@ -30,19 +30,19 @@ export default function MobileNav({ items }: { items: NavItem[] }) {
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-        className="p-2 -mr-2 rounded-md text-slate-600 hover:bg-slate-100"
+        className="-mr-2 rounded-sm p-2 text-slate-900 hover:bg-slate-100"
       >
         {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
       {open && (
-        <div id="mobile-nav-panel" className="absolute inset-x-0 top-14 border-b border-slate-200 bg-white shadow-sm">
-          <nav className="max-w-6xl mx-auto px-5 py-3 flex flex-col text-sm">
+        <div id="mobile-nav-panel" className="absolute inset-x-0 top-16 bg-white shadow-pop">
+          <nav aria-label="Menu" className="flex flex-col px-5 pb-6 pt-2 text-xl font-medium sm:px-8">
             {items.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="px-2 py-2.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="py-3 text-slate-900 hover:text-blue-700">
                 {n.label}
               </Link>
             ))}
-            <AccountLink onClick={() => setOpen(false)} className="px-2 py-2.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900" />
+            <AccountLink onClick={() => setOpen(false)} className="py-3 text-slate-900 hover:text-blue-700" />
           </nav>
         </div>
       )}

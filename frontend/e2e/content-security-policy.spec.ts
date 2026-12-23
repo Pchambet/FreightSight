@@ -30,7 +30,7 @@ async function watchViolations(page: Page) {
   return async () => [...logged, ...(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp))];
 }
 
-const PAGES = ["/?preview=1", "/demo", "/demo/audit", "/securite", "/design-partner", "/confidentialite", "/sign-in", "/sign-up", "/this-does-not-exist", `/r/${"x".repeat(43)}`];
+const PAGES = ["/?preview=1", "/demo", "/demo/audit", "/surestaries", "/securite", "/design-partner", "/confidentialite", "/sign-in", "/sign-up", "/this-does-not-exist", `/r/${"x".repeat(43)}`];
 
 for (const path of PAGES) {
   test(`${path} sends a nonce-based policy and breaks none of its rules`, async ({ page }) => {

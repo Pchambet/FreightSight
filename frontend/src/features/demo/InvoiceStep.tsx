@@ -1,6 +1,7 @@
 import { Ban, Check } from "lucide-react";
 import { eur } from "./format";
-import Step, { primaryButton, quietButton } from "./Step";
+import { primaryButton, quietButton } from "@/features/marketing/styles";
+import Step from "./Step";
 import type { Tour } from "./story";
 
 /** What has been done with the invoice so far, in order. */

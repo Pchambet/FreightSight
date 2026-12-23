@@ -5,6 +5,14 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* The public site's headings (lib/displayFont.ts), a little wider than the text they lead. */
+@utility font-display {
+  font-family: var(--font-archivo), var(--font-geist-sans), sans-serif;
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
 /*
  * Design tokens. Two families, both usable as ordinary Tailwind colours (`bg-navy-900`,
  * `fill-viz-freight`, `text-ink-muted`):
@@ -63,6 +71,40 @@ body {
 /* Big standalone figures read loose with equal-width digits; tables and axes keep them. */
 .figure-proportional {
   font-variant-numeric: proportional-nums;
+}
+
+/*
+ * Motion tied to the scroll, on the public pages. It only moves what is already there: a browser without
+ * scroll-driven animations, or a visitor who asked for less motion, sees the finished page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-rise {
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    .scroll-grow {
+      transform-origin: left;
+      animation: scroll-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .scroll-drift {
+      animation: scroll-drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes scroll-rise {
+  from { transform: translateY(28px); }
+}
+@keyframes scroll-grow {
+  from { transform: scaleX(0.35); }
+}
+@keyframes scroll-drift {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

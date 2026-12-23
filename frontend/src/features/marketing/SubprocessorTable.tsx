@@ -3,9 +3,9 @@ import type { Subprocessor } from "@/features/marketing/subprocessors";
 
 export default function SubprocessorTable({ label, rows, className }: { label: string; rows: Subprocessor[]; className?: string }) {
   return (
-    <ScrollRegion label={label} className={`rounded-lg border border-slate-200 ${className ?? ""}`}>
-      <table className="min-w-full text-sm">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+    <ScrollRegion label={label} className={`rounded-sm border border-slate-200 lg:-mx-16 xl:-mx-40 ${className ?? ""}`}>
+      <table className="w-full min-w-[52rem] text-sm">
+        <thead className="bg-slate-50 text-slate-700">
           <tr>
             <th className="text-left px-4 py-2.5">Fournisseur</th>
             <th className="text-left px-4 py-2.5">Rôle</th>

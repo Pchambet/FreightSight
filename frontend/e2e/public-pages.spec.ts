@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import story from "../src/features/demo/story.json";
 import { site } from "../src/lib/site";
 
 /** Offline by construction: anything that is not the local server fails fast instead of hanging. */
@@ -28,6 +29,7 @@ const PUBLIC_PAGES = [
   { path: "/securite", name: "security" },
   { path: "/design-partner", name: "design partner one-pager" },
   { path: "/demo", name: "demo" },
+  { path: "/surestaries", name: "demurrage calculator" },
 ];
 
 for (const { path, name } of PUBLIC_PAGES) {
@@ -85,12 +87,14 @@ test("the legal notice and the terms exist only once their identity fields are f
 });
 
 test("the demurrage calculator computes and reads its state from the URL", async ({ page }) => {
-  await page.goto("/?preview=1");
-  const total = page.locator("#calculateur .tabular-nums").first(); // the headline figure
+  await page.goto("/surestaries");
+  const total = page.getByTestId("demurrage-total");
   await expect(page.locator("#dd-port")).toHaveValue("ANR");
 
   // Le Havre, 2 containers, 8 days: 5 x 55 + 3 x 85 = 530 each, 1060 in total.
-  await page.goto("/?preview=1&port=LEH&c=2&d=8");
+  // The calculator was a section of the home page: a link shared then still opens on its figures.
+  await page.goto("/?port=LEH&c=2&d=8");
+  await expect(page).toHaveURL(/\/surestaries\?port=LEH&c=2&d=8$/);
   await expect(page.locator("#dd-port")).toHaveValue("LEH");
   await expect(page.locator("#dd-c")).toHaveValue("2");
   await expect(total).toHaveText(/1\D?060/);
@@ -112,6 +116,33 @@ test("the demurrage calculator computes and reads its state from the URL", async
   await expect(total).toHaveText(/1\D?660/);
 });
 
+test("the home page's calculator gives the engine's own coefficients, and says what a visitor's figures lack", async ({ page }) => {
+  const fr = (n: string | number, digits = 2) => Number(n).toFixed(digits).replace(".", ",");
+  const { chairs, tables } = story.tour.boxes;
+  await page.goto("/");
+  const real = page.getByTestId("real-coefficient");
+  const calculator = page.locator("#calcul");
+  await expect(real).toHaveText(fr(chairs.coefficient));
+  await calculator.getByRole("button", { name: "Une table en teck" }).click();
+  await expect(real).toHaveText(fr(tables.coefficient));
+  await expect(calculator.getByRole("img")).toHaveAttribute("aria-label", /180 pièces/);
+
+  // Half the chairs in the box: each carries twice the freight.
+  await calculator.getByRole("button", { name: "Une chaise" }).click();
+  const pieces = page.getByLabel("Pièces dans le conteneur");
+  await pieces.fill("260");
+  await expect(real).toHaveText("1,85"); // 1 + (3520 + 875 + 2.7 % of (5460 + 3520)) / 5460
+  await expect(calculator).toContainText("il vous manque");
+  await page.getByLabel("Votre coefficient actuel").fill("2.1"); // a dot is read like a comma
+  await expect(calculator).toContainText("de trop par pièce");
+
+  await pieces.fill("");
+  await expect(calculator).toContainText("Il manque une valeur");
+  await expect(pieces).toHaveAttribute("aria-invalid", "true");
+  await pieces.fill("12 000");
+  await expect(calculator).toContainText("un carré pour 10 pièces");
+});
+
 test("the sign-in page renders and the app board redirects to it", async ({ page }) => {
   const signIn = await page.goto("/sign-in");
   expect(signIn?.status()).toBe(200);
@@ -129,6 +160,7 @@ test("robots.txt keeps the application out of search engines", async ({ request 
   expect(body).toContain("Disallow: /containers");
   expect(body).toContain("Allow: /securite");
   expect(body).toContain("Allow: /demo");
+  expect(body).toContain("Allow: /surestaries");
 });
 
 test("sitemap.xml lists the public pages (it used to 307 to /sign-in)", async ({ request }) => {
@@ -139,6 +171,7 @@ test("sitemap.xml lists the public pages (it used to 307 to /sign-in)", async ({
   expect(body).toContain("/securite</loc>");
   expect(body).toContain("/design-partner</loc>");
   expect(body).toContain("/demo</loc>");
+  expect(body).toContain("/surestaries</loc>");
   expect(body).toContain("/confidentialite</loc>");
   expect(body.includes("/mentions-legales</loc>")).toBe(site.legalNoticePublished);
   expect(body.includes("/cgv</loc>")).toBe(site.termsPublished);
@@ -167,7 +200,7 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
   // previews (seen on production, 18 Sept 2026). The middleware marks every response it handles with
   // x-clerk-auth-status. Asked the way a crawler asks: a browser's Accept, no cookie.
   const asCrawler = { headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, maxRedirects: 0 };
-  const pages = ["/", "/demo", "/securite", "/design-partner"];
+  const pages = ["/", "/demo", "/surestaries", "/securite", "/design-partner"];
   const images: string[] = [];
   for (const path of pages) {
     const html = await (await request.get(path, asCrawler)).text();
@@ -289,7 +322,7 @@ for (const width of [320, 360, 390, 768, 1024]) {
   test(`no public page scrolls sideways at ${width} px`, async ({ page }) => {
     // The landing page was 84 px wider than a phone, and 94 px wider than a tablet, until 23 December 2026.
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ["/", "/demo", "/demo#place", "/demo#facture", "/demo/audit", "/design-partner", "/securite"]) {
+    for (const path of ["/", "/demo", "/demo#place", "/demo#facture", "/demo/audit", "/surestaries", "/design-partner", "/securite", "/confidentialite"]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
     }

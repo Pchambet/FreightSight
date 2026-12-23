@@ -9,7 +9,7 @@ through a typed client generated from the backend's OpenAPI schema.
 ```
 src/
 ├── app/
-│   ├── (marketing)/     public pages: landing, /securite, /design-partner
+│   ├── (marketing)/     public pages: landing, /surestaries, /securite, /design-partner
 │   ├── (app)/           signed-in application: containers, purchase orders, imports, invoices,
 │   │                    reports, SKUs, alerts, audit log, periods, settings
 │   ├── r/[token]/       read-only shared report links (noindex)

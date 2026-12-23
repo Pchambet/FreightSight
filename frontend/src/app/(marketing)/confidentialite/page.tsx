@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const PROCESSING = [
   {
     when: "Vous nous écrivez ou réservez un appel",
-    data: "Adresse e-mail, nom, société, contenu du message ; pour l'essai « une facture, un coût rendu sous 24 h », les documents joints ; pour un rendez-vous, le créneau choisi.",
+    data: "Adresse e-mail, nom, société, contenu du message ; pour l'essai gratuit sur une facture, les documents joints ; pour un rendez-vous, le créneau choisi.",
     why: "Répondre, organiser l'appel, réaliser l'essai demandé.",
     basis: "Intérêt légitime à répondre aux demandes professionnelles qui nous sont adressées (art. 6.1.f).",
     keep: "Documents joints pour l'essai : supprimés sept jours après notre réponse. Le reste de l'échange : 3 ans à compter de votre dernier message, puis supprimé. Plus tôt, dans les deux cas, sur simple demande.",
@@ -73,8 +73,8 @@ export default function PrivacyPage() {
   const { publisher } = site;
   return (
     <main className={prose.main}>
-      <div className={prose.eyebrow}>Politique de confidentialité · mise à jour le {UPDATED}</div>
       <h1 className={prose.h1}>Vos données personnelles chez FreightSight.</h1>
+      <p className={prose.updated}>Politique de confidentialité, mise à jour le {UPDATED}.</p>
       <p className={prose.lead}>Ce que nous traitons, pourquoi, combien de temps, chez qui, et comment exercer vos droits. Cette page décrit le service tel qu&apos;il fonctionne aujourd&apos;hui.</p>
 
       <h2 className={prose.h2}>Qui est responsable</h2>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
       <h2 className={prose.h2}>Ce que nous traitons, et pourquoi</h2>
       <ScrollRegion label="Traitements" className="mt-4 rounded-lg border border-slate-200">
         <table className="min-w-full text-sm">
-          <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+          <thead className="bg-slate-50 text-slate-700">
             <tr>
               <th className="text-left px-4 py-2.5">Situation</th>
               <th className="text-left px-4 py-2.5">Données</th>
@@ -120,10 +120,10 @@ export default function PrivacyPage() {
       <h2 className={prose.h2}>Qui reçoit ces données</h2>
       <p className={prose.p}>À l&apos;intérieur de FreightSight, seul le fondateur y a accès. Les prestataires ci-dessous les traitent pour notre compte, chacun pour son rôle.</p>
       <SubprocessorTable label="Prestataires du service" rows={SUBPROCESSORS} className="mt-4" />
-      <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-slate-500">Pour les échanges avant de devenir client</h3>
+      <h3 className={prose.h3}>Pour les échanges avant de devenir client</h3>
       <p className="mt-2 text-sm text-slate-500">L&apos;adresse de contact est une messagerie Gmail, service grand public de Google, qui traite ces e-mails selon ses propres conditions.</p>
       <SubprocessorTable label="Prestataires des échanges avant de devenir client" rows={CONTACT_TOOLS} className="mt-3" />
-      <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-slate-500">Construits, pas encore activés</h3>
+      <h3 className={prose.h3}>Construits, pas encore activés</h3>
       <p className="mt-2 text-sm text-slate-500">Ils ne reçoivent rien aujourd&apos;hui. Le jour où les alertes par e-mail ou le suivi automatique des conteneurs sont activés :</p>
       <SubprocessorTable label="Prestataires pas encore activés" rows={SUBPROCESSORS_PENDING} className="mt-3" />
       <p className="mt-3 text-sm text-slate-500">La lecture des factures est faite par des règles, sans fournisseur d&apos;IA. Une lecture assistée par IA existe dans le code (elle enverrait le texte des factures à Anthropic, aux États-Unis) ; elle est désactivée, et Anthropic sera ajouté à cette page avant toute activation.</p>

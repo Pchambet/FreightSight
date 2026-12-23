@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { Ship } from "lucide-react";
 import AccountLink from "@/features/marketing/AccountLink";
+import Logo from "@/features/marketing/Logo";
 import MobileNav from "@/features/marketing/MobileNav";
+import { frame } from "@/features/marketing/styles";
+import { displayFont } from "@/lib/displayFont";
 import { site } from "@/lib/site";
 
 const NAV = [
   { href: "/demo", label: "Démo" },
-  { href: "/#produit", label: "Produit" },
-  { href: "/#calculateur", label: "Calculateur D&D" },
-  { href: "/design-partner", label: "Design partners" },
+  { href: "/#methode", label: "Méthode" },
   { href: "/#tarifs", label: "Tarifs" },
+  { href: "/#questions", label: "Questions" },
   { href: "/securite", label: "Sécurité" },
 ];
 
@@ -20,45 +21,39 @@ const LEGAL = [
   ...(site.termsPublished ? [{ href: "/cgv", label: "CGV" }] : []),
 ];
 
+const footerLink = "hover:underline underline-offset-4";
+
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div lang="fr" className="min-h-screen bg-white text-slate-900">
-      <header className="relative border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-20 print:hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-5 h-14 flex items-center gap-2 sm:gap-6">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="bg-blue-600 p-1.5 rounded-md"><Ship className="w-4 h-4 text-white" /></div>
-            <span className="text-lg font-semibold tracking-tight">Freight<span className="text-blue-600">Sight</span></span>
-          </Link>
-          <nav className="hidden lg:flex items-center gap-1 text-sm">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900">{n.label}</Link>
-            ))}
+    <div lang="fr" className={`${displayFont.variable} flex min-h-screen flex-col bg-white text-slate-900`}>
+      <header className="sticky top-0 z-20 bg-white print:hidden">
+        <div className={`${frame} flex h-16 items-center gap-2 lg:gap-8`}>
+          <Link href="/" aria-label="FreightSight, accueil"><Logo /></Link>
+          <nav aria-label="Navigation principale" className="hidden items-center gap-6 text-base lg:flex">
+            {NAV.map((n) => <Link key={n.href} href={n.href} className="text-slate-700 hover:text-blue-700">{n.label}</Link>)}
           </nav>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2 text-sm">
-            <AccountLink className="hidden lg:inline-flex px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900" />
-            <a href={site.bookingUrl} className="inline-flex items-center whitespace-nowrap bg-slate-900 hover:bg-slate-800 text-white font-medium py-1.5 px-3.5 rounded-md">Réserver<span className="hidden sm:inline">&nbsp;20 minutes</span></a>
+          <div className="ml-auto flex items-center gap-1 text-base sm:gap-6">
+            <AccountLink className="hidden text-slate-700 hover:text-blue-700 lg:inline-flex" />
+            <a href={site.bookingUrl} className="inline-flex items-center whitespace-nowrap rounded-sm bg-navy-900 px-3 py-2 text-sm font-medium sm:px-4 sm:text-base text-white transition-colors hover:bg-navy-700">Réserver<span className="hidden sm:inline">&nbsp;20 minutes</span></a>
             <MobileNav items={NAV} />
           </div>
         </div>
       </header>
-      {children}
-      <footer className="border-t border-slate-200 mt-24 print:hidden">
-        <div className="max-w-6xl mx-auto px-5 py-10 grid gap-8 md:grid-cols-3 text-sm text-slate-600">
-          <div>
-            <div className="font-semibold text-slate-900 mb-2">FreightSight</div>
-            <p>Coût de revient rendu pour les PME importatrices. Pré-alpha, ouvert à cinq design partners.</p>
-          </div>
-          <div>
-            <div className="font-semibold text-slate-900 mb-2">Données</div>
-            <p>Hébergé à {site.hostingRegion}. Données isolées par société jusque dans la base, aucun modèle entraîné sur vos données. <Link href="/securite" className="text-blue-700 underline underline-offset-2 hover:no-underline">Page sécurité</Link>.</p>
-          </div>
-          <div>
-            <div className="font-semibold text-slate-900 mb-2">Contact</div>
-            <p><a href={site.bookingUrl} className="text-blue-700 hover:underline">Réserver 20 minutes</a> · <Link href="/design-partner" className="text-blue-700 hover:underline">Programme design partner</Link></p>
-            <p className="mt-2"><a href={site.quickCheckUrl} className="text-blue-700 hover:underline">Envoyez une facture transitaire et le bon de commande</a> : coût rendu par référence sous 24&nbsp;h.</p>
-            <p className="mt-3 text-xs text-slate-500">© 2026 FreightSight. Les montants affichés sur ce site sont des exemples.</p>
-            <nav aria-label="Informations légales" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-              {LEGAL.map((l) => <Link key={l.href} href={l.href} className="text-slate-500 underline underline-offset-2 hover:text-slate-900">{l.label}</Link>)}
+      <div className="flex-1">{children}</div>
+      <footer className="bg-navy-950 text-base text-slate-200 print:hidden">
+        <div className={`${frame} grid gap-x-10 gap-y-8 py-12 sm:grid-cols-2 lg:grid-cols-12`}>
+          <p className="sm:col-span-2 lg:col-span-5"><strong className="font-semibold text-white">FreightSight</strong> calcule le vrai prix de revient des articles importés. Le service est jeune et ouvert à cinq entreprises pilotes. Les montants affichés sur ce site sont des exemples.</p>
+          <nav aria-label="Pages" className="flex flex-col gap-2 lg:col-span-3 lg:col-start-7">
+            <Link href="/demo" className={footerLink}>Démo</Link>
+            <Link href="/surestaries" className={footerLink}>Calculateur de surestaries</Link>
+            <Link href="/design-partner" className={footerLink}>Programme pilote</Link>
+            <Link href="/securite" className={footerLink}>Sécurité et données</Link>
+          </nav>
+          <div className="flex flex-col gap-2 lg:col-span-3">
+            <a href={site.quickCheckUrl} className={footerLink}>Envoyer une facture</a>
+            <a href={site.bookingUrl} className={footerLink}>Réserver 20 minutes</a>
+            <nav aria-label="Informations légales" className="flex flex-col gap-2">
+              {LEGAL.map((l) => <Link key={l.href} href={l.href} className={footerLink}>{l.label}</Link>)}
             </nav>
           </div>
         </div>

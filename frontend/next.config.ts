@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: 4_300_000,
     },
   },
+  async redirects() {
+    // The demurrage calculator was a section of the home page: a link shared then keeps its figures.
+    return [{ source: "/", has: [{ type: "query", key: "port" }], destination: "/surestaries", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

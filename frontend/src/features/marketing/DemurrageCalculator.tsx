@@ -1,14 +1,13 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Check, Link2 } from "lucide-react";
 
 /**
  * Order-of-magnitude demurrage for a 40' dry container, calendar days after free time, from the
  * 2026 public import tariffs of the main carriers calling at these ports (CMA CGM, MSC, Maersk).
  * Detention (the container not returned to the depot) and terminal storage come on top. This is
- * the single source of truth for the demurrage figure quoted anywhere on the site — see A5-1:
- * the landing banner and this calculator used to disagree by up to 15€ on the same claim.
+ * the single source of truth for any demurrage tariff quoted on the site.
  */
 const PORTS = {
   ANR: { label: "Anvers", tiers: [60, 95, 145] },
@@ -28,7 +27,7 @@ const eur = (n: number) => new Intl.NumberFormat("fr-FR", { style: "currency", c
 
 type Figures = { port: PortCode; containers: number; days: number };
 
-/** A shared link's own figures (/?port=ANR&c=3&d=6#calculateur), each one only if it makes sense. */
+/** A shared link's own figures (/surestaries?port=ANR&c=3&d=6), each one only if it makes sense. */
 function fromQuery(search: string): Figures {
   const q = new URLSearchParams(search);
   const port = q.get("port");
@@ -64,58 +63,49 @@ function Calculator({ initial }: { initial: Figures }) {
   const [copied, setCopied] = useState(false);
 
   const tiers = PORTS[port].tiers;
-  const one = useMemo(() => perContainer(days, tiers), [days, tiers]);
+  const one = perContainer(days, tiers);
   const total = one * containers;
 
   async function share() {
     const url = new URL(window.location.href);
     url.search = new URLSearchParams({ port, c: String(containers), d: String(days) }).toString();
-    url.hash = "calculateur";
     window.history.replaceState(null, "", url.toString());
     try { await navigator.clipboard.writeText(url.toString()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked: the URL bar already holds the link */ }
   }
 
-  const field = "w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:ring-2 focus:ring-blue-500 outline-none";
-  const label = "block text-xs font-medium text-slate-400 mb-1";
+  const field = "mt-1.5 w-full rounded-sm bg-slate-100 px-3 py-2.5 text-xl font-semibold outline-none hover:bg-slate-200/70 focus:ring-2 focus:ring-blue-600";
+  const label = "block text-sm text-slate-700";
+  const warned = perContainer(Math.max(0, days - 3), tiers) * containers;
 
   return (
-    <div className="grid gap-8 md:grid-cols-5 items-start">
-      <div className="md:col-span-2 grid gap-4">
+    <div data-ui className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="grid content-start gap-4 rounded-sm bg-white p-4 text-slate-900 sm:p-6 lg:col-span-5">
         <div>
           <label className={label} htmlFor="dd-port">Port de déchargement</label>
           <select id="dd-port" className={field} value={port} onChange={(e) => setPort(e.target.value as PortCode)}>
             {Object.entries(PORTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-3">
           <div>
             <label className={label} htmlFor="dd-c">Conteneurs</label>
             <input id="dd-c" type="number" min={1} max={200} inputMode="numeric" className={field} value={containers} onChange={(e) => setContainers(Math.max(1, Math.min(200, Number(e.target.value) || 1)))} />
           </div>
           <div>
-            <label className={label} htmlFor="dd-d">Jours au-delà de la franchise</label>
+            <label className={label} htmlFor="dd-d">Jours après la franchise</label>
             <input id="dd-d" type="number" min={1} max={60} inputMode="numeric" className={field} value={days} onChange={(e) => setDays(Math.max(1, Math.min(60, Number(e.target.value) || 1)))} />
           </div>
         </div>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          Ordre de grandeur pour un 40&apos; dry, jours calendaires après la franchise (le « free time », souvent 7 jours) —
-          {" "}{tiers[0]} € les 5 premiers jours, {tiers[1]} € du 6<sup>e</sup> au 10<sup>e</sup>, {tiers[2]} € au-delà. Hors détention et stockage terminal, qui s&apos;ajoutent.
-          {" "}Barèmes publics import des compagnies, 2026 (CMA CGM, MSC, Maersk) : ordre de grandeur indicatif, votre transitaire peut appliquer un barème différent.
-        </p>
+        <p className="text-base leading-relaxed text-slate-700">À {PORTS[port].label}&nbsp;: {tiers[0]}&nbsp;€ par jour les cinq premiers jours, {tiers[1]}&nbsp;€ du sixième au dixième, {tiers[2]}&nbsp;€ ensuite.</p>
       </div>
-      <div className="md:col-span-3 bg-slate-800/60 border border-slate-700 rounded-lg p-6">
-        <div className="text-xs font-medium uppercase tracking-wider text-slate-400">Surestaries estimées</div>
-        <div className="mt-1 text-5xl font-semibold tracking-tight text-white tabular-nums">{eur(total)}</div>
-        <div className="mt-2 text-sm text-slate-300">
-          soit {eur(one)} par conteneur, {days} jour{days > 1 ? "s" : ""} de trop à {PORTS[port].label}. Découvert, en général, sur la facture du transitaire six semaines plus tard.
-        </div>
-        <div className="mt-5 grid grid-cols-3 gap-3 text-sm">
-          <div className="bg-slate-900/60 rounded-md p-3"><div className="text-slate-400 text-xs">Par jour, au tarif du jour {days}</div><div className="text-white tabular-nums font-medium">{eur((days <= 5 ? tiers[0] : days <= 10 ? tiers[1] : tiers[2]) * containers)}</div></div>
-          <div className="bg-slate-900/60 rounded-md p-3"><div className="text-slate-400 text-xs">Si vous l&apos;aviez su à J-3</div><div className="text-white tabular-nums font-medium">{eur(perContainer(Math.max(0, days - 3), tiers) * containers)}</div></div>
-          <div className="bg-slate-900/60 rounded-md p-3"><div className="text-slate-400 text-xs">Évitable</div><div className="text-emerald-400 tabular-nums font-medium">{eur(total - perContainer(Math.max(0, days - 3), tiers) * containers)}</div></div>
-        </div>
-        <button type="button" onClick={share} className="mt-5 inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white">
-          {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Link2 className="w-4 h-4" />}{copied ? "Lien copié" : "Copier le lien vers cette simulation"}
+      <div className="lg:col-span-7" aria-live="polite">
+        <p className="text-base text-blue-50">Surestaries estimées</p>
+        <p className="font-display text-[clamp(3.5rem,14vw,8rem)] leading-none figure-proportional" data-testid="demurrage-total">{eur(total)}</p>
+        <p className="mt-5 max-w-[46ch] text-lg leading-snug sm:text-xl">
+          Soit {eur(one)} par conteneur pour {days} jour{days > 1 ? "s" : ""} de trop. Prévenu trois jours plus tôt, vous auriez payé {warned ? eur(warned) : "zéro"}, soit {eur(total - warned)} de moins.
+        </p>
+        <button type="button" onClick={share} className="mt-6 inline-flex items-center gap-2 text-base font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}{copied ? "Lien copié" : "Copier le lien vers ce calcul"}
         </button>
       </div>
     </div>
