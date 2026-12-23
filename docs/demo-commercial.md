@@ -15,20 +15,21 @@ l'écran garde pour lui, puis passe au suivant. Pose la question, tais-toi, puis
 
 | Écran | Ta question | Ce qui se passe | Ce que tu dis |
 |---|---|---|---|
-| **La marge** | « Vous la vendez 39 €. À votre avis, la vraie marge ? » | Il répond, tu règles le curseur, tu dévoiles : 39,2 % prévus, **20,6 %** en vrai | « Près de la moitié de la marge n'existe pas. » |
-| **La place** | « Vous appliquez un seul coefficient à tout le catalogue ? » | Deux conteneurs aussi pleins : il fallait 1,44 pour les chaises, 1,18 pour les tables | « Le bateau facture la place. Le coefficient regarde le prix. » |
-| **Le trimestre** | « Le vôtre, il est de combien ? » | Tu mets **son** coefficient sur le curseur. À 1,12 : 23 057 € de frais oubliés | « Celui-là, c'est sur huit conteneurs. Vous en recevez combien ? » |
-| **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, acceptées, le parasol à 38,50 € revient à 47,91 €. Une facture déjà payée est refusée | « Rien ne compte tant que vous n'avez pas accepté. » |
-| **Les anomalies** | « Une facture en double, vous la verriez à quel moment ? » | 285 € facturés deux fois, 715 € à vérifier, 380 € de retard au port. Ouvre l'audit | « Voilà le document que vous recevez. » |
-| **Chez vous** | « On fait le même calcul sur une de vos factures ? » | Tu te tais | Voir ci-dessous |
+| **La marge** | « Vous la vendez 39 €. À votre avis, la vraie marge ? » | Il répond, tu dévoiles : 39,2 % prévus, **20,6 %** en vrai | « Près de la moitié de la marge n'existe pas. » |
+| **La place** | « Vous appliquez un seul coefficient à tout le catalogue ? » | Deux conteneurs aussi pleins : il fallait 1,44 pour les chaises, 1,18 pour les tables | « Le bateau facture la place, pas le prix. » |
+| **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, le parasol à 38,50 € revient à 47,91 € | « Rien ne compte tant que vous n'avez pas validé. » |
+| **Les gains** | « Une facture en double, vous la verriez à quel moment ? » | Sur huit conteneurs : 23 057 € oubliés dans les prix, 715 € de camion à vérifier, 285 € facturés deux fois. Ouvre le rapport | « Voilà le document que vous recevez. » |
+| **Chez vous** | « Vous importez pour combien par an ? » | Tu tapes **son** chiffre, puis tu te tais | « On fait le même calcul sur une de vos factures ? » |
+
+Pour mettre **son** coefficient, ou un de ses articles : le calculateur de la page d'accueil, « Et sur vos articles ? ».
 
 Arrête-toi dès qu'il parle de son cas : c'est lui qui a le meilleur exemple. Le seul objectif est de repartir
 avec **une facture de transitaire et la commande correspondante**, ou une date.
 
 ## Par mail et au téléphone
 
-- Un lien peut ouvrir directement le bon écran : `/demo#place`, `/demo#trimestre`, `/demo#facture`,
-  `/demo#anomalies`, `/demo#vous`. L'audit complet est à `/demo/audit`, et s'imprime en PDF.
+- Un lien peut ouvrir directement le bon écran : `/demo#place`, `/demo#facture`, `/demo#gains`,
+  `/demo#vous`. L'audit complet est à `/demo/audit`, et s'imprime en PDF.
 - Au téléphone : « Vous êtes devant un ordinateur ? Tapez cette adresse, je reste avec vous deux minutes. »
 
 ## Les questions qui reviennent
@@ -40,6 +41,7 @@ avec **une facture de transitaire et la commande correspondante**, ou une date.
 | « Vous lisez nos factures ? » | Les PDF d'origine, oui. Pas encore les scans ni les photos. |
 | « Une IA voit mes factures ? » | Non : elles sont lues par des règles. À vérifier le jour même dans Paramètres → État du service. |
 | « Vous prévenez avant les retards au port ? » | L'alerte existe dans l'application. L'envoi par e-mail et le suivi automatique des navires ne sont pas encore activés. |
+| « L'accueil montre la chaise à 46,25 €. Je ne peux pas augmenter de 19 %. » | C'est une façon de garder la marge, pas la seule : renégocier l'achat, mieux remplir le conteneur, ou arrêter l'article. Dans tous les cas il faut connaître le chiffre. |
 | « Et si mon coefficient est juste ? » | Alors une facture suffit pour le confirmer, et on s'arrête là. |
 
 ## S'il veut voir l'application elle-même

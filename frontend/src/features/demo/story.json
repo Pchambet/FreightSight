@@ -13,53 +13,19 @@
         "container_number": "MSCU6627740",
         "description": "Chaise empilable alu anthracite",
         "quantity": "520.0000",
-        "unit_price": "21",
-        "unit_volume_m3": "0.11",
-        "duty_rate_pct": "2.7",
         "volume_m3": "57.2",
         "fob": "10920.00",
         "fees": "4784.88",
-        "fees_by_type": {
-          "CUSTOMS_BROKERAGE": "145.00",
-          "CUSTOMS_DUTY": "389.88",
-          "DRAYAGE": "445.00",
-          "OCEAN_FREIGHT": "3520.00",
-          "THC": "285.00"
-        },
         "coefficient": "1.4382"
       },
       "tables": {
         "container_number": "CMAU4410585",
         "description": "Table teck 180x90",
         "quantity": "180.0000",
-        "unit_price": "185",
-        "unit_volume_m3": "0.32",
-        "duty_rate_pct": "2.7",
         "volume_m3": "57.6",
         "fob": "33300.00",
         "fees": "5855.75",
-        "fees_by_type": {
-          "CUSTOMS_BROKERAGE": "145.00",
-          "CUSTOMS_DUTY": "1005.75",
-          "DRAYAGE": "470.00",
-          "OCEAN_FREIGHT": "3950.00",
-          "THC": "285.00"
-        },
         "coefficient": "1.1758"
-      }
-    },
-    "quarter": {
-      "containers": 8,
-      "fob": "189180.00",
-      "landed": "234938.53",
-      "coefficient": "1.2419",
-      "fees_by_type": {
-        "CUSTOMS_BROKERAGE": "1160.00",
-        "CUSTOMS_DUTY": "7878.53",
-        "DEMURRAGE": "380.00",
-        "DRAYAGE": "4265.00",
-        "OCEAN_FREIGHT": "29510.00",
-        "THC": "2565.00"
       }
     },
     "invoice": {
@@ -108,11 +74,6 @@
         }
       ]
     },
-    "copy": {
-      "number": "MHL-26-0517",
-      "total": "4470.14",
-      "container_number": "MSCU6678835"
-    },
     "findings": [
       {
         "code": "DUPLICATE_CHARGE",
@@ -139,12 +100,7 @@
           "size": "40"
         }
       }
-    ],
-    "demurrage": {
-      "container_number": "CMAU4437293",
-      "paid": "380.00",
-      "days_over": 5
-    }
+    ]
   },
   "audit": {
     "base_currency": "EUR",

@@ -6,7 +6,7 @@ export const contentType = ogImageContentType;
 
 export default function Image() {
   return renderOgImage(
-    "Le vrai prix de revient de chaque article importé.",
+    "Retrouvez la marge de vos articles importés.",
     "Pour les PME importatrices",
   );
 }

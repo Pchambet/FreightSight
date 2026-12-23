@@ -63,8 +63,7 @@ function Calculator({ initial }: { initial: Figures }) {
   const [copied, setCopied] = useState(false);
 
   const tiers = PORTS[port].tiers;
-  const one = perContainer(days, tiers);
-  const total = one * containers;
+  const total = perContainer(days, tiers) * containers;
 
   async function share() {
     const url = new URL(window.location.href);
@@ -96,16 +95,14 @@ function Calculator({ initial }: { initial: Figures }) {
             <input id="dd-d" type="number" min={1} max={60} inputMode="numeric" className={field} value={days} onChange={(e) => setDays(Math.max(1, Math.min(60, Number(e.target.value) || 1)))} />
           </div>
         </div>
-        <p className="text-base leading-relaxed text-slate-700">À {PORTS[port].label}&nbsp;: {tiers[0]}&nbsp;€ par jour les cinq premiers jours, {tiers[1]}&nbsp;€ du sixième au dixième, {tiers[2]}&nbsp;€ ensuite.</p>
       </div>
       <div className="lg:col-span-7" aria-live="polite">
-        <p className="text-base text-blue-50">Surestaries estimées</p>
         <p className="font-display text-[clamp(3.5rem,14vw,8rem)] leading-none figure-proportional" data-testid="demurrage-total">{eur(total)}</p>
         <p className="mt-5 max-w-[46ch] text-lg leading-snug sm:text-xl">
-          Soit {eur(one)} par conteneur pour {days} jour{days > 1 ? "s" : ""} de trop. Prévenu trois jours plus tôt, vous auriez payé {warned ? eur(warned) : "zéro"}, soit {eur(total - warned)} de moins.
+          Prévenu trois jours plus tôt, vous gardiez {eur(total - warned)}.
         </p>
         <button type="button" onClick={share} className="mt-6 inline-flex items-center gap-2 text-base font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}{copied ? "Lien copié" : "Copier le lien vers ce calcul"}
+          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}{copied ? "Lien copié" : "Copier le lien"}
         </button>
       </div>
     </div>

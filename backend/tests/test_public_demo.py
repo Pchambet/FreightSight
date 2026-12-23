@@ -45,18 +45,14 @@ def box(client: TestClient, number: str, container_id: str) -> dict[str, Any]:
     report = client.get(f"/api/v1/landed-costs/containers/{container_id}").json()
     (line,) = report["lines"]
     sheet = next(r for r in rows("1-tarif.csv") if r["Référence"] == line["sku"])
-    unit_volume = Decimal(sheet["Volume unitaire (m³)"].replace(",", "."))
+    volume = Decimal(sheet["Volume unitaire (m³)"].replace(",", ".")) * Decimal(line["quantity"])
     return {
         "container_number": number,
         "description": line["description"],
         "quantity": line["quantity"],
-        "unit_price": str(Decimal(line["fob"]) / Decimal(line["quantity"])),
-        "unit_volume_m3": str(unit_volume),
-        "duty_rate_pct": sheet["Taux de droits"].replace(",", "."),
-        "volume_m3": f"{unit_volume * Decimal(line['quantity']):.1f}",
+        "volume_m3": f"{volume:.1f}",
         "fob": line["fob"],
         "fees": line["allocated"],
-        "fees_by_type": report["by_cost_type"],
         "coefficient": report["coefficient"],
     }
 
@@ -76,7 +72,7 @@ def tell(client: TestClient, db: Session, org: Organization) -> dict[str, Any]:
     load(client, "PRODUCTS", "1-tarif.csv")
     load(client, "PURCHASE_ORDERS", "2-commandes.csv")
     load(client, "CONTAINERS", "3-suivi-conteneurs.csv")
-    ledger = load(client, "COSTS", "4-frais-trimestre.csv")
+    load(client, "COSTS", "4-frais-trimestre.csv")
     boxes = {c["container_number"]: c["id"] for c in client.get("/api/v1/containers").json()}
 
     invoice = read(client, db, org, f"5-facture-transitaire-{L1}.pdf")
@@ -108,13 +104,6 @@ def tell(client: TestClient, db: Session, org: Organization) -> dict[str, Any]:
                 "chairs": box(client, CHAIRS, boxes[CHAIRS]),
                 "tables": box(client, TABLES, boxes[TABLES]),
             },
-            "quarter": {
-                "containers": audit["completeness"]["containers"],
-                "fob": audit["completeness"]["fob"],
-                "landed": audit["completeness"]["landed"],
-                "coefficient": audit["coefficient"],
-                "fees_by_type": {t["cost_type"]: t["total_base"] for t in ledger["money"]["by_type"]},
-            },
             "invoice": {
                 "vendor": invoice["vendor"],
                 "number": invoice["invoice_number"],
@@ -133,16 +122,10 @@ def tell(client: TestClient, db: Session, org: Organization) -> dict[str, Any]:
                     for line in arrived["lines"]
                 ],
             },
-            "copy": {
-                "number": copy["invoice_number"],
-                "total": copy["total_amount"],
-                "container_number": BOOKED,
-            },
             "findings": [
                 {k: f[k] for k in ("code", "confidence", "amount", "container_number", "params")}
                 for f in audit["findings"]
             ],
-            "demurrage": {k: audit["demurrage"][0][k] for k in ("container_number", "paid", "days_over")},
         },
         "audit": without_ids(audit),
     }

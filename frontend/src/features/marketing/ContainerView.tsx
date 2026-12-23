@@ -8,7 +8,7 @@ export const NAVY = "#0c1529";
 export const BLUE = "#155dfc";
 
 /** How many pieces one tile stands for: 1 while they can be told apart, then 10, 100… */
-export function piecesPerTile(pieces: number) {
+function piecesPerTile(pieces: number) {
   let each = 1;
   while (pieces / each > MOST_TILES) each *= 10;
   return each;

@@ -116,31 +116,36 @@ test("the demurrage calculator computes and reads its state from the URL", async
   await expect(total).toHaveText(/1\D?660/);
 });
 
-test("the home page's calculator gives the engine's own coefficients, and says what a visitor's figures lack", async ({ page }) => {
-  const fr = (n: string | number, digits = 2) => Number(n).toFixed(digits).replace(".", ",");
-  const { chairs, tables } = story.tour.boxes;
+test("the home page opens on the gain, and its calculator gives the engine's own coefficient", async ({ page }) => {
   await page.goto("/");
-  const real = page.getByTestId("real-coefficient");
-  const calculator = page.locator("#calcul");
-  await expect(real).toHaveText(fr(chairs.coefficient));
-  await calculator.getByRole("button", { name: "Une table en teck" }).click();
-  await expect(real).toHaveText(fr(tables.coefficient));
-  await expect(calculator.getByRole("img")).toHaveAttribute("aria-label", /180 pièces/);
+  // The same chair on the usual coefficient, then on its real cost with the margin its owner had in mind.
+  const { sale_price, unit_fob, unit_landed } = story.tour.chair;
+  const kept = Number(sale_price) - Number(unit_landed);
+  const hoped = Number(sale_price) - Number(unit_fob) * Number(story.tour.assumed_coefficient);
+  const fr = (n: number) => new RegExp(n.toFixed(2).replace(".", ","));
+  await expect(page.getByTestId("margin-Avant")).toHaveText(fr(kept));
+  await expect(page.getByTestId("margin-Après")).toHaveText(fr(hoped));
 
-  // Half the chairs in the box: each carries twice the freight.
-  await calculator.getByRole("button", { name: "Une chaise" }).click();
-  const pieces = page.getByLabel("Pièces dans le conteneur");
-  await pieces.fill("260");
-  await expect(real).toHaveText("1,85"); // 1 + (3520 + 875 + 2.7 % of (5460 + 3520)) / 5460
-  await expect(calculator).toContainText("il vous manque");
-  await page.getByLabel("Votre coefficient actuel").fill("2.1"); // a dot is read like a comma
-  await expect(calculator).toContainText("de trop par pièce");
+  const { chairs, tables } = story.tour.boxes;
+  const result = page.getByTestId("calculation");
+  const typeIn = async (box: typeof chairs) => {
+    await page.getByLabel("Prix d'achat").fill(String(Number(box.fob) / Number(box.quantity)));
+    await page.getByLabel("Pièces par conteneur").fill(String(Number(box.quantity)));
+    await page.getByLabel("Frais du conteneur").fill(box.fees.replace(".", ","));
+  };
+  await expect(result).toContainText(fr(Number(chairs.coefficient))); // already there, before anything is typed
+  await expect(result).toContainText("oubliés");
+  await typeIn(tables);
+  await expect(result).toContainText(fr(Number(tables.coefficient)));
+  await page.getByLabel("Votre coefficient").fill("2.1"); // a dot is read like a comma
+  await expect(result).toContainText("comptés en trop");
 
+  const pieces = page.getByLabel("Pièces par conteneur");
   await pieces.fill("");
-  await expect(calculator).toContainText("Il manque une valeur");
+  await expect(result).toContainText("Complétez le champ en rouge");
   await expect(pieces).toHaveAttribute("aria-invalid", "true");
   await pieces.fill("12 000");
-  await expect(calculator).toContainText("un carré pour 10 pièces");
+  await expect(result).toContainText("comptés en trop");
 });
 
 test("the sign-in page renders and the app board redirects to it", async ({ page }) => {
@@ -221,7 +226,7 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
 
 test("the demo goes from the hook to the next step with the one button, and never skips a reveal", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /Voir la démo/ }).click();
+  await page.getByRole("link", { name: "Voir la démo" }).click();
   await expect(page).toHaveURL(/\/demo$/);
   const next = page.getByRole("button", { name: "Suivant" });
   const screen = page.locator("main section:not([hidden])");
@@ -236,29 +241,36 @@ test("the demo goes from the hook to the next step with the one button, and neve
   await expect(page).toHaveURL(/#place$/);
   await expect(screen).toContainText("1,44");
   await next.click();
-  await expect(screen).toContainText(/23\s057\s€/);
-  await page.locator("#demo-coefficient").fill("1.3"); // above the real 1.24: the sentence turns round
-  await expect(screen).toContainText("Frais prévus en trop");
-
-  await next.click();
   await expect(page).toHaveURL(/#facture$/);
-  await next.click();
   await next.click();
   await expect(screen).toContainText(/47,91\s€/);
   await next.click();
-  await expect(screen).toContainText("refusée");
-  await next.click();
-  await expect(page).toHaveURL(/#anomalies$/);
+  await expect(page).toHaveURL(/#gains$/);
+  await expect(screen).toContainText(/23\s057\s€/);
   await next.click();
   await expect(page).toHaveURL(/#vous$/);
   await expect(next).toHaveCount(0);
   await expect(screen.locator('a[href^="mailto:"]').first()).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(/#anomalies$/);
+  await expect(page).toHaveURL(/#gains$/);
 });
 
-test("the demo is driven from the keyboard on a call, and its sliders keep their own arrows", async ({ page }) => {
+test("the demo can be left from any screen, on a phone too", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const step of ["", "#place", "#facture", "#gains", "#vous"]) {
+    await page.goto(`/demo${step}`);
+    // No link to the page one is on: it changed the address and left the screen as it was.
+    await expect(page.locator('header a[href="/demo"]')).toHaveCount(0);
+    await page.getByRole("link", { name: "Quitter" }).click();
+    await expect(page, step).toHaveURL(/\/$/);
+  }
+  await page.goto("/demo#vous");
+  await page.getByRole("navigation", { name: "Étapes de la démo" }).getByRole("link", { name: "Accueil" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Retrouvez votre marge");
+});
+
+test("the demo is driven from the keyboard on a call", async ({ page }) => {
   // A link opens on the screen that was talked about. The server only knows the first one: seeing this
   // one is also the sign that the page listens to the keyboard.
   await page.goto("/demo#place");
@@ -271,22 +283,18 @@ test("the demo is driven from the keyboard on a call, and its sliders keep their
   await page.keyboard.press("ArrowRight");
   await expect(page).toHaveURL(/#place$/);
   await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(/#trimestre$/);
-  await expect(page.locator("#demo-coefficient")).toBeVisible();
-  await page.locator("#demo-coefficient").press("ArrowRight");
-  await expect(page).toHaveURL(/#trimestre$/);
-  await expect(page.locator('output[for="demo-coefficient"]')).toContainText("1,13");
+  await expect(page).toHaveURL(/#facture$/);
 });
 
 test("coming back from the audit lands on the demo's own screen", async ({ page }) => {
   await page.goto("/demo#facture");
   await expect(page.locator("main section:not([hidden])")).toContainText("Lire la facture");
-  await page.getByRole("link", { name: "Les anomalies" }).click(); // the step is reached inside the page
-  await page.getByRole("link", { name: "Ouvrir l'audit du trimestre" }).click();
+  await page.getByRole("link", { name: "Les gains" }).click(); // the step is reached inside the page
+  await page.getByRole("link", { name: "Voir le rapport" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Audit");
   await page.goBack();
-  await expect(page).toHaveURL(/#anomalies$/);
-  await expect(page.locator("main section:not([hidden])")).toContainText("Manutention du port facturée deux fois");
+  await expect(page).toHaveURL(/#gains$/);
+  await expect(page.locator("main section:not([hidden])")).toContainText("facturés deux fois");
   await page.goBack();
   await expect(page.locator("main section:not([hidden])")).toContainText("Lire la facture");
 });
@@ -297,6 +305,8 @@ test("the visitor's purchases are read as typed, edited anywhere, or pasted with
   const result = page.locator("main section:not([hidden]) strong").first();
   await expect(field).toBeVisible();
   await expect(result).toHaveText(/^50\s000\s€$/);
+  await field.press("ArrowLeft"); // in a field the arrows move the caret, not the demo
+  await expect(page).toHaveURL(/#vous$/);
   await field.press("Home");
   await field.press("Delete"); // "1 000 000" without its first digit, then a 2 in its place
   await field.press("2");

@@ -4,6 +4,7 @@ export const frame = "mx-auto w-full max-w-[84rem] px-5 sm:px-8";
 const button = "inline-flex items-center justify-center rounded-sm px-5 py-3 text-base font-medium transition-[background-color,transform] duration-150 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2";
 export const primaryButton = `${button} bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-blue-600`;
 export const quietButton = `${button} bg-slate-200 text-slate-900 hover:bg-slate-300 focus-visible:outline-blue-600`;
+export const darkButton = `${button} bg-navy-900 text-white hover:bg-navy-700 focus-visible:outline-blue-600`;
 export const onDarkButton = `${button} bg-white text-navy-900 hover:bg-slate-200 focus-visible:outline-white`;
 
 export const textLink = "font-medium text-blue-700 underline underline-offset-4 hover:no-underline";

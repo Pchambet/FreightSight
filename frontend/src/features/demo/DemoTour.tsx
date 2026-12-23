@@ -1,21 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import CoefficientStep from "./CoefficientStep";
-import FindingsStep from "./FindingsStep";
-import InvoiceStep, { PHASES, type Phase } from "./InvoiceStep";
+import Link from "next/link";
+import { darkButton, frame, quietButton } from "@/features/marketing/styles";
+import GainsStep from "./GainsStep";
+import InvoiceStep from "./InvoiceStep";
 import MarginStep from "./MarginStep";
 import SpaceStep from "./SpaceStep";
-import type { Tour } from "./story";
 import YoursStep from "./YoursStep";
 
 const STEPS = [
   { id: "marge", label: "La marge" },
   { id: "place", label: "La place" },
-  { id: "trimestre", label: "Le trimestre" },
   { id: "facture", label: "La facture" },
-  { id: "anomalies", label: "Les anomalies" },
+  { id: "gains", label: "Les gains" },
   { id: "vous", label: "Chez vous" },
 ];
 
@@ -36,16 +34,16 @@ const goTo = (step: number) => {
 const stepInAddress = () => Math.max(0, STEPS.findIndex((s) => `#${s.id}` === window.location.hash));
 
 /**
- * Six screens, read alone from a link or shown on a call. The step lives in the address, so that the
+ * Five screens, read alone from a link or shown on a call. The step lives in the address, so that the
  * browser's back button works and a link can open on the screen that was talked about. « Suivant » and the
  * right arrow play what a screen still has to show before leaving it, like a slide: nobody walks past the
  * real margin without having seen it. Every step stays mounted, so going back finds the answer again.
  */
-export default function DemoTour({ tour, costTypes }: { tour: Tour; costTypes: Record<string, string> }) {
+export default function DemoTour() {
   const step = useSyncExternalStore(onStepChange, stepInAddress, () => 0);
   const main = useRef<HTMLElement>(null);
   const [marginShown, setMarginShown] = useState(false);
-  const [phase, setPhase] = useState<Phase>("received");
+  const [invoiceRead, setInvoiceRead] = useState(false);
   const previous = useRef(step);
 
   // Read from the address, not from the last render: the address changes at once and the render follows,
@@ -53,10 +51,9 @@ export default function DemoTour({ tour, costTypes }: { tour: Tour; costTypes: R
   const advance = useCallback(() => {
     const step = stepInAddress();
     if (STEPS[step].id === "marge" && !marginShown) return setMarginShown(true);
-    const nextPhase = PHASES[PHASES.indexOf(phase) + 1];
-    if (STEPS[step].id === "facture" && nextPhase) return setPhase(nextPhase);
+    if (STEPS[step].id === "facture" && !invoiceRead) return setInvoiceRead(true);
     goTo(step + 1);
-  }, [marginShown, phase]);
+  }, [marginShown, invoiceRead]);
 
   // Before the new screen is painted: after it, the heading could take the focus back from a slider
   // someone had already reached for, and the arrows would turn the page instead of moving the slider.
@@ -79,11 +76,10 @@ export default function DemoTour({ tour, costTypes }: { tour: Tour; costTypes: R
   }, [advance]);
 
   const screens = [
-    <MarginStep key="marge" tour={tour} shown={marginShown} onShow={setMarginShown} />,
-    <SpaceStep key="place" tour={tour} />,
-    <CoefficientStep key="trimestre" tour={tour} />,
-    <InvoiceStep key="facture" tour={tour} costTypes={costTypes} phase={phase} onPhase={setPhase} />,
-    <FindingsStep key="anomalies" tour={tour} />,
+    <MarginStep key="marge" shown={marginShown} onShow={setMarginShown} />,
+    <SpaceStep key="place" />,
+    <InvoiceStep key="facture" read={invoiceRead} onRead={setInvoiceRead} />,
+    <GainsStep key="gains" />,
     <YoursStep key="vous" />,
   ];
   const follow = (i: number) => (e: MouseEvent) => {
@@ -97,19 +93,21 @@ export default function DemoTour({ tour, costTypes }: { tour: Tour; costTypes: R
       <main ref={main} className="flex flex-1 flex-col justify-center">
         {screens.map((screen, i) => <section key={STEPS[i].id} hidden={i !== step} aria-label={STEPS[i].label}>{screen}</section>)}
       </main>
-      <nav aria-label="Étapes de la démo" className="sticky bottom-0 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3">
+      <nav aria-label="Étapes de la démo" className="sticky bottom-0 bg-white">
+        <div className={`${frame} flex items-center gap-3 py-4 sm:gap-4`}>
           <ol className="flex flex-1 gap-1.5">
             {STEPS.map((s, i) => (
               <li key={s.id} className="flex-1 md:flex-none">
-                <a href={`#${s.id}`} onClick={follow(i)} aria-current={i === step ? "step" : undefined} className={`block border-t-4 pt-1.5 text-sm md:pr-4 ${i === step ? "border-blue-600 font-medium text-slate-900" : i < step ? "border-blue-300 text-slate-600 hover:text-slate-900" : "border-slate-200 text-slate-600 hover:text-slate-900"}`}>
+                <a href={`#${s.id}`} onClick={follow(i)} aria-current={i === step ? "step" : undefined} className={`block border-t-4 py-2 text-base md:pr-6 ${i === step ? "border-blue-600 font-medium" : "border-slate-200 text-slate-600 hover:text-slate-900"}`}>
                   <span className="sr-only md:not-sr-only">{s.label}</span>
                 </a>
               </li>
             ))}
           </ol>
-          {step > 0 ? <a href={`#${STEPS[step - 1].id}`} onClick={follow(step - 1)} aria-label="Étape précédente" className="rounded-md border border-slate-300 p-2.5 text-slate-700 hover:bg-slate-50"><ArrowLeft className="h-5 w-5" aria-hidden /></a> : null}
-          {step < STEPS.length - 1 ? <button type="button" onClick={advance} className="inline-flex items-center gap-2 rounded-md bg-navy-900 px-5 py-2.5 font-medium text-white hover:bg-navy-700">Suivant <ArrowRight className="h-4 w-4" aria-hidden /></button> : null}
+          {step > 0 ? <a href={`#${STEPS[step - 1].id}`} onClick={follow(step - 1)} className={quietButton}>Retour</a> : null}
+          {step < STEPS.length - 1
+            ? <button type="button" onClick={advance} className={darkButton}>Suivant</button>
+            : <Link href="/" className={darkButton}>Accueil</Link>}
         </div>
       </nav>
     </>

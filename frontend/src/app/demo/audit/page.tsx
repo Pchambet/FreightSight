@@ -18,7 +18,7 @@ export default function DemoAuditPage() {
     <div lang="fr" className="min-h-screen bg-slate-100 print:bg-white">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex h-14 max-w-[56rem] items-center justify-between gap-3 px-4">
-          <Link href="/demo#anomalies" className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-slate-900"><ArrowLeft className="h-4 w-4" aria-hidden />Revenir à la démo</Link>
+          <Link href="/demo#gains" className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-slate-900"><ArrowLeft className="h-4 w-4" aria-hidden />Revenir à la démo</Link>
           <div className="flex items-center gap-3">
             {/* On a phone the row has room for the way back and the next step, not for a printer. */}
             <div className="hidden sm:block"><PrintButton label="Imprimer" /></div>
