@@ -36,6 +36,8 @@ jobs:
             backend:
               - 'backend/**'
               - 'docs/demo/kit-testeur/**'
+              # test_public_demo.py holds the public demo's figures to the engine's output.
+              - 'frontend/src/features/demo/story.json'
               # test_worked_example.py holds this README's worked example to the engine's output.
               - 'README.md'
               - '.github/workflows/ci.yml'

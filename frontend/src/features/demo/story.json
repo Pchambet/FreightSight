@@ -1,0 +1,414 @@
+{
+  "tour": {
+    "assumed_coefficient": "1.12",
+    "chair": {
+      "sale_price": "39.0000",
+      "unit_fob": "21.1667",
+      "unit_landed": "30.9531",
+      "margin_real_pct": "20.6",
+      "quantity": "1560.0000"
+    },
+    "boxes": {
+      "chairs": {
+        "container_number": "MSCU6627740",
+        "description": "Chaise empilable alu anthracite",
+        "quantity": "520.0000",
+        "volume_m3": "57.2",
+        "fob": "10920.00",
+        "fees": "4784.88",
+        "coefficient": "1.4382"
+      },
+      "tables": {
+        "container_number": "CMAU4410585",
+        "description": "Table teck 180x90",
+        "quantity": "180.0000",
+        "volume_m3": "57.6",
+        "fob": "33300.00",
+        "fees": "5855.75",
+        "coefficient": "1.1758"
+      }
+    },
+    "quarter": {
+      "containers": 8,
+      "fob": "189180.00",
+      "landed": "234938.53",
+      "coefficient": "1.2419",
+      "fees_by_type": {
+        "CUSTOMS_BROKERAGE": "1160.00",
+        "CUSTOMS_DUTY": "7878.53",
+        "DEMURRAGE": "380.00",
+        "DRAYAGE": "4265.00",
+        "OCEAN_FREIGHT": "29510.00",
+        "THC": "2565.00"
+      }
+    },
+    "invoice": {
+      "vendor": "MARÉE HAUTE LOGISTIQUE SAS",
+      "number": "MHL-26-0571",
+      "date": "2026-11-22",
+      "total": "5943.09",
+      "container_number": "MSCU6702211",
+      "lines": [
+        {
+          "description": "Fret maritime CNNGB / FRLEH",
+          "cost_type": "OCEAN_FREIGHT",
+          "amount": "3780.00"
+        },
+        {
+          "description": "THC destination Le Havre",
+          "cost_type": "THC",
+          "amount": "285.00"
+        },
+        {
+          "description": "Dedouanement import",
+          "cost_type": "CUSTOMS_BROKERAGE",
+          "amount": "145.00"
+        },
+        {
+          "description": "Camionnage Le Havre - Carquefou",
+          "cost_type": "DRAYAGE",
+          "amount": "440.00"
+        },
+        {
+          "description": "Debours droits de douane",
+          "cost_type": "CUSTOMS_DUTY",
+          "amount": "1293.09"
+        }
+      ],
+      "units": [
+        {
+          "description": "Parasol déporté 3 m beige",
+          "unit_fob": "38.5",
+          "unit_landed": "47.9145"
+        },
+        {
+          "description": "Coussin outdoor 45x45 anthracite",
+          "unit_fob": "3.2",
+          "unit_landed": "3.9455"
+        }
+      ]
+    },
+    "copy": {
+      "number": "MHL-26-0517",
+      "total": "4470.14",
+      "container_number": "MSCU6678835"
+    },
+    "findings": [
+      {
+        "code": "DUPLICATE_CHARGE",
+        "confidence": "sure",
+        "amount": "285.00",
+        "container_number": "MSCU6662309",
+        "params": {
+          "first_invoice": "MHL-26-0480",
+          "first_vendor": "MARÉE HAUTE LOGISTIQUE SAS",
+          "first_amount": "285.00",
+          "same_vendor": "true"
+        }
+      },
+      {
+        "code": "OUTLIER_CHARGE",
+        "confidence": "to_check",
+        "amount": "715.00",
+        "container_number": "MSCU6651475",
+        "params": {
+          "amount": "1150.00",
+          "median": "435.00",
+          "ratio": "2.6",
+          "route": "CNNGB-FRLEH",
+          "size": "40"
+        }
+      }
+    ],
+    "demurrage": {
+      "container_number": "CMAU4437293",
+      "paid": "380.00",
+      "days_over": 5
+    }
+  },
+  "audit": {
+    "base_currency": "EUR",
+    "period_from": "2026-07-01",
+    "period_to": "2026-09-30",
+    "as_of": "2026-11-24",
+    "headline": {
+      "margin_overstated": "45758.53",
+      "priced_skus": 5,
+      "unpriced_skus": 0,
+      "gap_vs_assumed": "23056.93",
+      "recoverable_sure": "285.00",
+      "recoverable_to_check": "715.00",
+      "demurrage_paid": "380.00"
+    },
+    "margins": [
+      {
+        "sku": "CHA-ALU-ANT",
+        "description": "Chaise empilable alu anthracite",
+        "quantity": "1560.0000",
+        "fob": "33020.00",
+        "landed": "48286.79",
+        "unit_fob": "21.1667",
+        "unit_landed": "30.9531",
+        "approach_costs": "15266.79",
+        "gap_vs_assumed": "11304.39",
+        "sale_price": "39.0000",
+        "margin_on_fob_pct": "45.7",
+        "margin_real_pct": "20.6",
+        "points_lost": "25.1",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "sku": "PAR-300-BEI",
+        "description": "Parasol déporté 3 m beige",
+        "quantity": "1760.0000",
+        "fob": "67180.00",
+        "landed": "81102.62",
+        "unit_fob": "38.1705",
+        "unit_landed": "46.0810",
+        "approach_costs": "13922.62",
+        "gap_vs_assumed": "5861.02",
+        "sale_price": "89.0000",
+        "margin_on_fob_pct": "57.1",
+        "margin_real_pct": "48.2",
+        "points_lost": "8.9",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "sku": "TAB-TECK-180",
+        "description": "Table teck 180x90",
+        "quantity": "360.0000",
+        "fob": "66600.00",
+        "landed": "78758.39",
+        "unit_fob": "185.0000",
+        "unit_landed": "218.7733",
+        "approach_costs": "12158.39",
+        "gap_vs_assumed": "4166.39",
+        "sale_price": "549.0000",
+        "margin_on_fob_pct": "66.3",
+        "margin_real_pct": "60.2",
+        "points_lost": "6.1",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "sku": "LAM-SOL-4",
+        "description": "Lampe solaire LED (lot de 4)",
+        "quantity": "3000.0000",
+        "fob": "19500.00",
+        "landed": "23256.60",
+        "unit_fob": "6.5000",
+        "unit_landed": "7.7522",
+        "approach_costs": "3756.60",
+        "gap_vs_assumed": "1416.60",
+        "sale_price": "14.9000",
+        "margin_on_fob_pct": "56.4",
+        "margin_real_pct": "48.0",
+        "points_lost": "8.4",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "sku": "COU-45-ANT",
+        "description": "Coussin outdoor 45x45 anthracite",
+        "quantity": "900.0000",
+        "fob": "2880.00",
+        "landed": "3534.13",
+        "unit_fob": "3.2000",
+        "unit_landed": "3.9268",
+        "approach_costs": "654.13",
+        "gap_vs_assumed": "308.53",
+        "sale_price": "9.9000",
+        "margin_on_fob_pct": "67.7",
+        "margin_real_pct": "60.3",
+        "points_lost": "7.4",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      }
+    ],
+    "findings": [
+      {
+        "code": "DUPLICATE_CHARGE",
+        "confidence": "sure",
+        "amount": "285.00",
+        "container_id": "MSCU6662309",
+        "container_number": "MSCU6662309",
+        "cost_type": "THC",
+        "vendor": "MARÉE HAUTE LOGISTIQUE SAS",
+        "invoice_number": "MHL-26-0498",
+        "cost_ids": [],
+        "basis": null,
+        "params": {
+          "first_invoice": "MHL-26-0480",
+          "first_vendor": "MARÉE HAUTE LOGISTIQUE SAS",
+          "first_amount": "285.00",
+          "same_vendor": "true"
+        },
+        "recoverable": true
+      },
+      {
+        "code": "OUTLIER_CHARGE",
+        "confidence": "to_check",
+        "amount": "715.00",
+        "container_id": "MSCU6651475",
+        "container_number": "MSCU6651475",
+        "cost_type": "DRAYAGE",
+        "vendor": "TRANSPORTS KERVADEC",
+        "invoice_number": "TK260466",
+        "cost_ids": [],
+        "basis": 5,
+        "params": {
+          "amount": "1150.00",
+          "median": "435.00",
+          "ratio": "2.6",
+          "route": "CNNGB-FRLEH",
+          "size": "40"
+        },
+        "recoverable": true
+      }
+    ],
+    "demurrage": [
+      {
+        "container_id": "CMAU4437293",
+        "container_number": "CMAU4437293",
+        "paid": "380.00",
+        "avoided": null,
+        "rule_code": "DND_AVOIDED_NO_ALERT",
+        "days": null,
+        "daily_rate": null,
+        "days_over": 5,
+        "quantity": "180.0000",
+        "per_unit": "2.1111"
+      }
+    ],
+    "coefficient_by_month": [
+      {
+        "key": "2026-07",
+        "label": "2026-07",
+        "fob": "76770.00",
+        "landed": "93444.04",
+        "coefficient": "1.2172",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "key": "2026-08",
+        "label": "2026-08",
+        "fob": "67930.00",
+        "landed": "85791.71",
+        "coefficient": "1.2629",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "key": "2026-09",
+        "label": "2026-09",
+        "fob": "44480.00",
+        "landed": "55702.78",
+        "coefficient": "1.2523",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      }
+    ],
+    "coefficient_by_supplier": [
+      {
+        "key": "Ningbo Greenleaf Outdoor Co., Ltd",
+        "label": "Ningbo Greenleaf Outdoor Co., Ltd",
+        "fob": "89560.00",
+        "landed": "107893.35",
+        "coefficient": "1.2047",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "key": "Ningbo Suncraft Furniture Co., Ltd",
+        "label": "Ningbo Suncraft Furniture Co., Ltd",
+        "fob": "33020.00",
+        "landed": "48286.79",
+        "coefficient": "1.4623",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
+        "key": "Saigon Teak Craft Co., Ltd",
+        "label": "Saigon Teak Craft Co., Ltd",
+        "fob": "66600.00",
+        "landed": "78758.39",
+        "coefficient": "1.1826",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      }
+    ],
+    "coefficient": "1.2419",
+    "assumed_coefficient": "1.1200",
+    "completeness": {
+      "containers": 8,
+      "fob": "189180.00",
+      "landed": "234938.53",
+      "estimated": "0.00",
+      "estimated_share_pct": "0.0",
+      "invoices_to_review": 0,
+      "containers_without_cost": 0,
+      "containers_held": 0,
+      "fx_sources": {
+        "same": 42
+      },
+      "containers_not_compared": 0,
+      "containers_without_date": 0,
+      "fob_missing": null,
+      "fob_missing_lines": 0
+    },
+    "rules": {
+      "duplicate_tolerance_pct": "2.00",
+      "never_duplicate": [
+        "BANK_FEES",
+        "OTHER"
+      ],
+      "above_quote_min_pct": "5.00",
+      "above_quote_min_amount": "50.00",
+      "outlier_ratio": "1.5",
+      "outlier_min_excess": "100.00",
+      "outlier_min_basis": 4,
+      "outlier_lookback_days": 365,
+      "freight_window_days": 45,
+      "not_compared": [
+        "BANK_FEES",
+        "CUSTOMS_DUTY",
+        "DEMURRAGE",
+        "DETENTION",
+        "IMPORT_VAT",
+        "INSURANCE",
+        "OTHER",
+        "WAREHOUSING"
+      ],
+      "estimate_stale_after_days": 60,
+      "duty_explained_pct": "20.00",
+      "demurrage_by_arrival": true,
+      "outlier_needs_route_and_size": true,
+      "same_invoice_never_duplicate": true
+    }
+  }
+}

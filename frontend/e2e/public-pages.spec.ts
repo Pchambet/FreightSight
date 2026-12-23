@@ -27,6 +27,7 @@ const PUBLIC_PAGES = [
   { path: "/?preview=1", name: "landing" },
   { path: "/securite", name: "security" },
   { path: "/design-partner", name: "design partner one-pager" },
+  { path: "/demo", name: "demo" },
 ];
 
 for (const { path, name } of PUBLIC_PAGES) {
@@ -56,6 +57,8 @@ test("the privacy policy renders without a session, names who answers and links 
   await expect(page).toHaveTitle(/Politique de confidentialité · FreightSight/);
   await expect(page.locator(`main a[href="mailto:${site.contactEmail}"]`).first()).toBeVisible();
   await expect(page.locator('main a[href="https://www.cnil.fr/fr/plaintes"]')).toHaveCount(1);
+  // The same promise as the demo's last screen makes to someone about to send an invoice.
+  await expect(page.locator("main")).toContainText("supprimés sept jours après");
   // The sub-processors come from the same list as /securite, transfers included.
   await expect(page.getByRole("cell", { name: "Clerk", exact: true })).toBeVisible();
   await expect(page.getByText("Anthropic", { exact: false }).first()).toBeVisible();
@@ -125,6 +128,7 @@ test("robots.txt keeps the application out of search engines", async ({ request 
   const body = await res.text();
   expect(body).toContain("Disallow: /containers");
   expect(body).toContain("Allow: /securite");
+  expect(body).toContain("Allow: /demo");
 });
 
 test("sitemap.xml lists the public pages (it used to 307 to /sign-in)", async ({ request }) => {
@@ -134,6 +138,7 @@ test("sitemap.xml lists the public pages (it used to 307 to /sign-in)", async ({
   expect(body).toContain("<loc>");
   expect(body).toContain("/securite</loc>");
   expect(body).toContain("/design-partner</loc>");
+  expect(body).toContain("/demo</loc>");
   expect(body).toContain("/confidentialite</loc>");
   expect(body.includes("/mentions-legales</loc>")).toBe(site.legalNoticePublished);
   expect(body.includes("/cgv</loc>")).toBe(site.termsPublished);
@@ -162,7 +167,7 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
   // previews (seen on production, 18 Sept 2026). The middleware marks every response it handles with
   // x-clerk-auth-status. Asked the way a crawler asks: a browser's Accept, no cookie.
   const asCrawler = { headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, maxRedirects: 0 };
-  const pages = ["/", "/securite", "/design-partner"];
+  const pages = ["/", "/demo", "/securite", "/design-partner"];
   const images: string[] = [];
   for (const path of pages) {
     const html = await (await request.get(path, asCrawler)).text();
@@ -171,7 +176,7 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
     const url = new URL(og!);
     images.push(url.pathname + url.search);
   }
-  for (const path of [...pages, ...images, "/confidentialite", "/mentions-legales", "/cgv", "/robots.txt", "/sitemap.xml", `/r/${"x".repeat(43)}`]) {
+  for (const path of [...pages, ...images, "/demo/audit", "/confidentialite", "/mentions-legales", "/cgv", "/robots.txt", "/sitemap.xml", `/r/${"x".repeat(43)}`]) {
     const response = await request.get(path, asCrawler);
     expect(response.headers()["x-clerk-auth-status"], path).toBeUndefined();
     expect(response.status(), path).not.toBe(307);
@@ -180,3 +185,112 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
   const signIn = await request.get("/sign-in", asCrawler);
   expect(signIn.headers()["x-clerk-auth-status"]).toBeDefined();
 });
+
+test("the demo goes from the hook to the next step with the one button, and never skips a reveal", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Voir la démo/ }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  const next = page.getByRole("button", { name: "Suivant" });
+  const screen = page.locator("main section:not([hidden])");
+
+  // What a 1.12 coefficient lets the owner believe — not the margin on the bare purchase price (45,7 %).
+  await expect(screen).toContainText(/39,2\s%/);
+  await next.click();
+  await expect(screen).toContainText(/20,6\s%/);
+  await expect(page).toHaveURL(/\/demo$/); // revealed first, left second
+
+  await next.click();
+  await expect(page).toHaveURL(/#place$/);
+  await expect(screen).toContainText("1,44");
+  await next.click();
+  await expect(screen).toContainText(/23\s057\s€/);
+  await page.locator("#demo-coefficient").fill("1.3"); // above the real 1.24: the sentence turns round
+  await expect(screen).toContainText("Frais prévus en trop");
+
+  await next.click();
+  await expect(page).toHaveURL(/#facture$/);
+  await next.click();
+  await next.click();
+  await expect(screen).toContainText(/47,91\s€/);
+  await next.click();
+  await expect(screen).toContainText("refusée");
+  await next.click();
+  await expect(page).toHaveURL(/#anomalies$/);
+  await next.click();
+  await expect(page).toHaveURL(/#vous$/);
+  await expect(next).toHaveCount(0);
+  await expect(screen.locator('a[href^="mailto:"]').first()).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#anomalies$/);
+});
+
+test("the demo is driven from the keyboard on a call, and its sliders keep their own arrows", async ({ page }) => {
+  // A link opens on the screen that was talked about. The server only knows the first one: seeing this
+  // one is also the sign that the page listens to the keyboard.
+  await page.goto("/demo#place");
+  const screen = page.locator("main section:not([hidden])");
+  await expect(screen).toContainText("520 chaises");
+  await page.keyboard.press("ArrowLeft");
+  await expect(screen).toContainText(/39,2\s%/);
+  await page.keyboard.press("ArrowRight");
+  await expect(screen).toContainText(/20,6\s%/);
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/#place$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/#trimestre$/);
+  await expect(page.locator("#demo-coefficient")).toBeVisible();
+  await page.locator("#demo-coefficient").press("ArrowRight");
+  await expect(page).toHaveURL(/#trimestre$/);
+  await expect(page.locator('output[for="demo-coefficient"]')).toContainText("1,13");
+});
+
+test("coming back from the audit lands on the demo's own screen", async ({ page }) => {
+  await page.goto("/demo#facture");
+  await expect(page.locator("main section:not([hidden])")).toContainText("Lire la facture");
+  await page.getByRole("link", { name: "Les anomalies" }).click(); // the step is reached inside the page
+  await page.getByRole("link", { name: "Ouvrir l'audit du trimestre" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Audit");
+  await page.goBack();
+  await expect(page).toHaveURL(/#anomalies$/);
+  await expect(page.locator("main section:not([hidden])")).toContainText("Manutention du port facturée deux fois");
+  await page.goBack();
+  await expect(page.locator("main section:not([hidden])")).toContainText("Lire la facture");
+});
+
+test("the visitor's purchases are read as typed, edited anywhere, or pasted with cents", async ({ page }) => {
+  await page.goto("/demo#vous");
+  const field = page.locator("#demo-purchases");
+  const result = page.locator("main section:not([hidden]) strong").first();
+  await expect(field).toBeVisible();
+  await expect(result).toHaveText(/^50\s000\s€$/);
+  await field.press("Home");
+  await field.press("Delete"); // "1 000 000" without its first digit, then a 2 in its place
+  await field.press("2");
+  await expect(result).toHaveText(/^100\s000\s€$/);
+  await field.fill("1000000,50");
+  await expect(result).toHaveText(/^50\s000\s€$/);
+  await field.blur();
+  await expect(field).toHaveValue(/^1\s000\s000$/);
+});
+
+test("the demo's audit is the customer's own document, and leads back to a next step", async ({ page }) => {
+  const response = await page.goto("/demo/audit");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Audit");
+  await expect(page.getByText(/23\s056,93\s€/).first()).toBeVisible();
+  await page.getByRole("link", { name: "Le même sur vos factures" }).click();
+  await expect(page).toHaveURL(/\/demo#vous$/);
+  await expect(page.getByRole("link", { name: "Envoyer une facture" })).toBeVisible();
+});
+
+for (const width of [360, 390, 768, 1024]) {
+  test(`no public page scrolls sideways at ${width} px`, async ({ page }) => {
+    // The landing page was 84 px wider than a phone, and 94 px wider than a tablet, until 23 December 2026.
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/", "/demo", "/demo#place", "/demo#facture", "/demo/audit", "/design-partner", "/securite"]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+}

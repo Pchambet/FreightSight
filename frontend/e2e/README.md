@@ -9,6 +9,8 @@ Playwright's `webServer` and drives Chromium against it. Run `npm run build` fir
 The **public** pages only, without a Clerk session and without the API running:
 
 - the landing page, `/securite` and the `/design-partner` one-pager render, with a booking link;
+- the public demo (`/demo`) reveals, advances and goes back from its one button, the keyboard and the address,
+  and its audit document (`/demo/audit`) renders;
 - the demurrage calculator computes, and reads its state from the query string;
 - `/sign-in` renders and `/containers` redirects an anonymous visitor to it;
 - `robots.txt` keeps the application out of search engines;
