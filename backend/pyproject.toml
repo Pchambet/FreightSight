@@ -19,8 +19,9 @@ dependencies = [
     "openpyxl>=3.1",
     # Pinned to a minor: migration 0005 installs this exact schema and refuses to run against another.
     "procrastinate>=3.9,<3.10",
-    # The floor carries the fixes for the parser advisories of autumn 2026 (CVE-2026-1137xx to 1192xx).
-    "pypdf>=6.21.4,<7",
+    # The floor carries the fixes for the parser advisories of 2026 (CVE-2026-1137xx to 1192xx, CVE-2026-150312).
+    # A major of the invoice reader's parser goes in on its own, after a run of the invoice-reading bench.
+    "pypdf>=7.4.2,<8",
     "sentry-sdk[fastapi]>=2",
     "structlog>=26.1.0",
 ]

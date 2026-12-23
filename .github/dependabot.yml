@@ -20,10 +20,10 @@ updates:
       # minor bump needs its own migration, so it is a piece of work, not a weekly bump (PR #27).
       - dependency-name: procrastinate
         versions: [">=3.10"]
-      # pypdf 7 is a major of the invoice reader's parser: it goes in on its own, after a run of the
+      # pypdf 8 is a major of the invoice reader's parser: it goes in on its own, after a run of the
       # invoice-reading bench, as the pin in pyproject.toml says.
       - dependency-name: pypdf
-        versions: [">=7"]
+        versions: [">=8"]
   - package-ecosystem: npm
     directory: /frontend
     schedule:
