@@ -5,6 +5,7 @@ import MobileNav from "@/features/marketing/MobileNav";
 import { site } from "@/lib/site";
 
 const NAV = [
+  { href: "/demo", label: "Démo" },
   { href: "/#produit", label: "Produit" },
   { href: "/#calculateur", label: "Calculateur D&D" },
   { href: "/design-partner", label: "Design partners" },
@@ -23,19 +24,19 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <div lang="fr" className="min-h-screen bg-white text-slate-900">
       <header className="relative border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-20 print:hidden">
-        <div className="max-w-6xl mx-auto px-5 h-14 flex items-center gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 h-14 flex items-center gap-2 sm:gap-6">
           <Link href="/" className="flex items-center gap-2">
             <div className="bg-blue-600 p-1.5 rounded-md"><Ship className="w-4 h-4 text-white" /></div>
             <span className="text-lg font-semibold tracking-tight">Freight<span className="text-blue-600">Sight</span></span>
           </Link>
-          <nav className="hidden md:flex items-center gap-1 text-sm">
+          <nav className="hidden lg:flex items-center gap-1 text-sm">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900">{n.label}</Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2 text-sm">
-            <AccountLink className="hidden md:inline-flex px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900" />
-            <a href={site.bookingUrl} className="inline-flex items-center whitespace-nowrap bg-slate-900 hover:bg-slate-800 text-white font-medium py-1.5 px-3.5 rounded-md">Réserver 20 minutes</a>
+          <div className="ml-auto flex items-center gap-1 sm:gap-2 text-sm">
+            <AccountLink className="hidden lg:inline-flex px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900" />
+            <a href={site.bookingUrl} className="inline-flex items-center whitespace-nowrap bg-slate-900 hover:bg-slate-800 text-white font-medium py-1.5 px-2.5 sm:px-3.5 rounded-md">Réserver 20 minutes</a>
             <MobileNav items={NAV} />
           </div>
         </div>

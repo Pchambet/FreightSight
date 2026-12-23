@@ -34,18 +34,18 @@ export default function LandingPage() {
   return (
     <main>
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-5 pt-16 pb-12 grid gap-10 lg:grid-cols-12 items-center">
+      <section className="max-w-6xl mx-auto px-5 pt-16 pb-12 grid gap-10 *:min-w-0 lg:grid-cols-12 items-center">
         <div className="lg:col-span-6">
           <div className="text-xs font-medium uppercase tracking-wider text-blue-700">Pour les PME importatrices · 5 à 60 conteneurs par mois</div>
           <h1 className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05] text-balance">
-            Le coût de revient rendu de vos importations, par commande et par SKU.
+            Combien vous coûte vraiment chaque article importé&nbsp;?
           </h1>
           <p className="mt-5 text-lg text-slate-600 leading-relaxed max-w-xl">
-            FreightSight ventile le fret, la douane et les frais de terminal sur chaque ligne de commande, conteneur par conteneur, à partir de vos factures. Estimé à l&apos;embarquement, exact à la facture, écart affiché. Sans changer d&apos;ERP.
+            Fret, port, douane, camion&nbsp;: FreightSight lit les factures de votre transitaire et répartit chaque frais sur vos articles, conteneur par conteneur. Vous connaissez votre vraie marge, sans changer d&apos;ERP.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href={site.bookingUrl} className={btnPrimary}>Réserver 20 minutes <ArrowRight className="w-4 h-4" /></a>
-            <Link href="#produit" className={btnGhost}>Voir comment ça marche</Link>
+            <Link href="/demo" className={btnPrimary}>Voir la démo, 2 minutes <ArrowRight className="w-4 h-4" /></Link>
+            <a href={site.bookingUrl} className={btnGhost}>Réserver 20 minutes</a>
           </div>
           <p className="mt-4 text-sm text-slate-500">
             <a href={site.quickCheckUrl} className="text-blue-700 hover:underline font-medium">Envoyez une facture transitaire et le bon de commande</a> : vous recevez le coût rendu par référence sous 24&nbsp;h.
@@ -84,7 +84,7 @@ export default function LandingPage() {
         <p className="mt-4 text-slate-600 max-w-2xl leading-relaxed">Chaque coût est rattaché à un seul périmètre, expédition, conteneur, commande ou ligne, et redescend jusqu&apos;aux lignes chargées selon la méthode que vous choisissez. Les droits sont calculés en seconde passe sur la valeur CIF, comme en douane. Ce qui ne peut pas être ventilé est signalé, jamais deviné.</p>
 
         <div className="mt-14 space-y-20">
-          <div className="grid gap-10 lg:grid-cols-2 items-center">
+          <div className="grid gap-10 *:min-w-0 lg:grid-cols-2 items-center">
             <div>
               <div className="text-xs font-medium uppercase tracking-wider text-blue-700">Par conteneur, par commande</div>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight text-balance">Du prix d&apos;achat au coût rendu, en une barre.</h3>
@@ -98,7 +98,7 @@ export default function LandingPage() {
             <BreakdownShowcase />
           </div>
 
-          <div className="grid gap-10 lg:grid-cols-2 items-center">
+          <div className="grid gap-10 *:min-w-0 lg:grid-cols-2 items-center">
             <div className="lg:order-2">
               <div className="text-xs font-medium uppercase tracking-wider text-blue-700">Par référence</div>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight text-balance">Le prix d&apos;achat ne bouge presque pas. Le coût rendu, si.</h3>
@@ -107,7 +107,7 @@ export default function LandingPage() {
             <div className="lg:order-1"><TrendShowcase /></div>
           </div>
 
-          <div className="grid gap-10 lg:grid-cols-2 items-center">
+          <div className="grid gap-10 *:min-w-0 lg:grid-cols-2 items-center">
             <div>
               <div className="text-xs font-medium uppercase tracking-wider text-blue-700">La marge</div>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight text-balance">Votre tarif est fixé sur le FOB. Votre marge, elle, se joue au coût rendu.</h3>
@@ -116,7 +116,7 @@ export default function LandingPage() {
             <MarginShowcase />
           </div>
 
-          <div className="grid gap-10 lg:grid-cols-2 items-center">
+          <div className="grid gap-10 *:min-w-0 lg:grid-cols-2 items-center">
             <div className="lg:order-2">
               <div className="text-xs font-medium uppercase tracking-wider text-blue-700">Les factures transitaire</div>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight text-balance">Déposez le PDF. Relisez en deux clics.</h3>

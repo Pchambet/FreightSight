@@ -8,10 +8,10 @@ import { Menu, X } from "lucide-react";
 type NavItem = { href: string; label: string };
 
 /**
- * Burger menu for the marketing header below md (768px). At 390px the nav links, "Se connecter"
- * and the booking button don't fit on one row: the button used to wrap onto three lines and
- * Sécurité, the page a DSI looks for, was unreachable without scrolling the whole page.
- * Moving the links in here is what keeps the booking button on a single line.
+ * Burger menu for the marketing header below lg (1024px). At 390px the nav links, "Se connecter" and the
+ * booking button don't fit on one row, and at 768px the links alone made the page scroll sideways: a
+ * page a DSI looks for (Sécurité) was out of reach. Moving the links in here is what keeps the booking
+ * button on a single line.
  */
 export default function MobileNav({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
@@ -23,7 +23,7 @@ export default function MobileNav({ items }: { items: NavItem[] }) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
