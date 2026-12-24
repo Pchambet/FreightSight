@@ -99,7 +99,7 @@ Dans les brouillons de contrats, les seuls `[À COMPLÉTER]` d'identité restant
   `/confidentialite` pour Anthropic, avec son mécanisme de transfert), l'annexe 1 du DPA, et prévenir
   chaque client par écrit. Le code de lecture par IA s'applique à toutes les sociétés à la fois : il n'y
   a pas d'activation société par société.
-- **Changer de prestataire de prise de rendez-vous** (`NEXT_PUBLIC_BOOKING_URL`) : la page
+- **Changer de prestataire de prise de rendez-vous** (`bookingUrl`, dans `frontend/src/lib/site.ts`) : la page
   `/confidentialite` ne liste Cal.com que si l'URL commence par `https://cal.com/` ; un autre outil
   doit y être ajouté.
 - La phrase de `/securite` sur la restauration dit, depuis le 16 octobre 2026, ce que la CI rejoue : à

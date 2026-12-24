@@ -18,7 +18,7 @@ python3 backend/scripts/odoo_seed.py --url http://localhost:8169 --db fsdemo
 cd frontend && npm run dev                        # :3000
 ```
 
-Connexion ERP dans Paramètres : adresse `http://host.docker.internal:8169` (l'API tourne dans Docker),
+Connexion Odoo dans Paramètres : adresse `http://host.docker.internal:8169` (l'API tourne dans Docker),
 base `fsdemo`, identifiant `admin`, clé API `admin` (défauts de l'instance jetable, jamais ailleurs).
 La base `fstest` des fixtures tient ses comptes en USD : une organisation en EUR s'y fait refuser
 l'écriture (`erp_currency_mismatch`), ce qui est voulu mais gâche la scène.
@@ -43,7 +43,7 @@ curl -sf http://localhost:8169/web/login > /dev/null && echo "Odoo OK"
 
 | #   | Geste                                                             | Attendu                                                                                             |
 | --- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| A1  | Paramètres → Connexion ERP → « Tester et connecter »              | Version Odoo et société affichées                                                                   |
+| A1  | Paramètres → Connexion Odoo → « Tester et connecter »             | Version Odoo et société affichées                                                                   |
 | A2  | « Synchroniser maintenant »                                       | Commandes importées, dont P00012                                                                    |
 | A3  | Nouveau conteneur, charger P00012 / TYR-20555R16-91V × 100        | FOB 1 400,00 €                                                                                       |
 | A4  | Ajouter un coût **réel** Fret maritime 180,00 €                   | Ventilé > 0, entrée « Coût créé » dans l'historique                                                 |

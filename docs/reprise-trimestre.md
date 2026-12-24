@@ -6,9 +6,9 @@ chaque source permet ou non d'affirmer.
 
 ## 1. Le kit à demander
 
-Quatre fichiers et quelques factures. Chaque fichier se dépose dans **Imports**, par son type. Pour
-chaque type, **Imports** propose un modèle CSV dont les en-têtes se reconnaissent seuls ; nos propres
-exports se réimportent aussi tels quels.
+Quatre fichiers et quelques factures. Ils se déposent ensemble dans **Commandes → Importer**, où chacun est
+reconnu à ses colonnes. La même page propose un modèle CSV par type ; nos propres exports se réimportent
+aussi tels quels.
 
 | Fichier | Où le prospect le trouve | Sans lui |
 |---|---|---|
@@ -45,7 +45,7 @@ Un journal exporté ligne par ligne (compte, débit, crédit) est lu par ses com
 des **comptes de charges (classe 6)** deviennent des coûts ; la TVA (445…) et le total du fournisseur
 (401…) sont écartés et comptés ; un avoir au crédit d'un compte de charges est compté comme avoir.
 
-Tout fichier se **reprend** (la corbeille au bout de sa ligne, dans **Imports**) : ce qu'il a créé est
+Tout fichier se **reprend** (la corbeille au bout de sa ligne, dans **Commandes → Importer**) : ce qu'il a créé est
 supprimé — ses coûts, ses fiches produits, ses commandes, ses conteneurs et leurs chargements — et ce
 qu'il a seulement modifié garde sa valeur actuelle. Un fichier déposé mais jamais importé est
 simplement retiré de la liste.
@@ -62,10 +62,11 @@ liste de ce qu'il avait créé.
 
 ## 3. Avant de lancer l'audit : la préparation
 
-**Audit** affiche, pour la période, ce qui fausserait l'audit (**bloquants**) puis ce qu'il ne pourra
-pas dire (**limites**). On lance l'audit quand il ne reste aucun bloquant.
+**Analyses → Rapport à envoyer** affiche, pour la période, ce qui fausserait l'audit (*points qui faussent
+ce rapport*) puis ce qu'il ne pourra pas dire (*points à compléter*). On lance l'audit quand il ne reste
+aucun point qui le fausse.
 
-Bloquants les plus fréquents à la reprise :
+Les plus fréquents à la reprise :
 
 - **Conteneurs sans date** → le suivi des conteneurs manque ou n'a pas de dates d'arrivée.
 - **Conteneurs sans marchandise** → une commande répartie (PO_SPLIT) : saisir les chargements.

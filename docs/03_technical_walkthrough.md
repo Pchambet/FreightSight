@@ -76,7 +76,7 @@ Montants en chaînes décimales, erreurs RFC 9457 avec un `code` stable (`OVER_A
 | `app/page.tsx` | Board des conteneurs : milestone, last free day, risque, FOB, alloué, coûts présents |
 | `app/container/[id]/page.tsx` | Détail : tracking manuel, chargements, ajout de coût, breakdown par ligne avec preview « et si », ledger |
 | `app/purchase-orders/*` | Liste et détail (lignes, coûts, breakdown par conteneur) |
-| `app/imports/*` + `features/imports/ImportWizard.tsx` | Wizard 4 étapes : upload → mapping → rapport → commit |
+| `app/(app)/imports/*` + `features/imports/*` | Dépôt (type reconnu aux colonnes) → colonnes si besoin → aperçu → import |
 | `app/settings/page.tsx` | Devise de base, méthode par défaut, jours francs |
 
 Le navigateur ne parle jamais directement à l'API. Toutes les pages sont rendues à la demande.

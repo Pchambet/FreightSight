@@ -41,7 +41,10 @@ Sur une société vide, **Nouvel arrivage** propose un jeu d'exemple. Il se supp
 - **Conteneurs** : une ligne par conteneur. Sa fiche donne le coût réel de chaque article à bord ; le détail
   est replié en dessous.
 - **Factures** : déposer un PDF, relire les lignes, **Valider**. Rien ne devient un coût avant ce clic.
-- **Plus** : commandes, analyses, audit des coûts, clôtures, imports, historique.
+- **Commandes** : une ligne par commande, avec ses frais. *Importer* y reçoit les fichiers existants, reconnus
+  à leurs colonnes.
+- **Analyses** : les frais par fournisseur, par mois, par trajet, par type. Un mois s'y ouvre et s'y clôture ;
+  *Rapport à envoyer* est l'audit de la période.
 
 ## Si quelque chose coince
 

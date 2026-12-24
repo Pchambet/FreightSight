@@ -78,27 +78,23 @@ Ces fichiers s'ouvrent dans Excel ; inutile de les modifier.
 
 ### Étape 1 — Charger la société (10 min)
 
-Menu **Imports**. La page liste les quatre fichiers, dans l'ordre, chacun avec **sa propre zone de
-dépôt** : il n'y a aucun type à choisir. Pour chaque fichier : cliquez sur la zone de son étape (ou
-glissez-y le fichier). Il est lu aussitôt et son **aperçu** s'ouvre — **rien n'est encore écrit** —
-puis *Importer*. L'étape suivante est juste en dessous. L'ordre compte : chaque fichier s'appuie sur
-les précédents.
+Menu **Commandes** → *Importer*. Déposez **les quatre fichiers d'un coup** : chacun est reconnu à ses
+colonnes, il n'y a aucun type à choisir. Ils attendent dans la liste, dans le bon ordre. Pour chacun, en
+partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit**), puis *Importer*.
 
-- [ ] **Étape 1 — Tarif** → `1-tarif.csv` → **5 fiches produits**.
-- [ ] **Étape 2 — Commandes** → `2-commandes.csv` → **11 commandes, 14 lignes**. Les avertissements qui
-  disent que le poids, le volume et le taux de droits sont repris de la fiche produit sont normaux :
-  ils viennent du tarif, vous n'avez pas à les ressaisir.
-- [ ] **Étape 3 — Suivi des conteneurs** → `3-suivi-conteneurs.csv` → **10 conteneurs, 14 chargements**,
-  et un avertissement sur **MSCU6702211** : déchargé, jamais sorti du terminal, ses surestaries courent.
+- [ ] `1-tarif.csv`, reconnu comme **Tarif** → **5 articles**.
+- [ ] `2-commandes.csv`, **Commandes** → **11 commandes, 14 lignes**.
+- [ ] `3-suivi-conteneurs.csv`, **Suivi des conteneurs** → **10 conteneurs, 14 chargements**, et un
+  avertissement sur **MSCU6702211** : déchargé, jamais sorti du terminal, ses surestaries courent.
   Retenez-le.
-- [ ] **Étape 4 — Frais** → `4-frais-trimestre.csv` → l'aperçu montre l'argent d'abord : **42 coûts pour
-  45 758,53 € HT**, par type (fret 29 510 €, droits 7 878,53 €, camionnage 4 265 €…), et **« 1 avoir
-  écarté (80,00 €) »** : un avoir n'est pas un coût.
+- [ ] `4-frais-trimestre.csv`, **Frais** → l'aperçu montre l'argent : **42 coûts pour 45 758,53 € HT**, par
+  type (fret 29 510 €, droits 7 878,53 €, camionnage 4 265 €…), et **« 1 avoir écarté (80,00 €) »** : un
+  avoir n'est pas un coût.
 
-> **Vous vous êtes trompé ?** Un fichier déposé à la mauvaise étape le dit (« Ce fichier ressemble à
-> « Tarif » (étape 1)… ») et se relit d'un clic. Un fichier importé à tort se supprime avec la
-> **corbeille** au bout de sa ligne : ce qu'il a créé est effacé, et vous pouvez le déposer à nouveau.
-> Si un fichier plus récent s'appuie dessus, l'application le nomme : supprimez d'abord celui-là.
+> **Vous vous êtes trompé ?** Si un fichier est mal reconnu, *Contenu*, en haut de son aperçu, le relit
+> autrement. Un fichier importé à tort se supprime avec la **corbeille** au bout de sa ligne : ce qu'il a
+> créé est effacé, et vous pouvez le déposer à nouveau. Si un fichier plus récent s'appuie dessus,
+> l'application le nomme : supprimez d'abord celui-là.
 
 > **Pourquoi c'est important :** un client réel n'a rien à ressaisir. Il envoie ce qu'il a déjà, dans le
 > format de son ERP et de son comptable (point-virgule, virgule décimale, accents).
@@ -154,18 +150,16 @@ les précédents.
   **Conteneurs**, sous « Livrés », ou la recherche en haut de l'écran.
   Coût unitaire : **parasol 45,04 €**, **lampe 7,70 €** — les frais sont répartis à la valeur, comme dans
   la plupart des tableurs.
-- [ ] Déplier **Répartition des frais** : *Et si la ventilation était :* passer le **fret maritime**, les
-  **THC** et le **camionnage** **au volume**. **Parasol 46,13 €**, **lampe 7,27 €**. C'est une simulation,
-  rien n'est enregistré.
+- [ ] Déplier **Répartition des frais** et choisir *Répartir* **au volume**. **Parasol 46,17 €**, **lampe
+  7,26 €**. C'est une simulation, rien n'est enregistré.
 
 > **Valeur :** le parasol remplit le conteneur, la lampe presque pas. Répartir le fret à la valeur
 > sous-estime le coût des articles encombrants et surestime celui des petits articles chers.
 
 ### Étape 6 — L'audit du trimestre : le moment « aïe » (10 min)
 
-- [ ] Menu **Plus → Audit des coûts** → période **du … au …** du trimestre de l'encadré en tête de ce guide
-  (champs *Du* et *Au*, puis *Appliquer*). Tant que ce trimestre est le dernier clos, le raccourci
-  *Dernier trimestre clos* donne la même chose.
+- [ ] Menu **Analyses** → *Rapport à envoyer*. La période proposée est le *Dernier trimestre clos* : celui de
+  l'encadré en tête de ce guide, tant que le kit est récent.
 - [ ] Le coefficient de l'audit est celui de l'accueil : dans **Vos marges**, *Votre coefficient*, saisir
   **1,12**, puis revenir à l'audit.
 - [ ] Lire le bandeau du haut :
@@ -173,31 +167,31 @@ les précédents.
   - votre coefficient : 1,12 ; **le vrai : 1,24** ;
   - **285 € à faire justifier, et 715 € à vérifier** ;
   - **380 € de surestaries**.
-- [ ] En bas, ce que couvre l'audit : **8 conteneurs**, **234 938,53 € de coût réel**.
+- [ ] En bas, *Périmètre et règles de calcul* dit ce que couvre l'audit : **8 conteneurs**, **234 938,53 € de coût réel**.
 - [ ] Coefficient **par fournisseur** : Ningbo Suncraft (les chaises) **1,46** — contre 1,20 pour Greenleaf
   et 1,18 pour les tables en teck.
 - [ ] La réponse au patron, ligne **Chaise empilable alu** : achetée 21,17 €, elle coûte en réalité **30,95 €**. La
   **marge réelle est de 20,6 %**, et 11 304,39 € de frais dépassent ce que 1,12 prévoyait.
-- [ ] Les **constats** :
+- [ ] *À faire justifier* et *Surestaries et détention* :
   - **MSCU6662309** — la manutention portuaire (THC, 285 €) facturée **deux fois** par Marée Haute
-    Logistique, sur deux factures : *établi* ;
+    Logistique, sur deux factures ;
   - **MSCU6651475** — camionnage à 1 150 € quand la médiane de la ligne Ningbo → Le Havre est à 435 € :
     *à vérifier* (une question à poser, pas une économie promise) ;
   - **CMAU4437293** — resté 9 jours au terminal, soit 5 jours après son dernier jour franc : 380 € de
     surestaries.
-- [ ] Essayer *Imprimer ou enregistrer en PDF*, le lien de partage et l'export *Constats (CSV)*.
+- [ ] Essayer *Partager*, puis le menu *Exporter* : impression ou PDF, et les constats en CSV.
 
 > **Valeur :** c'est le document que le DAF pose devant son patron, et que l'on vend en entrée
 > (« votre dernier trimestre, audité »).
 
 ### Étape 7 — Le conteneur encore en mer : estimer avant la facture (5 min)
 
-- [ ] **Paramètres → Barèmes d'estimation** : ajouter quatre barèmes, par conteneur, au forfait, en
+- [ ] **Paramètres → Tarifs d'estimation** : ajouter quatre tarifs, par conteneur, au forfait, en
   EUR — **Fret maritime 3 650**, **Manutention portuaire (THC) 285**, **Frais de dédouanement 145**,
-  **Camionnage / livraison 440**. (N'ajoutez pas de barème de surestaries pour ce test.)
-- [ ] Ouvrir le conteneur **MSCU6715564** (520 chaises, arrivée prévue à la date de l'encadré), déplier
-  **Estimations** → *Estimer avec les barèmes*. Les droits de douane s'estiment seuls à partir du tarif.
-- [ ] Coût rendu **estimé de la chaise : 30,96 €** pour un prix d'achat de 21,50 € — avant toute facture.
+  **Camionnage / livraison 440**. (N'ajoutez pas de tarif de surestaries pour ce test.)
+- [ ] Ouvrir le conteneur **MSCU6715564** (520 chaises, arrivée prévue à la date de l'encadré) →
+  *Estimer les frais manquants*. Les droits de douane s'estiment seuls à partir du tarif.
+- [ ] Coût réel **estimé de la chaise : 30,96 €** pour un prix d'achat de 21,50 € — avant toute facture.
   Quand la vraie facture arrivera, elle remplacera chaque estimé un pour un, et l'écart sera mesuré.
 
 ### Étape 8 — Se promener (libre)
@@ -205,8 +199,9 @@ les précédents.
 - [ ] **Vos marges** : ce qu'il manque de marge sur les derniers arrivages, et le prix à appliquer sur
   chaque article. Le bouton bleu l'applique, la croix garde le prix actuel.
 - [ ] Cliquer sur la chaise `CHA-ALU-ANT` : son coût réel, conteneur après conteneur.
-- [ ] **Plus → Analyses** : coût réel par fournisseur, par route, par type de frais ; exports CSV.
-- [ ] **Historique** : un journal en ajout seul — les factures confirmées, les imports de frais, vos
+- [ ] **Analyses** : ce que coûtent vos achats par fournisseur, par mois, par trajet, par type de frais. Un mois
+  s'ouvre et se clôture d'ici ; *Exporter* donne les fichiers CSV.
+- [ ] **Paramètres → Historique** : un journal en ajout seul — les factures confirmées, les imports de frais, vos
   modifications, qui les a faites et quand.
 - [ ] La langue se change dans le menu de votre compte : tout existe aussi en anglais.
 
@@ -226,10 +221,10 @@ Notez les réponses au fil de l'eau, même en vrac :
 
 | Symptôme | Que faire |
 |---|---|
-| L'import des frais refuse des lignes « conteneur inconnu » | Le suivi des conteneurs n'a pas été importé avant : respecter l'ordre 1 → 4 |
+| L'import des frais refuse des lignes « conteneur inconnu » | Le suivi des conteneurs n'a pas été importé avant : importer de haut en bas, puis *Continuer* à nouveau |
 | « Ce fichier a déjà été importé » | Normal : réimporter compterait chaque frais deux fois. Passer au fichier suivant |
-| J'ai importé le mauvais fichier, ou deux fois le même | La **corbeille** au bout de sa ligne (menu **Imports**) supprime ce qu'il a créé. Elle refuse en nommant ce qui s'appuie dessus : supprimez d'abord le fichier plus récent, ou le coût saisi sur un de ses conteneurs |
-| Le fichier s'ouvre sur ses colonnes, avec des champs obligatoires vides | Il a été déposé à la mauvaise étape : le bandeau jaune propose de le relire comme le bon fichier |
+| J'ai importé le mauvais fichier, ou deux fois le même | La **corbeille** au bout de sa ligne (**Commandes → Importer**) supprime ce qu'il a créé. Elle refuse en nommant ce qui s'appuie dessus : supprimez d'abord le fichier plus récent, ou le coût saisi sur un de ses conteneurs |
+| Le fichier s'ouvre sur ses colonnes, avec des champs obligatoires vides | Une colonne obligatoire n'a pas été reconnue : la choisir dans la liste, ou changer *Contenu* si le fichier a été pris pour un autre |
 | La facture reste « Déposée » sans lignes | Attendre 30 s et rafraîchir ; sinon le signaler (le lecteur tourne en arrière-plan) |
 | Les chiffres ne sont pas ceux du guide | L'organisation contenait déjà des données : recommencer dans une organisation neuve. Les dates, elles, changent d'un kit à l'autre ; les montants non |
 | L'audit dit qu'une facture est à relire | La facture n° 6 n'a pas été rejetée (étape 4) |
