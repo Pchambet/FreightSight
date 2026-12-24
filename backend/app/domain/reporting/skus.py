@@ -104,6 +104,8 @@ class SkuSummary:
     has_estimates: bool = False
     product_id: UUID | None = None
     sale_price: Decimal | None = None
+    #: What the price is in; the base currency when the catalogue does not say.
+    sale_currency: str | None = None
     #: A selling price above 0 in the books' currency: a margin is due, even while it cannot be told.
     priced: bool = False
     margin_unit: Decimal | None = None
@@ -313,6 +315,7 @@ def _summarise(summary: SkuSummary, product: Product | None, org: Organization) 
         return
     summary.product_id = product.id
     # No conversion is invented: a price in another currency is shown, and no margin is derived.
+    summary.sale_currency = product.sale_currency or org.base_currency
     if product.sale_price is None or product.sale_currency not in (None, org.base_currency):
         summary.sale_price = product.sale_price
         return

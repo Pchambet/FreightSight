@@ -7,6 +7,7 @@ THE RULE: no cost is ever created without a human confirming it. Everything here
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -41,6 +42,7 @@ from app.domain.invoices.ports import (
     ExtractorNotConfigured,
 )
 from app.domain.models import (
+    AllocationMethod,
     Container,
     Cost,
     CostCredit,
@@ -230,6 +232,7 @@ def confirm(
     created_by: UUID | None = None,
     force: bool = False,
     force_recorded: bool = False,
+    method_of: Callable[[CostType], AllocationMethod] | None = None,
 ) -> Confirmation:
     """Turn the accepted lines into costs, all of them or none.
 
@@ -240,6 +243,9 @@ def confirm(
     the cost we found and decided this invoice is not the same charge. `force_recorded` answers the
     other one — "this invoice is already in the books" — when a person has checked that the number
     only happens to match: both are written into the confirmation's notes.
+
+    `method_of` is how each type of charge is split when the caller has already shown it to the person:
+    an arrival is recorded with the methods its margins were calculated with.
     """
     if invoice.status is InvoiceStatus.CONFIRMED:
         raise Unprocessable("This invoice has already been confirmed", code="ALREADY_CONFIRMED")
@@ -384,7 +390,11 @@ def confirm(
             fx_date=resolved.rate_date,
             fx_source=resolved.source,
             amount_base=amount_base,
-            allocation_method=entry.default_method(db, org, scope, target_id, cost_type, amount_base, comp),
+            allocation_method=(
+                method_of(cost_type)
+                if method_of is not None
+                else entry.default_method(db, org, scope, target_id, cost_type, amount_base, comp)
+            ),
             cost_date=cost_date,
             vendor=invoice.vendor,
             invoice_number=invoice.invoice_number,

@@ -1,0 +1,19 @@
+{
+  "goods": [
+    {
+      "label": "Chaise empilable alu",
+      "quantity": "260",
+      "unit_price": "21",
+      "sale_price": "39",
+      "volume_m3": "28,6"
+    },
+    {
+      "label": "Table teck 180x90",
+      "quantity": "90",
+      "unit_price": "185",
+      "sale_price": "549",
+      "volume_m3": "28,8"
+    }
+  ],
+  "coefficient": "1,12"
+}

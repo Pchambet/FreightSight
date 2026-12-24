@@ -419,6 +419,142 @@
         }
       }
     },
+    "/api/v1/arrivals": {
+      "post": {
+        "tags": [
+          "arrivals"
+        ],
+        "summary": "Record Arrival",
+        "description": "Record the arrival a person just calculated: order, container, contents, charges, documents.\n\n`ArrivalInvoice.file` is the position of the invoice's PDF among `files`.",
+        "operationId": "record_arrival_api_v1_arrivals_post",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Org-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_record_arrival_api_v1_arrivals_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArrivalRecorded"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/arrivals/read": {
+      "post": {
+        "tags": [
+          "arrivals"
+        ],
+        "summary": "Read Invoice",
+        "description": "Read one PDF and forget it.",
+        "operationId": "read_invoice_api_v1_public_arrivals_read_post",
+        "requestBody": {
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArrivalReading"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/arrivals/preview": {
+      "post": {
+        "tags": [
+          "arrivals"
+        ],
+        "summary": "Preview Arrival",
+        "description": "What each article costs and earns, with these charges and nothing written: only an exchange\nrate the ECB published may be stored, as for everyone.",
+        "operationId": "preview_arrival_api_v1_public_arrivals_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrivalPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArrivalPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suppliers": {
       "get": {
         "tags": [
@@ -8573,6 +8709,558 @@
         ],
         "title": "AllocationMethod"
       },
+      "ArrivalCharge-Input": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description",
+            "default": ""
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "CNY",
+              "GBP",
+              "CHF"
+            ],
+            "title": "Currency",
+            "default": "EUR"
+          },
+          "cost_type": {
+            "$ref": "#/components/schemas/CostType",
+            "default": "OTHER"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "ArrivalCharge",
+        "description": "One charge of a forwarder's invoice."
+      },
+      "ArrivalCharge-Output": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description",
+            "default": ""
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "CNY",
+              "GBP",
+              "CHF"
+            ],
+            "title": "Currency",
+            "default": "EUR"
+          },
+          "cost_type": {
+            "$ref": "#/components/schemas/CostType",
+            "default": "OTHER"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "ArrivalCharge",
+        "description": "One charge of a forwarder's invoice."
+      },
+      "ArrivalGood": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "sale_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Price"
+          },
+          "volume_m3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "quantity",
+          "unit_price"
+        ],
+        "title": "ArrivalGood"
+      },
+      "ArrivalGoodResult": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "string",
+            "title": "Unit Price"
+          },
+          "unit_fees": {
+            "type": "string",
+            "title": "Unit Fees"
+          },
+          "unit_landed": {
+            "type": "string",
+            "title": "Unit Landed"
+          },
+          "coefficient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coefficient"
+          },
+          "sale_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Price"
+          },
+          "unit_margin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Margin"
+          },
+          "margin_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Pct"
+          },
+          "believed_margin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Believed Margin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "quantity",
+          "unit_price",
+          "unit_fees",
+          "unit_landed",
+          "coefficient",
+          "sale_price",
+          "unit_margin",
+          "margin_pct",
+          "believed_margin"
+        ],
+        "title": "ArrivalGoodResult"
+      },
+      "ArrivalInvoice": {
+        "properties": {
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalCharge-Input"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Charges"
+          },
+          "invoice_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "charges"
+        ],
+        "title": "ArrivalInvoice"
+      },
+      "ArrivalPreview": {
+        "properties": {
+          "goods": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalGoodResult"
+            },
+            "type": "array",
+            "title": "Goods"
+          },
+          "goods_value": {
+            "type": "string",
+            "title": "Goods Value"
+          },
+          "fees": {
+            "type": "string",
+            "title": "Fees"
+          },
+          "recoverable_vat": {
+            "type": "string",
+            "title": "Recoverable Vat"
+          },
+          "coefficient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coefficient"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          },
+          "forgotten": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forgotten"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/AllocationMethod"
+          },
+          "goods_rate": {
+            "type": "string",
+            "title": "Goods Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goods",
+          "goods_value",
+          "fees",
+          "recoverable_vat",
+          "coefficient",
+          "margin",
+          "forgotten",
+          "spread",
+          "goods_rate"
+        ],
+        "title": "ArrivalPreview"
+      },
+      "ArrivalPreviewRequest": {
+        "properties": {
+          "goods": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalGood"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Goods"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "CNY",
+              "GBP",
+              "CHF"
+            ],
+            "title": "Currency",
+            "default": "EUR"
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalInvoice"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Invoices"
+          },
+          "assumed_coefficient": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumed Coefficient"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goods",
+          "invoices"
+        ],
+        "title": "ArrivalPreviewRequest"
+      },
+      "ArrivalReading": {
+        "properties": {
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
+          "invoice_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Date"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal"
+          },
+          "container_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Container Numbers"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalCharge-Output"
+            },
+            "type": "array",
+            "title": "Charges"
+          },
+          "checked": {
+            "type": "boolean",
+            "title": "Checked"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "credit_note": {
+            "type": "boolean",
+            "title": "Credit Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vendor",
+          "invoice_number",
+          "invoice_date",
+          "currency",
+          "total",
+          "subtotal",
+          "container_numbers",
+          "charges",
+          "checked",
+          "difference",
+          "credit_note"
+        ],
+        "title": "ArrivalReading",
+        "description": "What was read on one invoice. Stored nowhere: this answer is the only copy."
+      },
+      "ArrivalRecorded": {
+        "properties": {
+          "container_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Container Id"
+          },
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "invoice_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Invoice Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_id",
+          "container_number",
+          "order_id",
+          "invoice_ids"
+        ],
+        "title": "ArrivalRecorded"
+      },
       "AuditCoefficient": {
         "properties": {
           "key": {
@@ -9663,6 +10351,35 @@
           "file"
         ],
         "title": "Body_create_import_api_v1_imports_post"
+      },
+      "Body_record_arrival_api_v1_arrivals_post": {
+        "properties": {
+          "payload": {
+            "type": "string",
+            "title": "Payload",
+            "description": "An ArrivalCreate, as JSON"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "Body_record_arrival_api_v1_arrivals_post"
       },
       "Body_upload_invoice_api_v1_invoices_post": {
         "properties": {
@@ -19100,6 +19817,17 @@
               }
             ],
             "title": "Sale Price"
+          },
+          "sale_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Currency"
           },
           "margin_unit": {
             "anyOf": [

@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     alerts,
+    arrivals,
     audit,
     containers,
     costs,
@@ -28,6 +29,8 @@ from app.api.v1 import (
 router = APIRouter(prefix="/api/v1")
 for r in (
     organization.router,
+    arrivals.router,
+    arrivals.public_router,
     suppliers.router,
     purchase_orders.router,
     products.router,

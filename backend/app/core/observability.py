@@ -122,6 +122,8 @@ def init_sentry(settings: Settings) -> bool:
         release=os.environ.get("RAILWAY_GIT_COMMIT_SHA") or None,
         traces_sample_rate=settings.sentry_traces_sample_rate,
         send_default_pii=False,
+        # A frame's variables hold what was being worked on: a customer's figures, a stranger's invoice.
+        include_local_variables=False,
         before_send=scrub,
     )
     return True
@@ -137,7 +139,7 @@ def loggable_path(path: str) -> str:
     if not path.startswith(PUBLIC_PREFIX):
         return path
     head, _, rest = path[len(PUBLIC_PREFIX) :].partition("/")
-    known = {"shared-reports": ("open",)}
+    known = {"shared-reports": ("open",), "arrivals": ("read", "preview")}
     if not rest or rest in known.get(head, ()):
         return path
     return f"{PUBLIC_PREFIX}{head}/[redacted]"

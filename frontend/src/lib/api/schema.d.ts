@@ -174,6 +174,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/arrivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Arrival
+         * @description Record the arrival a person just calculated: order, container, contents, charges, documents.
+         *
+         *     `ArrivalInvoice.file` is the position of the invoice's PDF among `files`.
+         */
+        post: operations["record_arrival_api_v1_arrivals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/arrivals/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Invoice
+         * @description Read one PDF and forget it.
+         */
+        post: operations["read_invoice_api_v1_public_arrivals_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/arrivals/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Arrival
+         * @description What each article costs and earns, with these charges and nothing written: only an exchange
+         *     rate the ECB published may be stored, as for everyone.
+         */
+        post: operations["preview_arrival_api_v1_public_arrivals_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/suppliers": {
         parameters: {
             query?: never;
@@ -2166,6 +2229,171 @@ export interface components {
          * @enum {string}
          */
         AllocationMethod: "BY_VALUE" | "BY_WEIGHT" | "BY_VOLUME" | "BY_QUANTITY" | "MANUAL" | "BY_CIF_VALUE" | "BY_THEORETICAL_DUTY";
+        /**
+         * ArrivalCharge
+         * @description One charge of a forwarder's invoice.
+         */
+        "ArrivalCharge-Input": {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Amount */
+            amount: number | string;
+            /**
+             * Currency
+             * @default EUR
+             * @enum {string}
+             */
+            currency: "EUR" | "USD" | "CNY" | "GBP" | "CHF";
+            /** @default OTHER */
+            cost_type: components["schemas"]["CostType"];
+        };
+        /**
+         * ArrivalCharge
+         * @description One charge of a forwarder's invoice.
+         */
+        "ArrivalCharge-Output": {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Currency
+             * @default EUR
+             * @enum {string}
+             */
+            currency: "EUR" | "USD" | "CNY" | "GBP" | "CHF";
+            /** @default OTHER */
+            cost_type: components["schemas"]["CostType"];
+        };
+        /** ArrivalGood */
+        ArrivalGood: {
+            /** Label */
+            label: string;
+            /** Quantity */
+            quantity: number | string;
+            /** Unit Price */
+            unit_price: number | string;
+            /** Sale Price */
+            sale_price?: number | string | null;
+            /** Volume M3 */
+            volume_m3?: number | string | null;
+        };
+        /** ArrivalGoodResult */
+        ArrivalGoodResult: {
+            /** Label */
+            label: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Unit Fees */
+            unit_fees: string;
+            /** Unit Landed */
+            unit_landed: string;
+            /** Coefficient */
+            coefficient: string | null;
+            /** Sale Price */
+            sale_price: string | null;
+            /** Unit Margin */
+            unit_margin: string | null;
+            /** Margin Pct */
+            margin_pct: string | null;
+            /** Believed Margin */
+            believed_margin: string | null;
+        };
+        /** ArrivalInvoice */
+        ArrivalInvoice: {
+            /** Charges */
+            charges: components["schemas"]["ArrivalCharge-Input"][];
+            /** Invoice Date */
+            invoice_date?: string | null;
+        };
+        /** ArrivalPreview */
+        ArrivalPreview: {
+            /** Goods */
+            goods: components["schemas"]["ArrivalGoodResult"][];
+            /** Goods Value */
+            goods_value: string;
+            /** Fees */
+            fees: string;
+            /** Recoverable Vat */
+            recoverable_vat: string;
+            /** Coefficient */
+            coefficient: string | null;
+            /** Margin */
+            margin: string | null;
+            /** Forgotten */
+            forgotten: string | null;
+            spread: components["schemas"]["AllocationMethod"];
+            /** Goods Rate */
+            goods_rate: string;
+        };
+        /** ArrivalPreviewRequest */
+        ArrivalPreviewRequest: {
+            /** Goods */
+            goods: components["schemas"]["ArrivalGood"][];
+            /**
+             * Currency
+             * @default EUR
+             * @enum {string}
+             */
+            currency: "EUR" | "USD" | "CNY" | "GBP" | "CHF";
+            /** Invoices */
+            invoices: components["schemas"]["ArrivalInvoice"][];
+            /** Assumed Coefficient */
+            assumed_coefficient?: number | string | null;
+        };
+        /**
+         * ArrivalReading
+         * @description What was read on one invoice. Stored nowhere: this answer is the only copy.
+         */
+        ArrivalReading: {
+            /** Vendor */
+            vendor: string | null;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Invoice Date */
+            invoice_date: string | null;
+            /** Currency */
+            currency: string;
+            /** Total */
+            total: string | null;
+            /** Subtotal */
+            subtotal: string | null;
+            /** Container Numbers */
+            container_numbers: string[];
+            /** Charges */
+            charges: components["schemas"]["ArrivalCharge-Output"][];
+            /** Checked */
+            checked: boolean;
+            /** Difference */
+            difference: string | null;
+            /** Credit Note */
+            credit_note: boolean;
+        };
+        /** ArrivalRecorded */
+        ArrivalRecorded: {
+            /**
+             * Container Id
+             * Format: uuid
+             */
+            container_id: string;
+            /** Container Number */
+            container_number: string;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Invoice Ids */
+            invoice_ids: string[];
+        };
         /** AuditCoefficient */
         AuditCoefficient: {
             /** Key */
@@ -2544,6 +2772,16 @@ export interface components {
             kind: components["schemas"]["ImportKind"];
             /** File */
             file: string;
+        };
+        /** Body_record_arrival_api_v1_arrivals_post */
+        Body_record_arrival_api_v1_arrivals_post: {
+            /**
+             * Payload
+             * @description An ArrivalCreate, as JSON
+             */
+            payload: string;
+            /** Files */
+            files?: string[] | null;
         };
         /** Body_upload_invoice_api_v1_invoices_post */
         Body_upload_invoice_api_v1_invoices_post: {
@@ -5597,6 +5835,8 @@ export interface components {
             product_id: string | null;
             /** Sale Price */
             sale_price: string | null;
+            /** Sale Currency */
+            sale_currency?: string | null;
             /** Margin Unit */
             margin_unit: string | null;
             /** Margin Pct */
@@ -6129,6 +6369,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_arrival_api_v1_arrivals_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_record_arrival_api_v1_arrivals_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalRecorded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_invoice_api_v1_public_arrivals_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/pdf": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalReading"];
+                };
+            };
+        };
+    };
+    preview_arrival_api_v1_public_arrivals_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArrivalPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalPreview"];
                 };
             };
             /** @description Validation Error */

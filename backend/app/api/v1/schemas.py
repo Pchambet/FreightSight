@@ -1914,6 +1914,8 @@ class SkuSummary(BaseModel):
     has_estimates: bool
     product_id: UUID | None
     sale_price: Qty | None
+    #: The price's own currency: not always the one of the figures around it, and then no margin is given.
+    sale_currency: str | None = None
     #: sale_price - unit_landed, and that as a share of the sale price. Null unless the catalogue
     #: holds a price in the organization's currency: no conversion is invented.
     margin_unit: Qty | None
@@ -2448,3 +2450,136 @@ class ErpPushResponse(BaseModel):
     #: pushable again. The row is never deleted.
     forgotten_at: datetime | None = None
     forgotten_reason: str | None = None
+
+
+# ------------------------------------------------------------- an arrival, calculated on one screen
+
+#: The currencies the screen offers, all quoted by the ECB. A closed list, because the calculation is
+#: open to people with no account: a free text would let anybody make us ask the provider anything.
+TradeCurrency = Literal["EUR", "USD", "CNY", "GBP", "CHF"]
+
+
+class ArrivalCharge(BaseModel):
+    """One charge of a forwarder's invoice."""
+
+    description: str = Field(default="", max_length=500)
+    amount: Annotated[Money, Field(max_digits=14, decimal_places=2)]
+    currency: TradeCurrency = "EUR"
+    cost_type: CostType = CostType.OTHER
+
+
+class ArrivalReading(BaseModel):
+    """What was read on one invoice. Stored nowhere: this answer is the only copy."""
+
+    vendor: str | None
+    invoice_number: str | None
+    invoice_date: date | None
+    currency: str
+    total: Money | None
+    subtotal: Money | None
+    container_numbers: list[str]
+    charges: list[ArrivalCharge]
+    #: The charges read reach the total the invoice prints. False when they do not, and when it
+    #: prints none that could be read.
+    checked: bool
+    #: Charges read minus the printed total, when the two differ: what is missing, if negative.
+    difference: Money | None
+    credit_note: bool
+
+
+class ArrivalGood(BaseModel):
+    label: str = Field(min_length=1, max_length=200)
+    quantity: Decimal = Field(gt=0, max_digits=14, decimal_places=4)
+    #: What the supplier charges for one, in the currency of the goods.
+    unit_price: Decimal = Field(ge=0, max_digits=14, decimal_places=4)
+    #: Excluding VAT, in the base currency.
+    sale_price: Decimal | None = Field(default=None, gt=0, max_digits=14, decimal_places=4)
+    #: The volume of the whole line, as a packing list prints it.
+    volume_m3: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=4)
+
+    @field_validator("label")
+    @classmethod
+    def _said(cls, v: str) -> str:
+        if not (label := v.strip()):
+            raise ValueError("an article needs a name")
+        return label
+
+
+class ArrivalInvoice(BaseModel):
+    charges: list[ArrivalCharge] = Field(min_length=1, max_length=100)
+    invoice_date: date | None = None
+
+
+class ArrivalPreviewRequest(BaseModel):
+    goods: list[ArrivalGood] = Field(min_length=1, max_length=200)
+    #: The currency the goods were bought in.
+    currency: TradeCurrency = "EUR"
+    invoices: list[ArrivalInvoice] = Field(min_length=1, max_length=10)
+    #: What the person multiplies every purchase price by today, to be compared with the real one.
+    assumed_coefficient: Decimal | None = Field(default=None, ge=1, le=10, max_digits=6, decimal_places=4)
+
+
+class ArrivalGoodResult(BaseModel):
+    label: str
+    quantity: Qty
+    #: In the base currency, like everything below.
+    unit_price: Qty
+    unit_fees: Qty
+    unit_landed: Qty
+    coefficient: Qty | None
+    sale_price: Qty | None
+    unit_margin: Money | None
+    margin_pct: str | None
+    #: With `assumed_coefficient`, when it was given.
+    believed_margin: Money | None
+
+    @field_validator("margin_pct", mode="before")
+    @classmethod
+    def _one_decimal(cls, v: Decimal | str | None) -> str | None:
+        return None if v is None else str(v)
+
+
+class ArrivalPreview(BaseModel):
+    goods: list[ArrivalGoodResult]
+    goods_value: Money
+    #: Every charge but the import VAT, which is recovered.
+    fees: Money
+    recoverable_vat: Money
+    coefficient: Qty | None
+    #: Over the articles that have a sale price; null when none does.
+    margin: Money | None
+    #: Real cost of the arrival minus the one `assumed_coefficient` gives.
+    forgotten: Money | None
+    #: BY_VOLUME when the volume of every article is known, BY_VALUE otherwise.
+    spread: AllocationMethod
+    goods_rate: Rate
+
+
+class ArrivalInvoiceIn(ArrivalInvoice):
+    vendor: str | None = Field(default=None, max_length=200)
+    invoice_number: str | None = Field(default=None, max_length=64)
+    currency: TradeCurrency = "EUR"
+    total: Decimal | None = Field(default=None, max_digits=14, decimal_places=2)
+    subtotal: Decimal | None = Field(default=None, max_digits=14, decimal_places=2)
+    #: The position of its PDF among the files sent; null when the charges were typed.
+    file: int | None = Field(default=None, ge=0)
+
+
+class ArrivalCreate(BaseModel):
+    container_number: str = Field(min_length=11, max_length=11, pattern=r"^[A-Za-z]{4}[0-9]{7}$")
+    order_number: str | None = Field(default=None, min_length=1, max_length=64)
+    goods: list[ArrivalGood] = Field(min_length=1, max_length=200)
+    currency: TradeCurrency = "EUR"
+    invoices: list[ArrivalInvoiceIn] = Field(min_length=1, max_length=10)
+
+    @field_validator("container_number")
+    @classmethod
+    def _upper(cls, v: str) -> str:
+        return v.upper()
+
+
+class ArrivalRecorded(BaseModel):
+    container_id: UUID
+    container_number: str
+    order_id: UUID
+    invoice_ids: list[UUID]
