@@ -6763,7 +6763,7 @@
           "invoices"
         ],
         "summary": "Update Lines",
-        "description": "Decide several lines of one invoice in one go \u2014 \u00ab keep all \u00bb, \u00ab attach all to this container \u00bb.\n\nOne lock, one transaction, all or nothing. One call per line cannot do this: each takes the\ninvoice's lock without waiting, so lines sent side by side refuse each other (INVOICE_BUSY) and\nthe screen is left with one line kept out of five. A line that is not on this invoice, or named\ntwice, refuses the whole batch, each one with its own code.",
+        "description": "Decide several lines of one invoice in one go \u2014 \u00ab keep all \u00bb, \u00ab attach all to this container \u00bb \u2014\nand add the charges typed from the document: one the reading missed, or all of them when the\ndocument is a scan nobody could read. That invoice is then under review like any other.\n\nOne lock, one transaction, all or nothing. One call per line cannot do this: each takes the\ninvoice's lock without waiting, so lines sent side by side refuse each other (INVOICE_BUSY) and\nthe screen is left with one line kept out of five. A line that is not on this invoice, or named\ntwice, refuses the whole batch, each one with its own code.",
         "operationId": "update_lines_api_v1_invoices__invoice_id__lines_patch",
         "parameters": [
           {
@@ -14279,6 +14279,11 @@
               }
             ],
             "title": "Target Id"
+          },
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted",
+            "default": false
           }
         },
         "type": "object",
@@ -14286,7 +14291,7 @@
           "amount"
         ],
         "title": "InvoiceLineCreate",
-        "description": "The charge the arithmetic says is missing, added by the person who is looking at the PDF.\n\nIt arrives like every other proposal \u2014 unaccepted, at zero confidence \u2014 so the rule holds: what\nbecomes a cost is what someone ticked, whoever typed it."
+        "description": "The charge the arithmetic says is missing, added by the person who is looking at the PDF.\n\nIt arrives like every other proposal \u2014 unaccepted unless they say so, at zero confidence \u2014 so the\nrule holds: what becomes a cost is what someone ticked, whoever typed it."
       },
       "InvoiceLineDecision": {
         "properties": {
@@ -14467,6 +14472,11 @@
             "type": "boolean",
             "title": "Accepted"
           },
+          "billed_since": {
+            "type": "boolean",
+            "title": "Billed Since",
+            "default": false
+          },
           "notes": {
             "anyOf": [
               {
@@ -14638,16 +14648,20 @@
             },
             "type": "array",
             "maxItems": 500,
-            "minItems": 1,
             "title": "Lines"
+          },
+          "added": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineCreate"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Added"
           }
         },
         "type": "object",
-        "required": [
-          "lines"
-        ],
         "title": "InvoiceLinesUpdate",
-        "description": "Several lines of one invoice decided at once \u2014 keep them all, attach them all to one container.\nApplied together or not at all: a screen that says \u00ab 5 lines kept \u00bb must not have kept one."
+        "description": "Several lines of one invoice decided at once \u2014 keep them all, attach them all to one container \u2014\nand the charges typed beside them. Applied together or not at all: a screen that says \u00ab 5 lines\nkept \u00bb must not have kept one."
       },
       "InvoiceResponse": {
         "properties": {
@@ -14809,6 +14823,39 @@
             "type": "boolean",
             "title": "Credit Note",
             "default": false
+          },
+          "adds_up": {
+            "type": "boolean",
+            "title": "Adds Up",
+            "default": false
+          },
+          "decided": {
+            "type": "boolean",
+            "title": "Decided",
+            "default": false
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "default_container_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Container Id"
           },
           "lines": {
             "items": {
@@ -15969,9 +16016,9 @@
             "type": "integer",
             "title": "Invoices Failed"
           },
-          "containers_without_cost": {
+          "containers_awaiting_invoice": {
             "type": "integer",
-            "title": "Containers Without Cost"
+            "title": "Containers Awaiting Invoice"
           },
           "containers_held": {
             "type": "integer",
@@ -16024,7 +16071,7 @@
         "required": [
           "invoices_to_review",
           "invoices_failed",
-          "containers_without_cost",
+          "containers_awaiting_invoice",
           "containers_without_loads",
           "estimates_awaiting_invoice",
           "containers_overdue",

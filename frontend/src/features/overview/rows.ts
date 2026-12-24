@@ -10,7 +10,7 @@ export type PriceRow = {
   name: string;
   /** Null while no arrival has a real cost; `waiting` says for what. */
   cost: string | null;
-  waiting: "charges" | "rate" | null;
+  waiting: "charges" | "rate" | "held" | null;
   bought: string | null;
   estimated: boolean;
   price: string | null;
@@ -33,7 +33,7 @@ export function priceRows(skus: Sku[], currency: string): PriceRow[] {
       sku: s.sku,
       name: s.description || s.sku,
       cost: s.pricing?.cost ?? null,
-      waiting: s.pricing ? null : s.fob_missing || s.containers_held ? "rate" : "charges",
+      waiting: s.pricing ? null : s.fob_missing ? "rate" : s.containers_held ? "held" : "charges",
       bought: s.pricing?.bought ?? s.unit_fob,
       estimated: s.pricing?.estimated ?? false,
       price: s.sale_price && Number(s.sale_price) > 0 ? s.sale_price : null,

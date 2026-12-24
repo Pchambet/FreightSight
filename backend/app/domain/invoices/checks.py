@@ -18,6 +18,7 @@ the tenancy facts that no witness gets to overrule:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -29,7 +30,16 @@ from sqlalchemy.orm import Session
 from app.domain.costing.entry import normalize_invoice_number, normalize_vendor, same_invoice
 from app.domain.fx.service import FxService
 from app.domain.invoices.ports import ExtractedLine, ExtractionContext, FreightInvoice
-from app.domain.models import Container, Cost, CostCredit, CostScope, CostStatus, CostType, PurchaseOrderLine
+from app.domain.models import (
+    Container,
+    Cost,
+    CostCredit,
+    CostScope,
+    CostStatus,
+    CostType,
+    InvoiceLine,
+    PurchaseOrderLine,
+)
 
 #: How far the sum of the lines may be from the stated total before we stop believing the reading.
 TOLERANCE = Decimal("0.02")
@@ -37,6 +47,10 @@ TOLERANCE = Decimal("0.02")
 CAPPED_CONFIDENCE = 0.5
 #: Every note that says « this document refunds money, it does not ask for any ».
 CREDIT_NOTE_NOTE = "@credit_note"
+#: The lines do not reach the total the document prints.
+ARITHMETIC_NOTE = "@arithmetic_mismatch|"
+#: The line repeats a charge already invoiced on the same freight.
+DUPLICATE_COST_NOTE = "@duplicate_cost|"
 #: Neither a total nor a pre-tax total could be read: nothing says the lines are all there.
 UNVERIFIED_TOTAL_NOTE = "@unverified_total"
 
@@ -87,6 +101,11 @@ def arithmetic_holds(invoice: FreightInvoice) -> tuple[bool, Decimal | None]:
     vat = Decimal(invoice.vat) if invoice.vat else Decimal(0)
     difference = (line_sum + vat - total).quantize(Decimal("0.01"))
     return abs(difference) <= TOLERANCE, difference
+
+
+def arithmetic_note(difference: Decimal) -> str:
+    """Machine-readable: by how much the lines miss the total the document prints, and which way."""
+    return f"{ARITHMETIC_NOTE}{abs(difference)}|{'more_than' if difference > 0 else 'less_than'}"
 
 
 def _same_freight(db: Session, org_id: UUID, scope: CostScope, target_id: UUID) -> ColumnElement[bool] | None:
@@ -160,10 +179,39 @@ def duplicate_cost_note(
     # The amount as it was invoiced, next to its own currency: the base counter-value would be labelled
     # with a currency it is not in.
     return (
-        f"@duplicate_cost|{cost_type.value}|{note_field(existing.vendor)}|"
+        f"{DUPLICATE_COST_NOTE}{cost_type.value}|{note_field(existing.vendor)}|"
         f"{note_field(existing.invoice_number)}|{existing.amount}|{existing.currency}|"
         f"{existing.scope.value}"
     )
+
+
+def _split(notes: str | None) -> list[str]:
+    # Between two notes only: a forwarder's name may hold a « ; » of its own.
+    return re.split(r"; (?=@)", notes) if notes else []
+
+
+def duplicate_in(notes: str | None) -> str | None:
+    """The cost already on file that these notes say the line repeats."""
+    return next((note for note in _split(notes) if note.startswith(DUPLICATE_COST_NOTE)), None)
+
+
+def notes_now(
+    db: Session, org_id: UUID, lines: list[InvoiceLine], refunding: set[UUID]
+) -> dict[UUID, str | None]:
+    """Each line's notes with the duplicate looked for now, not when the document was read: a cost keyed
+    in or deleted since, or a type a person has corrected, changes which lines are already billed — and
+    the screen leaves those out. A refund is not one: it takes off the very cost it names."""
+    found: dict[tuple[CostType | None, CostScope | None, UUID | None], str | None] = {}
+    now: dict[UUID, str | None] = {}
+    for line in lines:
+        kept = [note for note in _split(line.notes) if not note.startswith(DUPLICATE_COST_NOTE)]
+        key = (line.cost_type, line.scope, line.target_id)
+        if line.id not in refunding:
+            if key not in found:
+                found[key] = duplicate_cost_note(db, org_id, *key)
+            kept += [note] if (note := found[key]) else []
+        now[line.id] = "; ".join(kept) or None
+    return now
 
 
 def invoice_recorded(
@@ -324,8 +372,7 @@ def check(
     confidence = invoice.confidence if holds else min(invoice.confidence, CAPPED_CONFIDENCE)
     notes: list[str] = list(invoice.notes)
     if not holds and difference is not None:
-        direction = "more_than" if difference > 0 else "less_than"
-        notes.append(f"@arithmetic_mismatch|{abs(difference)}|{direction}")
+        notes.append(arithmetic_note(difference))
 
     # No total and no pre-tax total could be read: the check above had nothing to check against, and
     # "it adds up" would be said of a reading nobody verified. A missed line is then invisible —

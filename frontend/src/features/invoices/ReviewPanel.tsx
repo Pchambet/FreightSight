@@ -1,510 +1,157 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "@/components/ui/AppLink";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { btnPrimary, btnSecondary, input } from "@/components/layout/AppShell";
-import { addInvoiceLine, patchInvoiceLines, confirmInvoice, rejectInvoice, retryInvoice, updateInvoiceLine } from "@/features/actions";
+import { btnPrimary, btnSecondary } from "@/components/layout/AppShell";
+import { approveInvoice, correctInvoiceLines, rejectInvoice, retryInvoice, typeInvoiceCharges, type ActionResult, type ConfirmInvoiceResult } from "@/features/actions";
 import { openHeaderEditor } from "@/features/invoices/InvoiceHeaderEditor";
-import { formatInvoiceNote, isDuplicateCostNote, isInformativeNote, splitInvoiceNotes } from "@/features/invoices/lineNotes";
+import { formatInvoiceNote } from "@/features/invoices/lineNotes";
+import { hasTargets, headerOf, isDuplicate, isIncomplete, keptLines, refundCosts, shownType, type LineDecision, type Targets, type TypedCharge, type TypedHeader } from "@/features/invoices/lines";
+import LinesForm from "@/features/invoices/LinesForm";
+import ReadLines from "@/features/invoices/ReadLines";
+import TypedCharges from "@/features/invoices/TypedCharges";
 import type { InvoiceLineResponse, InvoiceResponse } from "@/lib/api/client";
-import { COST_SCOPES, COST_TYPES, type CostScope, type CostType } from "@/lib/domain";
-import { amountPlaceholder, dateShort, decimalDisplay, money } from "@/lib/format";
+import type { CostType } from "@/lib/domain";
 
-export type Target = { id: string; label: string };
-export type Targets = Record<CostScope, Target[]>;
-
-/**
- * A refund line — any line of a credit note, or a negative line with no charge of its type beside it
- * — reduces an invoiced cost instead of creating one. The cost it reduces, as the API will read it at
- * confirmation: the one named on the line; else the one named on another refund line of the same
- * type, target and currency; else the only invoiced cost of that type on that target in that currency.
- */
-function refundCosts(lines: InvoiceLineResponse[]): Map<string, string | null> {
-  const key = (l: InvoiceLineResponse) => [l.scope, l.target_id, l.cost_type, l.currency].join("|");
-  const named = new Map<string, Set<string>>();
-  for (const l of lines) if (l.refund && l.credit_cost_id) named.set(key(l), (named.get(key(l)) ?? new Set()).add(l.credit_cost_id));
-  const out = new Map<string, string | null>();
-  for (const l of lines) {
-    if (!l.refund) continue;
-    const siblings = [...(named.get(key(l)) ?? [])];
-    const same = (l.credit_candidates ?? []).filter((c) => c.currency === l.currency);
-    out.set(l.id, l.credit_cost_id ?? (siblings.length === 1 ? siblings[0] : same.length === 1 ? same[0].id : null));
-  }
-  return out;
-}
-
-function needsRefundCost(line: InvoiceLineResponse, refundTo: string | null | undefined): boolean {
-  return !!line.refund && !!line.target_id && !!line.cost_type && !refundTo;
-}
-
-/** `settled`: the whole reading adds up to the invoice's total, so nothing on a line asks for a second look. */
-function LineRow({ invoiceId, line, targets, settled, refundTo }: { invoiceId: string; line: InvoiceLineResponse; targets: Targets; settled: boolean; refundTo: string | null }) {
-  const t = useTranslations("invoices.line");
-  const noteT = useTranslations("invoices.lineNotes");
-  const typeLabel = useTranslations("domain.costType");
-  const scopeLabel = useTranslations("domain.costScope");
-  const locale = useLocale();
-  // Displayed with a comma in French (the API's dot-decimal "3915.40" sat next to
-  // otherwise-French text); `normalizeAmount` on the server action accepts either separator back,
-  // so typing a dot still works too. The dirty check below compares against this same display value,
-  // not the raw API string, or switching locale would show the line as edited when nothing changed.
-  const [amount, setAmount] = useState(decimalDisplay(line.amount, locale));
-  const [currency, setCurrency] = useState(line.currency);
-  const [costType, setCostType] = useState<CostType | "">(line.cost_type ?? "");
-  const [scope, setScope] = useState<CostScope | "">(line.scope ?? "");
-  const [target, setTarget] = useState(line.target_id ?? "");
-  const [accepted, setAccepted] = useState(line.accepted);
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const dirty = amount !== decimalDisplay(line.amount, locale) || currency !== line.currency || costType !== (line.cost_type ?? "") || scope !== (line.scope ?? "") || target !== (line.target_id ?? "") || accepted !== line.accepted;
-  const lineNotes = splitInvoiceNotes(line.notes);
-  const hasDuplicate = lineNotes.some(isDuplicateCostNote);
-  const formattedNotes = lineNotes.filter((n) => !(settled && isInformativeNote(n))).map((n) => ({ text: formatInvoiceNote(n, noteT, (k) => typeLabel(k as CostType), locale, line.currency), info: isInformativeNote(n), duplicate: isDuplicateCostNote(n) }));
-
-  const save = (patch?: Partial<Parameters<typeof updateInvoiceLine>[2]>) =>
-    start(async () => {
-      const r = await updateInvoiceLine(invoiceId, line.id, {
-        amount, currency: currency.toUpperCase(),
-        cost_type: costType || null, scope: scope || null, target_id: target || null, accepted,
-        ...patch,
-      });
-      if (!r.ok) return void toast.error(r.error);
-      // No toast for a saved choice: the amber marker going away is the confirmation, and ten
-      // toasts for ten lines is noise.
-      if (!patch) toast.success(t("saved"));
-      router.refresh();
-    });
-
-  const options = scope ? targets[scope] : [];
-  // What still stands between this line and a cost. Read from the saved line, not from the fields
-  // being edited: the marker moves when the save has held, not while a list is open.
-  const missing = line.accepted ? [!line.cost_type ? t("missingType") : null, !line.scope || !line.target_id ? t("missingTarget") : null, needsRefundCost(line, refundTo) ? t("missingRefund") : null].filter(Boolean) : [];
-  const candidates = line.credit_candidates ?? [];
-  const amountDirty = amount !== decimalDisplay(line.amount, locale) || currency !== line.currency;
-  return (
-    <li data-incomplete={missing.length > 0 ? "true" : undefined} className={`px-5 py-4 border-l-2 ${missing.length > 0 ? "border-l-amber-400" : "border-l-transparent"} ${hasDuplicate ? "bg-red-50/80 ring-1 ring-inset ring-red-200" : accepted ? "" : "bg-slate-50/60"}`}>
-      <div className="flex items-start gap-3">
-        <input type="checkbox" className="mt-1" checked={accepted} disabled={pending} aria-label={t("accepted")} onChange={(e) => { setAccepted(e.target.checked); start(async () => { const r = await updateInvoiceLine(invoiceId, line.id, { accepted: e.target.checked }); if (!r.ok) toast.error(r.error); router.refresh(); }); }} />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-baseline justify-between gap-3">
-            <div className="text-sm font-medium text-slate-900 truncate">{line.line_no}. {line.description}</div>
-            <span className="flex items-center gap-2 shrink-0">
-              {line.refund ? <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-sm font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20">{t("refund")}</span> : null}
-              {missing.length > 0 ? <span className="rounded bg-amber-50 px-1.5 py-0.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">{t("toComplete", { what: missing.join(", ") })}</span> : null}
-            </span>
-          </div>
-          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-[6.5rem_4.5rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
-              <input aria-label={t("amount")} value={amount} onChange={(e) => setAmount(e.target.value)} className={`${input} text-right tabular-nums`} />
-              <input aria-label={t("currency")} value={currency} maxLength={3} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className={`${input} font-mono uppercase`} />
-              {/* A choice in a list is a decision: it is saved at once. Only a typed amount waits for the button. */}
-              <select data-field="cost-type" aria-label={t("costType")} value={costType} disabled={pending} onChange={(e) => { const v = e.target.value as CostType | ""; setCostType(v); save({ cost_type: v || null }); }} className={`${input} ${accepted && !costType ? "border-amber-400 bg-amber-50/50" : ""}`}>
-                <option value="">{t("chooseType")}</option>
-                {COST_TYPES.map((c) => <option key={c} value={c}>{typeLabel(c)}</option>)}
-              </select>
-              <select aria-label={t("scope")} value={scope} disabled={pending} onChange={(e) => { const v = e.target.value as CostScope | ""; setScope(v); setTarget(""); if (!v) save({ scope: null, target_id: null }); }} className={input}>
-                <option value="">—</option>
-                {COST_SCOPES.map((s) => <option key={s} value={s}>{scopeLabel(s)}</option>)}
-              </select>
-              <select aria-label={t("target")} value={target} onChange={(e) => { setTarget(e.target.value); if (e.target.value && scope) save({ scope, target_id: e.target.value }); }} className={input} disabled={!scope || pending}>
-                <option value="">{scope ? t("chooseTarget") : t("noTarget")}</option>
-                {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-              </select>
-              {amountDirty ? <button type="button" onClick={() => save()} disabled={!dirty || pending} className={btnSecondary}>{pending ? <Loader2 className="w-4 h-4 animate-spin" /> : t("save")}</button> : null}
-              {/* The cost this refund reduces, among the invoiced costs of its type on its target. */}
-              {line.refund && line.target_id && line.cost_type ? (
-                candidates.length ? (
-                  <label className="col-span-2 md:col-span-5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                    <span className="font-medium">{t("refundTo")}</span>
-                    <select
-                      aria-label={t("refundTo")}
-                      value={refundTo ?? ""}
-                      disabled={pending}
-                      onChange={(e) => save({ credit_cost_id: e.target.value || null })}
-                      className={`${input} !w-auto max-w-full ${accepted && !refundTo ? "border-amber-400 bg-amber-50/50" : ""}`}
-                    >
-                      <option value="">{t("refundChoose")}</option>
-                      {candidates.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {t("refundOption", { date: dateShort(c.cost_date, locale), invoice: [c.vendor, c.invoice_number].filter(Boolean).join(" · ") || "—", amount: money(c.amount, c.currency, locale) })}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <p className="col-span-2 md:col-span-5 text-sm text-amber-700">{t("refundNone")}</p>
-                )
-              ) : null}
-            </div>
-          {formattedNotes.length ? (
-            <div className="mt-1 space-y-0.5">
-              {/* Amber asks for a check, red warns of a double count, grey only records a fact. */}
-              {formattedNotes.map((n, i) => (
-                <div key={i} className={`text-sm ${n.duplicate ? "text-red-800 font-medium" : n.info ? "text-slate-500" : "text-amber-700"}`}>{n.text}</div>
-              ))}
-            </div>
-          ) : null}
-
-        </div>
-      </div>
-    </li>
-  );
-}
-
-/** The lines as the invoice says them, to be read: the type, the amount, and the box they are for once. */
-function ReadLines({ lines: all, targets, total, confirmed }: { lines: InvoiceLineResponse[]; targets: Targets; total: string | null; confirmed: boolean }) {
-  const t = useTranslations("invoices.detail");
-  const tl = useTranslations("invoices.line");
-  const noteT = useTranslations("invoices.lineNotes");
-  const typeLabel = useTranslations("domain.costType");
-  const locale = useLocale();
-  const where = (l: InvoiceLineResponse) => (l.scope && l.target_id ? targets[l.scope].find((o) => o.id === l.target_id)?.label ?? null : null);
-  // Once confirmed, a line left out is no cost: it is read apart from those that are.
-  const lines = confirmed ? all.filter((l) => l.accepted) : all;
-  const leftOut = confirmed ? all.filter((l) => !l.accepted) : [];
-  const boxes = [...new Set(lines.map(where))];
-  const one = boxes.length === 1 ? boxes[0] : null;
-  return (
-    <div className="p-5">
-      {one ? <h2 className="mb-2 text-lg font-medium">{one}</h2> : null}
-      <ul>
-        {lines.map((l) => {
-          const notes = splitInvoiceNotes(l.notes).filter((n) => !isInformativeNote(n));
-          return (
-            <li key={l.id} className="py-1.5 text-lg">
-              <div className="flex items-baseline justify-between gap-6">
-                <span className="min-w-0 truncate" title={l.description ?? undefined}>{l.cost_type ? typeLabel(l.cost_type) : l.description}{l.refund ? <span className="ml-2 text-sm text-emerald-800">{tl("refund")}</span> : null}{!one && where(l) ? <span className="ml-3 text-sm text-slate-600">{where(l)}</span> : null}</span>
-                <span className="shrink-0 tabular-nums">{money(l.amount, l.currency, locale)}</span>
-              </div>
-              {notes.map((n, i) => <p key={i} className={`text-sm ${isDuplicateCostNote(n) ? "text-red-800" : "text-amber-800"}`}>{formatInvoiceNote(n, noteT, (k) => typeLabel(k as CostType), locale, l.currency)}</p>)}
-            </li>
-          );
-        })}
-      </ul>
-      {total ? (
-        <>
-          <p className="mt-2 flex justify-between gap-6 text-lg font-semibold"><span>{t("sum")}</span><span className="tabular-nums">{total}</span></p>
-          <p className="mt-3 flex items-center gap-2 text-base text-emerald-800"><Check className="h-5 w-5" aria-hidden />{t("wholeFound")}</p>
-        </>
-      ) : null}
-      {leftOut.length ? (
-        <>
-          <h3 className="mt-6 text-base text-slate-600">{t("leftOut")}</h3>
-          <ul>{leftOut.map((l) => <li key={l.id} className="flex items-baseline justify-between gap-6 py-1.5 text-base text-slate-600"><span className="min-w-0 truncate" title={l.description ?? undefined}>{l.cost_type ? typeLabel(l.cost_type) : l.description}</span><s className="shrink-0 tabular-nums">{money(l.amount, l.currency, locale)}</s></li>)}</ul>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-/** Attach every line that has no target yet to one container, shipment or order, in one go. */
-function BulkAttach({ invoiceId, lineIds, targets }: { invoiceId: string; lineIds: string[]; targets: Targets }) {
-  const t = useTranslations("invoices.bulk");
-  const tl = useTranslations("invoices.line");
-  const scopeLabel = useTranslations("domain.costScope");
-  const [scope, setScope] = useState<CostScope | "">(targets.CONTAINER.length > 0 ? "CONTAINER" : "");
-  const [target, setTarget] = useState("");
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  if (lineIds.length < 2) return null;
-  const options = scope ? targets[scope] : [];
-  return (
-    <div className="px-5 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-slate-700">{t("label", { count: lineIds.length })}</span>
-      <select aria-label={tl("scope")} value={scope} onChange={(e) => { setScope(e.target.value as CostScope); setTarget(""); }} className={`${input} !w-auto`}>
-        <option value="">—</option>
-        {COST_SCOPES.map((s) => <option key={s} value={s}>{scopeLabel(s)}</option>)}
-      </select>
-      <select aria-label={tl("target")} value={target} onChange={(e) => setTarget(e.target.value)} disabled={!scope} className={`${input} !w-auto max-w-64`}>
-        <option value="">{scope ? tl("chooseTarget") : tl("noTarget")}</option>
-        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-      </select>
-      <button
-        type="button"
-        disabled={!scope || !target || pending}
-        className={btnSecondary}
-        onClick={() =>
-          start(async () => {
-            if (!scope) return;
-            const r = await patchInvoiceLines(invoiceId, lineIds, { scope, target_id: target });
-            if (!r.ok) return void toast.error(r.error);
-            toast.success(t("done", { count: r.data.updated }));
-            router.refresh();
-          })
-        }
-      >
-        {pending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-        {t("apply")}
-      </button>
-    </div>
-  );
-}
-
-function AddLineForm({ invoiceId, targets }: { invoiceId: string; targets: Targets }) {
-  const t = useTranslations("invoices.detail");
-  const tl = useTranslations("invoices.line");
-  const typeLabel = useTranslations("domain.costType");
-  const scopeLabel = useTranslations("domain.costScope");
-  const locale = useLocale();
-  const [open, setOpen] = useState(false);
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [costType, setCostType] = useState<CostType | "">("");
-  const [scope, setScope] = useState<CostScope | "">("");
-  const [target, setTarget] = useState("");
-  const [pending, start] = useTransition();
-  const router = useRouter();
-
-  const submit = () =>
-    start(async () => {
-      const r = await addInvoiceLine(invoiceId, { description, amount, cost_type: costType || undefined, scope: scope || undefined, target_id: target || undefined });
-      if (!r.ok) return void toast.error(r.error);
-      toast.success(t("addLineAdded"));
-      setOpen(false);
-      setDescription("");
-      setAmount("");
-      setCostType("");
-      setScope("");
-      setTarget("");
-      router.refresh();
-    });
-
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm text-blue-600 hover:underline px-2">
-        {t("addLine")}
-      </button>
-    );
-  }
-
-  const options = scope ? targets[scope] : [];
-  return (
-    <div className="px-5 py-4 border-t border-slate-200 bg-slate-50/60 space-y-2">
-      <div className="text-sm font-medium text-slate-500">{t("addLineTitle")}</div>
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
-        <input aria-label={tl("description")} placeholder={tl("description")} value={description} onChange={(e) => setDescription(e.target.value)} className={`${input} md:col-span-2`} />
-        <input aria-label={tl("amount")} placeholder={amountPlaceholder(locale)} value={amount} onChange={(e) => setAmount(e.target.value)} className={`${input} text-right tabular-nums`} />
-        <select aria-label={tl("costType")} value={costType} onChange={(e) => setCostType(e.target.value as CostType)} className={input}>
-          <option value="">—</option>
-          {COST_TYPES.map((c) => <option key={c} value={c}>{typeLabel(c)}</option>)}
-        </select>
-        <select aria-label={tl("scope")} value={scope} onChange={(e) => { setScope(e.target.value as CostScope); setTarget(""); }} className={input}>
-          <option value="">—</option>
-          {COST_SCOPES.map((s) => <option key={s} value={s}>{scopeLabel(s)}</option>)}
-        </select>
-        <select aria-label={tl("target")} value={target} onChange={(e) => setTarget(e.target.value)} className={input} disabled={!scope}>
-          <option value="">{scope ? tl("chooseTarget") : tl("noTarget")}</option>
-          {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-        </select>
-      </div>
-      <div className="flex gap-2">
-        <button type="button" onClick={submit} disabled={pending || !amount.trim()} className={btnPrimary}>
-          {pending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}{t("addLineSubmit")}
-        </button>
-        <button type="button" onClick={() => setOpen(false)} disabled={pending} className={btnSecondary}>{t("cancel")}</button>
-      </div>
-    </div>
-  );
-}
+const main = `${btnPrimary} !px-6 !py-3`;
+const quiet = "text-base text-slate-600 disabled:opacity-50";
 
 export default function ReviewPanel({ invoice, targets }: { invoice: InvoiceResponse; targets: Targets }) {
   const t = useTranslations("invoices.detail");
   const noteT = useTranslations("invoices.lineNotes");
-  const typeLabel = useTranslations("domain.costType");
+  const types = useTranslations("domain.costType");
   const locale = useLocale();
-  const [pending, start] = useTransition();
-  // The fields come out only for what has to be put right: a complete reading is read, not filled in.
-  const [editing, setEditing] = useState(false);
-  // Set only after a confirm attempt comes back with DUPLICATE_COST: the next click on the same
-  // button retries with `force: true`, the answer to that refusal and only that one.
-  const [forceConfirm, setForceConfirm] = useState(false);
-  // Set after INVOICE_ALREADY_RECORDED: the sentence naming what already carries this invoice. The
-  // way past it is its own button, never the confirm button: saying "it is another invoice" is a
-  // decision about money, made in front of what it would count twice.
-  const [recorded, setRecorded] = useState<{ sentence: string; forceable: boolean } | null>(null);
-  const [notTheSame, setNotTheSame] = useState(false);
   const router = useRouter();
-  const editable = invoice.status === "NEEDS_REVIEW";
+  const [busy, start] = useTransition();
+  // A choice shows at once, and goes back to what is saved if saving it fails.
+  const [lines, foresee] = useOptimistic(invoice.lines ?? [], (now: InvoiceLineResponse[], said: LineDecision[]) =>
+    now.map((l) => {
+      const d = said.find((x) => x.id === l.id);
+      return { ...l, ...d, billed_since: l.billed_since && d?.accepted === undefined } as InvoiceLineResponse;
+    }));
+  // The fields come out only for what has to be put right: a reading is read, not filled in.
+  const [editing, setEditing] = useState(false);
+  // Set after INVOICE_ALREADY_RECORDED: the sentence naming what already carries this invoice. The
+  // way past it is its own button, never the main one: saying "it is another invoice" is a decision
+  // about money, made in front of what it would count twice.
+  // Both are about one header, and mean nothing once the number or the forwarder has been corrected.
+  const [refused, setRefused] = useState<{ header: string; sentence: string; forceable: boolean } | null>(null);
+  const [notTheSame, setNotTheSame] = useState<string | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
-  const confirm = (forceRecorded: boolean) =>
-    start(async () => {
-      const r = await confirmInvoice(invoice.id, forceConfirm, forceRecorded);
-      if (!r.ok) {
-        if (r.code === "DUPLICATE_COST") {
-          setForceConfirm(true);
-          toast.error(t("duplicateBlocked"), { duration: 10000 });
-          return;
-        }
-        if (r.code === "INVOICE_ALREADY_RECORDED") return void setRecorded({ sentence: r.error, forceable: r.forceable !== false });
-        toast.error(r.error ?? t("failed"));
-        return;
-      }
-      setForceConfirm(false);
-      setRecorded(null);
-      setNotTheSame(false);
-      // `@forced_duplicate|...` and `@forced_recorded|...` notes are transient — this confirmation's
-      // own record that it went past a refusal — and never land on a line's own notes, so this toast
-      // is the only place they are ever shown.
-      const forced = r.data.notes.map((n) => formatInvoiceNote(n, noteT, (k) => typeLabel(k as CostType), locale, invoice.currency ?? "EUR")).join(" ");
-      // A credit note creates no cost: it says how many it reduced instead of « no cost created ».
-      const done = [r.data.costsCreated || !r.data.creditsCreated ? t("confirmed", { count: r.data.costsCreated }) : null, r.data.creditsCreated ? t("creditsConfirmed", { count: r.data.creditsCreated }) : null].filter(Boolean).join(" · ");
-      toast.success(done, forced ? { description: forced, duration: 10000 } : undefined);
-      router.refresh();
-    });
-  const lines = invoice.lines ?? [];
-  const acceptedCount = lines.filter((l) => l.accepted).length;
+  const header = headerOf(invoice);
+  const recorded = refused?.header === header ? refused : null;
+  const kept = keptLines(lines, invoice.decided);
+  const billed = lines.filter(isDuplicate).map((l) => l.id);
   const refunds = refundCosts(lines);
-  const incomplete = lines.filter((l) => l.accepted && (!(l.target_id && l.cost_type && l.scope) || needsRefundCost(l, refunds.get(l.id)))).length;
-  const ready = acceptedCount > 0 && incomplete === 0;
-  // Lines without a target, accepted or not: a line is attached first and judged after.
-  const unattached = lines.filter((l) => !l.target_id).map((l) => l.id);
-  // A line flagged as a duplicate of an existing cost is never swept up by "accept all".
-  const notAccepted = lines.filter((l) => !l.accepted && !splitInvoiceNotes(l.notes).some(isDuplicateCostNote)).map((l) => l.id);
-  const listRef = useRef<HTMLUListElement>(null);
-  // The one check a reviewer does by hand: do the lines I keep add up to the invoice's own total
-  // before tax? Summed in cents, and only when every kept line is in the invoice's currency —
-  // otherwise there is no honest sum to show.
-  const kept = lines.filter((l) => l.accepted);
-  const sameCurrency = !!invoice.currency && kept.every((l) => l.currency === invoice.currency);
-  const keptCents = kept.reduce((acc, l) => acc + Math.round(Number(l.amount) * 100), 0);
-  const subtotalCents = invoice.subtotal_amount ? Math.round(Number(invoice.subtotal_amount) * 100) : null;
-  const gapCents = subtotalCents !== null ? keptCents - subtotalCents : null;
-
-  // A reading that is complete and adds up to the cent to the total the invoice prints is accepted in one
-  // click: the person still decides, on a sum they can compare, and no longer ticks five boxes to say so.
-  const allCents = lines.reduce((acc, l) => acc + Math.round(Number(l.amount) * 100), 0);
-  const wholeInvoice =
-    acceptedCount === 0 && lines.length > 0 && notAccepted.length === lines.length && subtotalCents !== null && allCents === subtotalCents &&
-    lines.every((l) => l.cost_type && l.scope && l.target_id && !l.refund && l.currency === invoice.currency);
-  // Of a box nobody has recorded yet: it is read, then becomes an arrival. A credit note, or an invoice for
-  // several boxes, is none: /start would send it back here.
-  const newBox = editable && !editing && lines.length > 0 && unattached.length === lines.length && !invoice.credit_note && !invoice.notes?.includes("@multi_container");
-  const simple = lines.length > 0 && (!editable || newBox || (wholeInvoice && !editing));
+  const open = invoice.status === "NEEDS_REVIEW" || invoice.status === "FAILED";
   const reading = invoice.status === "UPLOADED" || invoice.status === "EXTRACTING";
-  const acceptAndConfirm = () =>
-    start(async () => {
-      const r = await patchInvoiceLines(invoice.id, notAccepted, { accepted: true });
-      if (!r.ok) return void toast.error(r.error ?? t("failed"));
-      confirm(false);
-    });
+  // A box nobody has recorded yet becomes an arrival. A credit note, or an invoice for several boxes,
+  // is none: /start would send it back here.
+  const newBox = lines.length > 0 && lines.every((l) => !l.target_id) && !invoice.credit_note && !invoice.notes?.includes("@multi_container");
+  const kind = invoice.credit_note ? "credit" : "invoice";
 
-  const run = (fn: () => Promise<{ ok: boolean; error?: string; data?: unknown }>, okMsg: (d: unknown) => string) =>
+  const settle = (r: ConfirmInvoiceResult) => {
+    if (!r.ok) {
+      if (r.code === "INVOICE_ALREADY_RECORDED") setRefused({ header: r.header ?? header, sentence: r.error, forceable: r.forceable !== false });
+      else toast.error(r.error, { duration: 10000 });
+      return;
+    }
+    setRefused(null);
+    setNotTheSame(null); // said once, for this confirmation: reopened, the invoice is asked again
+    toast.dismiss(); // the refusal this one answers
+    // What the confirmation did not decide, or went past. A line counted although already billed was
+    // the person's own gesture a moment ago: the history keeps it, nobody needs it repeated.
+    const said = r.data.notes.filter((n) => !n.startsWith("@forced_duplicate|")).map((n) => formatInvoiceNote(n, noteT, (k) => types(k as CostType), locale, invoice.currency ?? "EUR")).join(" ");
+    // A credit note creates no cost: it says how many it reduced instead of « no cost created ».
+    const done = [r.data.costsCreated || !r.data.creditsCreated ? t("confirmed", { count: r.data.costsCreated }) : null, r.data.creditsCreated ? t("creditsConfirmed", { count: r.data.creditsCreated }) : null].filter(Boolean).join(" · ");
+    toast.success(done, said ? { description: said, duration: 10000 } : undefined);
+  };
+
+  const approve = (forceRecorded: boolean) => {
+    if (lines.some((l) => kept.has(l.id) && isIncomplete(l, refunds.get(l.id)))) {
+      const missing = panel.current?.querySelector<HTMLElement>('[data-missing="true"]');
+      return missing ? missing.focus() : setEditing(true);
+    }
     start(async () => {
-      const r = await fn();
-      if (!r.ok) return void toast.error(r.error ?? t("failed"));
-      toast.success(okMsg(r.data));
+      const said = lines.map((l) => ({ id: l.id, accepted: kept.has(l.id), ...(kept.has(l.id) && !l.cost_type ? { cost_type: shownType(l) } : {}) }));
+      settle(await approveInvoice(invoice.id, said, billed.filter((id) => kept.has(id)), forceRecorded));
+    });
+  };
+  const save = (decisions: LineDecision[]) =>
+    start(async () => {
+      foresee(decisions);
+      const r = await correctInvoiceLines(invoice.id, { lines: decisions }, billed);
+      if (!r.ok) toast.error(r.error);
+    });
+  const correct = (decisions: LineDecision[], added: TypedCharge[]) =>
+    start(async () => {
+      const r = await correctInvoiceLines(invoice.id, { lines: decisions, added }, billed);
+      if (!r.ok) return void toast.error(r.error);
+      setEditing(false);
+    });
+  const type = (said: TypedHeader, charges: TypedCharge[]) => start(async () => settle(await typeInvoiceCharges(invoice.id, said, charges)));
+  const run = (act: (id: string) => Promise<ActionResult<null>>, done: string) =>
+    start(async () => {
+      const r = await act(invoice.id);
+      if (!r.ok) return void toast.error(r.error);
+      toast.success(done);
+      setEditing(false);
       router.refresh();
     });
+  const reject = () => run(rejectInvoice, t("rejected", { kind }));
+  const retry = () => run(retryInvoice, t("retried"));
 
-  return (
-    <div>
-      {lines.length === 0 ? <p role={reading ? "status" : undefined} className="flex items-center gap-3 px-5 py-6 text-lg">{reading ? <Loader2 className="h-5 w-5 animate-spin text-blue-600" aria-hidden /> : null}{t(reading ? "reading" : "noLines")}</p> : null}
-      {editable && !newBox ? <BulkAttach key={unattached.join(",")} invoiceId={invoice.id} lineIds={unattached} targets={targets} /> : null}
-      {editable && !simple && !wholeInvoice && lines.length > unattached.length ? (
-        <div className="px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-live="polite">
-          <span className={`inline-flex items-center gap-1.5 font-medium ${acceptedCount === 0 ? "text-slate-600" : incomplete === 0 ? "text-emerald-800" : "text-amber-800"}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${acceptedCount === 0 ? "bg-slate-400" : incomplete === 0 ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden />
-            {acceptedCount === 0 ? t("progressNone", { count: lines.length }) : incomplete === 0 ? t("progressReady", { count: acceptedCount }) : t("progress", { ready: acceptedCount - incomplete, accepted: acceptedCount, incomplete })}
-          </span>
-          {notAccepted.length > 0 ? (
-            <button
-              type="button"
-              disabled={pending}
-              className="text-blue-700 hover:underline disabled:opacity-50"
-              onClick={() =>
-                start(async () => {
-                  const r = await patchInvoiceLines(invoice.id, notAccepted, { accepted: true });
-                  if (!r.ok) return void toast.error(r.error ?? t("failed"));
-                  router.refresh();
-                })
-              }
-            >
-              {t("acceptAll", { count: notAccepted.length })}
-            </button>
-          ) : null}
-          {kept.length > 0 && sameCurrency && gapCents !== null ? (
-            <span className={`ml-auto tabular-nums ${gapCents === 0 ? "text-emerald-800" : "text-amber-800"}`}>
-              {gapCents === 0
-                ? t("sumMatches", { amount: money(keptCents / 100, invoice.currency!, locale) })
-                : t("sumGap", { kept: money(keptCents / 100, invoice.currency!, locale), subtotal: money(subtotalCents! / 100, invoice.currency!, locale), gap: `${gapCents > 0 ? "+" : "−"}${money(Math.abs(gapCents) / 100, invoice.currency!, locale)}` })}
-            </span>
-          ) : null}
-          {incomplete > 0 ? (
-            <button
-              type="button"
-              className="text-blue-700 hover:underline"
-              onClick={() => {
-                const row = listRef.current?.querySelector<HTMLElement>('[data-incomplete="true"]');
-                row?.scrollIntoView({ block: "center", behavior: "smooth" });
-                (row?.querySelector<HTMLElement>('select[data-field="cost-type"]') ?? row?.querySelector<HTMLElement>("select"))?.focus({ preventScroll: true });
-              }}
-            >
-              {t("nextIncomplete")}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      {simple ? (
-        <ReadLines lines={lines} targets={targets} total={wholeInvoice || (newBox && allCents === subtotalCents && lines.every((l) => l.currency === invoice.currency)) ? money(allCents / 100, invoice.currency!, locale) : null} confirmed={invoice.status === "CONFIRMED"} />
-      ) : (
-        <ul ref={listRef} className="divide-y divide-slate-200">
-          {lines.map((l) => <LineRow key={`${l.id}:${l.accepted}:${l.cost_type ?? ""}:${l.scope ?? ""}:${l.target_id ?? ""}:${l.amount}:${l.currency}:${l.credit_cost_id ?? ""}`} invoiceId={invoice.id} line={l} targets={targets} settled={wholeInvoice} refundTo={refunds.get(l.id) ?? null} />)}
-        </ul>
-      )}
-      {editable ? (
-        <>
-          {recorded ? (
-            <div role="alert" className="mx-5 mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 space-y-3">
-              <p>{recorded.sentence}</p>
-              {/* A number or forwarder the reader got wrong is the usual cause, and the way out when
-                  the refusal cannot be forced: correct the header from the PDF, then confirm again. */}
-              <div className="flex flex-wrap items-center gap-3">
-                <button type="button" onClick={() => openHeaderEditor(invoice.id, (href) => router.push(href))} className="text-sm text-blue-700 underline underline-offset-2 hover:no-underline">
-                  {t("fixHeader")}
-                </button>
-              </div>
-              {recorded.forceable ? (
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => {
-                    setNotTheSame(true);
-                    setRecorded(null);
-                    confirm(true);
-                  }}
-                  className={btnSecondary}
-                >
-                  {t("notTheSame")}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-          <div className="px-5 py-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
-            {newBox ? <Link href={`/start?invoice=${invoice.id}`} className={`${btnPrimary} !bg-blue-600 !px-6 !py-3 !text-base hover:!bg-blue-700`}>{t("createArrival")}</Link> : <button
-              type="button"
-              disabled={!(ready || wholeInvoice) || pending}
-              onClick={() => (wholeInvoice ? acceptAndConfirm() : confirm(notTheSame))}
-              className={forceConfirm ? `${btnPrimary} !px-6 !py-3 !text-base !bg-amber-600 hover:!bg-amber-700 focus-visible:!ring-amber-500` : `${btnPrimary} !bg-blue-600 !px-6 !py-3 !text-base hover:!bg-blue-700`}
-            >
-              {pending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {forceConfirm ? t("confirmAnyway") : acceptedCount ? t("confirm", { count: acceptedCount }) : wholeInvoice ? t("approve") : t("confirmNone")}
-            </button>}
-            {simple ? <button type="button" onClick={() => setEditing(true)} className={btnSecondary}>{t(newBox ? "attach" : "correct")}</button> : null}
-            <button type="button" disabled={pending} onClick={() => run(() => rejectInvoice(invoice.id), () => t("rejected", { kind: invoice.credit_note ? "credit" : "invoice" }))} className="ml-auto text-base text-slate-600 hover:text-red-700">{t("reject")}</button>
-            {simple ? null : <button type="button" disabled={pending} onClick={() => run(() => retryInvoice(invoice.id), () => t("retried"))} className="text-base text-slate-600 hover:text-slate-900">{t("retry")}</button>}
+  const spinner = busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null;
+  const createArrival = (style: string) => <Link href={`/start?invoice=${invoice.id}`} className={style}>{t("createArrival")}</Link>;
+  const rejectQuietly = <button type="button" disabled={busy} onClick={reject} className={`${quiet} ml-auto hover:text-red-700`}>{t("reject")}</button>;
+
+  if (!lines.length) {
+    if (!open) return <p role={reading ? "status" : undefined} className="flex items-center gap-3 px-5 py-6 text-lg">{reading ? <Loader2 className="h-5 w-5 animate-spin text-blue-600" aria-hidden /> : null}{t(reading ? "reading" : "noLines")}</p>;
+    const scan = invoice.failure === "NO_TEXT_LAYER";
+    return (
+      <TypedCharges
+        invoice={invoice}
+        scan={scan}
+        targets={targets}
+        busy={busy}
+        onSubmit={type}
+        footer={(hasTarget) => (
+          <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 px-5 py-4">
+            {hasTargets(targets) ? <button type="submit" disabled={busy} className={main}>{spinner}{t("approve")}</button> : null}
+            {hasTarget ? null : createArrival(hasTargets(targets) ? btnSecondary : main)}
+            {rejectQuietly}
+            {/* A scan reads the same way twice. */}
+            {scan ? null : <button type="button" disabled={busy} onClick={retry} className={`${quiet} hover:text-slate-900`}>{t("retry")}</button>}
           </div>
-          {simple ? null : <AddLineForm invoiceId={invoice.id} targets={targets} />}
-        </>
-      ) : null}
-      {invoice.status === "FAILED" ? (
-        <div className="px-5 py-4 border-t border-slate-200 flex items-center gap-3">
-          <button type="button" disabled={pending} onClick={() => run(() => retryInvoice(invoice.id), () => t("retried"))} className={btnSecondary}>{t("retry")}</button>
-          <button type="button" disabled={pending} onClick={() => run(() => rejectInvoice(invoice.id), () => t("rejected", { kind: invoice.credit_note ? "credit" : "invoice" }))} className="text-sm text-slate-500 hover:underline">{t("reject")}</button>
+        )}
+      />
+    );
+  }
+  if (!open) return <ReadLines invoice={invoice} lines={lines} targets={targets} />;
+  if (editing) return <LinesForm lines={lines} kept={kept} targets={targets} currency={invoice.currency ?? lines[0].currency} busy={busy} onSave={correct} onCancel={() => setEditing(false)} onRetry={retry} />;
+  return (
+    <div ref={panel}>
+      <ReadLines invoice={invoice} lines={lines} targets={targets} busy={busy} onSave={save} />
+      {recorded ? (
+        <div role="alert" className="mx-5 mb-4 space-y-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-base text-amber-950">
+          <p>{recorded.sentence}</p>
+          {/* A number or forwarder the reader got wrong is the usual cause, and the way out when the
+              refusal cannot be forced: correct the header from the PDF, then approve again. */}
+          <button type="button" onClick={() => openHeaderEditor(invoice.id, (href) => router.push(href))} className="block text-blue-700 underline underline-offset-2 hover:no-underline">{t("fixHeader")}</button>
+          {recorded.forceable ? <button type="button" disabled={busy} onClick={() => { setNotTheSame(header); approve(true); }} className={btnSecondary}>{t("notTheSame")}</button> : null}
         </div>
       ) : null}
+      <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 px-5 py-4">
+        {/* Everything on it already billed: there is nothing left to approve, and that is the answer. */}
+        {!kept.size ? <button type="button" disabled={busy} onClick={reject} className={main}>{spinner}{t("reject")}</button> : newBox ? createArrival(main) : <button type="button" disabled={busy} onClick={() => approve(notTheSame === header)} className={main}>{spinner}{t("approve")}</button>}
+        <button type="button" disabled={busy} onClick={() => setEditing(true)} className={btnSecondary}>{t("correct")}</button>
+        {kept.size ? rejectQuietly : null}
+      </div>
     </div>
   );
 }

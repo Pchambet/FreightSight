@@ -60,7 +60,7 @@ def test_the_period_is_the_landed_cost_report_of_the_same_dates(seeded: TestClie
 def test_what_is_waiting_for_somebody_today(seeded: TestClient) -> None:
     todo = seeded.get("/api/v1/reports/overview").json()["todo"]
     assert todo["invoices_to_review"] == 1 and todo["invoices_failed"] == 0
-    assert todo["containers_without_cost"] == 0 and todo["containers_without_loads"] == 0
+    assert todo["containers_awaiting_invoice"] == 0 and todo["containers_without_loads"] == 0
     # two landed boxes, five estimates each — and the clearance of voyage 9 that nobody invoiced,
     # left standing on purpose for the audit to find (sample_history.NEVER_INVOICED_ON)
     assert todo["estimates_awaiting_invoice"] == 11
@@ -90,6 +90,23 @@ def test_without_a_daily_rate_no_amount_is_made_up(client: TestClient) -> None:
     assert todo["containers_without_loads"] == 1
     (line,) = client.get("/api/v1/reports/dnd").json()["at_risk"]
     assert line["days_over"] >= 13 and line["daily_rate"] is None and line["amount_at_risk"] is None
+
+
+def test_an_invoice_is_asked_for_once_the_goods_have_arrived(client: TestClient) -> None:
+    """A box still at sea has no invoice, and nobody has anything to do about it."""
+    line = {"line_no": 1, "sku": "TAB", "quantity": "10", "unit_price": "100"}
+    order = client.post("/api/v1/purchase-orders", json={"po_number": "PO-1", "lines": [line]}).json()
+    box = client.post("/api/v1/containers", json={"container_number": "MSCU4821990"}).json()
+    load = [{"po_line_id": order["lines"][0]["id"], "quantity": "10"}]
+    assert client.put(f"/api/v1/containers/{box['id']}/loads", json=load).status_code == 200
+
+    def awaiting() -> int:
+        return int(client.get("/api/v1/reports/overview").json()["todo"]["containers_awaiting_invoice"])
+
+    assert awaiting() == 0
+    arrived = {"ata": (datetime.now(UTC) - timedelta(days=2)).isoformat()}
+    assert client.patch(f"/api/v1/containers/{box['id']}", json=arrived).status_code == 200
+    assert awaiting() == 1
 
 
 def test_an_empty_organization_gets_zeros_and_no_coefficient(client: TestClient) -> None:

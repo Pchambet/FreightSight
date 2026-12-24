@@ -80,9 +80,11 @@ class Figures:
 class Todo:
     invoices_to_review: int
     invoices_failed: int
-    containers_without_cost: int
-    #: Of those, the ones whose charges are entered but held (`held_containers`), by number, and the
-    #: orders with no rate holding them: what to open, and where the rate goes.
+    #: Arrived with goods and not one cost on file: the forwarder has billed them, or is about to. A
+    #: box still at sea has no invoice yet, which is nobody's job.
+    containers_awaiting_invoice: int
+    #: The ones whose charges are entered but held (`held_containers`), by number, and the orders with
+    #: no rate holding them: what to open, and where the rate goes. Not in the count above.
     containers_held: int
     held_containers: list[str]
     held_orders: list[UnratedOrder]
@@ -236,7 +238,7 @@ def _todo(
     return Todo(
         invoices_to_review=invoices(InvoiceStatus.NEEDS_REVIEW),
         invoices_failed=invoices(InvoiceStatus.FAILED),
-        containers_without_cost=sum(1 for c in active if c.id in loaded and c.id not in costed),
+        containers_awaiting_invoice=len((landed & loaded) - costed - held.keys()),
         containers_held=len(boxes),
         held_containers=boxes,
         held_orders=orders,

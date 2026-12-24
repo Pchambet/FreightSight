@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.v1 import schemas
 from app.api.v1.deps import FxDep, WriterDep
+from app.core.auth import Principal
 from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.tenancy import TenantDep, TenantSession
 from app.domain.audit.service import (
@@ -26,13 +27,24 @@ from app.domain.audit.service import (
     INVOICE_CORRECTED,
     INVOICE_REJECTED,
     INVOICE_REOPENED,
+    INVOICE_TYPED,
     record,
 )
 from app.domain.costing import entry
 from app.domain.costing.credits import audit_entry, creditable
 from app.domain.documents.registry import get_store
+from app.domain.invoices.checks import duplicate_in, notes_now
+from app.domain.invoices.service import (
+    adds_up,
+    create_invoice,
+    is_credit_note,
+    is_decided,
+    mark_decided,
+    notes_of,
+    reopen_confirmed,
+    would_refund,
+)
 from app.domain.invoices.service import confirm as confirm_invoice
-from app.domain.invoices.service import create_invoice, is_credit_note, reopen_confirmed, would_refund
 from app.domain.models import Container, Cost, CostScope, CostType, Invoice, InvoiceLine, InvoiceStatus
 from app.jobs.app import defer
 
@@ -84,11 +96,16 @@ def _response(db: Session, invoice: Invoice) -> schemas.InvoiceResponse:
     confirmed = invoice.status is InvoiceStatus.CONFIRMED
     # Once confirmed, a refund is a line that reduced a cost; before, one that would as things stand.
     refunding = set() if confirmed else would_refund(invoice)
+    notes = None if confirmed else notes_now(db, invoice.org_id, invoice.lines, refunding)
     candidates: dict[tuple[CostScope, UUID, CostType], list[schemas.CreditCandidate]] = {}
     lines = []
     for ln in invoice.lines:
         line = schemas.InvoiceLineResponse.model_validate(ln)
         line.refund = ln.credit_cost_id is not None if confirmed else ln.id in refunding
+        if notes is not None:
+            line.notes = notes[ln.id]
+            billed = duplicate_in(line.notes)
+            line.billed_since = ln.accepted and billed is not None and billed != duplicate_in(ln.notes)
         if ln.id in refunding and ln.scope and ln.target_id and ln.cost_type:
             key = (ln.scope, ln.target_id, ln.cost_type)
             if key not in candidates:
@@ -99,10 +116,14 @@ def _response(db: Session, invoice: Invoice) -> schemas.InvoiceResponse:
     return schemas.InvoiceResponse(
         **summary,
         credit_note=is_credit_note(invoice),
+        adds_up=adds_up(invoice),
+        decided=is_decided(invoice),
+        failure=invoice.raw.get("failure") if invoice.status is InvoiceStatus.FAILED else None,
+        default_container_id=invoice.default_container_id,
         lines=lines,
         # The route, not a storage URL: the bytes always come back through this API.
         document_url=f"/api/v1/invoices/{invoice.id}/document",
-        notes=list(invoice.raw.get("notes", [])) if isinstance(invoice.raw, dict) else [],
+        notes=notes_of(invoice),
     )
 
 
@@ -235,8 +256,61 @@ def _decide(t: TenantSession, line: InvoiceLine, changes: dict[str, object]) -> 
     moved = any(getattr(line, k) != changes[k] for k in keys if k in changes)
     for field, value in changes.items():
         setattr(line, field, value)
+    if "accepted" in changes:
+        mark_decided(line.invoice)
     if moved and "credit_cost_id" not in changes:
         line.credit_cost_id = None
+
+
+def _type_line(t: TenantSession, invoice: Invoice, typed: schemas.InvoiceLineCreate) -> None:
+    invoice.lines.append(
+        InvoiceLine(
+            org_id=t.org_id,
+            line_no=max((ln.line_no for ln in invoice.lines), default=0) + 1,
+            description=typed.description,
+            amount=typed.amount,
+            currency=typed.currency or invoice.currency or t.org.base_currency,
+            cost_type=typed.cost_type,
+            scope=typed.scope,
+            target_id=typed.target_id,
+            confidence=Decimal("0"),  # nothing read it; someone typed it
+            accepted=typed.accepted,
+            notes="@added_by_human",
+        )
+    )
+    if typed.accepted:
+        mark_decided(invoice)
+
+
+def _save_lines(
+    t: TenantSession, p: Principal, invoice: Invoice, chosen: set[UUID] | None = None
+) -> schemas.InvoiceResponse:
+    """Keep what a person has just said of the lines, with what is already billed among them now.
+
+    `chosen` are the lines they have just kept or left out."""
+    if invoice.status is InvoiceStatus.FAILED and invoice.lines:
+        # A document nobody could read has lines at last, typed from it: it is under review like any other.
+        record(
+            t.db,
+            t.org_id,
+            actor_user_id=p.user_id,
+            action=INVOICE_TYPED,
+            entity_type="invoice",
+            entity_id=invoice.id,
+            before={"status": invoice.status},
+            after={"status": InvoiceStatus.NEEDS_REVIEW},
+        )
+        invoice.status = InvoiceStatus.NEEDS_REVIEW
+    t.db.flush()
+    # Written down as well as shown: a confirmed invoice still says why a line was left out. A line kept
+    # earlier, and not spoken of now, keeps the notes it was kept with: see `billed_since`.
+    notes = notes_now(t.db, t.org_id, invoice.lines, would_refund(invoice))
+    for line in invoice.lines:
+        if not line.accepted or line.id in (chosen or ()):
+            line.notes = notes[line.id]
+    t.db.commit()
+    t.db.refresh(invoice)
+    return _response(t.db, invoice)
 
 
 @router.patch("/{invoice_id}/lines/{line_id}", response_model=schemas.InvoiceResponse)
@@ -245,7 +319,7 @@ def update_line(
     line_id: UUID,
     payload: schemas.InvoiceLineUpdate,
     t: TenantDep,
-    _: WriterDep,
+    p: WriterDep,
 ) -> schemas.InvoiceResponse:
     """Correct what was read, and accept the line or not. This is the human half of the loop."""
     invoice = _get(t, invoice_id, lock=True)
@@ -254,11 +328,9 @@ def update_line(
     line = next((ln for ln in invoice.lines if ln.id == line_id), None)
     if line is None:
         raise NotFound("Invoice line")
-    _decide(t, line, payload.model_dump(exclude_unset=True))
-    t.db.flush()
-    t.db.commit()
-    t.db.refresh(invoice)
-    return _response(t.db, invoice)
+    changes = payload.model_dump(exclude_unset=True)
+    _decide(t, line, changes)
+    return _save_lines(t, p, invoice, {line.id} if "accepted" in changes else None)
 
 
 @router.patch("/{invoice_id}/lines", response_model=schemas.InvoiceResponse)
@@ -266,9 +338,11 @@ def update_lines(
     invoice_id: UUID,
     payload: schemas.InvoiceLinesUpdate,
     t: TenantDep,
-    _: WriterDep,
+    p: WriterDep,
 ) -> schemas.InvoiceResponse:
-    """Decide several lines of one invoice in one go — « keep all », « attach all to this container ».
+    """Decide several lines of one invoice in one go — « keep all », « attach all to this container » —
+    and add the charges typed from the document: one the reading missed, or all of them when the
+    document is a scan nobody could read. That invoice is then under review like any other.
 
     One lock, one transaction, all or nothing. One call per line cannot do this: each takes the
     invoice's lock without waiting, so lines sent side by side refuse each other (INVOICE_BUSY) and
@@ -298,9 +372,9 @@ def update_lines(
     for decision in payload.lines:
         line = by_id[decision.id]
         _decide(t, line, decision.model_dump(exclude_unset=True, exclude={"id"}))
-    t.db.commit()
-    t.db.refresh(invoice)
-    return _response(t.db, invoice)
+    for typed in payload.added:
+        _type_line(t, invoice, typed)
+    return _save_lines(t, p, invoice, {d.id for d in payload.lines if "accepted" in d.model_fields_set})
 
 
 @router.post(
@@ -312,7 +386,7 @@ def add_line(
     invoice_id: UUID,
     payload: schemas.InvoiceLineCreate,
     t: TenantDep,
-    _: WriterDep,
+    p: WriterDep,
 ) -> schemas.InvoiceResponse:
     """Add the charge the reading missed — the other half of « it does not add up ».
 
@@ -324,25 +398,8 @@ def add_line(
     invoice = _get(t, invoice_id, lock=True)
     if invoice.status is InvoiceStatus.CONFIRMED:
         raise NotFound("Invoice line")  # a confirmed invoice is history, not a draft
-    line = InvoiceLine(
-        org_id=t.org_id,
-        invoice_id=invoice.id,
-        line_no=max((ln.line_no for ln in invoice.lines), default=0) + 1,
-        description=payload.description,
-        amount=payload.amount,
-        currency=payload.currency or invoice.currency or t.org.base_currency,
-        cost_type=payload.cost_type,
-        scope=payload.scope,
-        target_id=payload.target_id,
-        confidence=Decimal("0"),  # nothing read it; someone typed it
-        accepted=False,  # and someone still has to tick it
-        notes="@added_by_human",
-    )
-    t.db.add(line)
-    t.db.flush()
-    t.db.commit()
-    t.db.refresh(invoice)
-    return _response(t.db, invoice)
+    _type_line(t, invoice, payload)
+    return _save_lines(t, p, invoice)
 
 
 @router.post("/{invoice_id}/confirm", response_model=schemas.InvoiceConfirmResponse)

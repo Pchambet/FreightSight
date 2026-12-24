@@ -11,7 +11,7 @@ import { unreadColumns } from "@/features/imports/columns";
 import CostsPreview from "@/features/imports/CostsPreview";
 import ImportDone from "@/features/imports/ImportDone";
 import { rowsLeftOut } from "@/features/imports/importResult";
-import IssueGroups, { useIssueSentence } from "@/features/imports/IssueGroups";
+import IssueGroups, { isRecorded, useIssueSentence } from "@/features/imports/IssueGroups";
 import type { ImportJobResponse, Schemas } from "@/lib/api/client";
 import { COST_TYPES, type CostType, type ImportKind } from "@/lib/domain";
 import { money } from "@/lib/format";
@@ -92,6 +92,8 @@ export default function ImportWizard({
   const report = job.report;
   const errors = report.errors ?? [];
   const warnings = report.warnings ?? [];
+  const toCheck = warnings.filter((w) => !isRecorded(w));
+  const recorded = warnings.filter(isRecorded);
   // Whether a value is per unit or for the whole line is exactly what the dropdown decides, so the
   // warning sits beside it once a preview has detected the ambiguity — or a weight column left unread
   // because only a person can say which it is.
@@ -222,8 +224,11 @@ export default function ImportWizard({
   const inSight = fields.filter((f) => !folded(f));
   const foldedFields = fields.filter(folded);
 
+  const said = { headerRow: report.header_row, kind: job.kind, fieldName, baseCurrency };
   const spinner = running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden /> : null;
-  const unreadLine = unread.length ? <p className="text-base text-slate-700">{t("unread", { count: unread.length, columns: unread.join(", ") })}</p> : null;
+  const unreadLine = (columns: string[]) => (columns.length ? <p className="text-base text-slate-700">{t("unread", { count: columns.length, columns: columns.join(", ") })}</p> : null);
+  // A weight column nobody could place is asked about in sight: not said again among what was left unread.
+  const unreadQuietly = unread.filter((c) => !toCheck.some((w) => w.code === "UNIT_COLUMN_UNMAPPED" && w.params?.column === c));
 
   return (
     <>
@@ -253,7 +258,7 @@ export default function ImportWizard({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 border-t border-slate-200 p-3">{foldedFields.map(mappingField)}</div>
               </details>
             ) : null}
-            {unreadLine}
+            {unreadLine(unread)}
             {job.kind === "COSTS" ? (
               <div className="max-w-xl">
                 <label htmlFor="default-cost-type" className={label}>{t("mapping.defaultType")}</label>
@@ -303,9 +308,7 @@ export default function ImportWizard({
                 ].join(" ").trim()}
                 issues={errors}
                 tone="red"
-                kind={job.kind}
-                fieldName={fieldName}
-                baseCurrency={baseCurrency}
+                {...said}
                 actions={{
                   DUPLICATE_COST: (
                     <button type="button" onClick={() => validate({ forceDuplicates: true })} disabled={pending} className={btnSecondary}>{t("issues.forceDuplicates")}</button>
@@ -313,9 +316,16 @@ export default function ImportWizard({
                 }}
               />
             ) : null}
-            {warnings.length ? <IssueGroups title={t("review.warningCount", { count: warnings.length })} issues={warnings} tone="amber" kind={job.kind} fieldName={fieldName} baseCurrency={baseCurrency} /> : null}
-            {/* The columns are skipped for a file that reads itself: what was not read stays said, one click from being changed. */}
-            {unreadLine}
+            {toCheck.length ? <IssueGroups title={t("review.toCheck")} issues={toCheck} tone="amber" {...said} /> : null}
+            {recorded.length || unreadQuietly.length ? (
+              <details className="text-base text-slate-700">
+                <summary className="cursor-pointer">{t("review.recorded")}</summary>
+                <div className="mt-2 space-y-2">
+                  {recorded.length ? <IssueGroups issues={recorded} tone="plain" {...said} /> : null}
+                  {unreadLine(unreadQuietly)}
+                </div>
+              </details>
+            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => commit("skip_rows")} disabled={pending || report.valid_rows === 0} className={btnPrimary}>
                 {spinner}{errors.length ? t("review.importValid") : t("review.import")}

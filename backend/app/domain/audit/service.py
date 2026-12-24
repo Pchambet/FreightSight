@@ -32,6 +32,8 @@ INVOICE_CONFIRMED = "invoice.confirmed"
 INVOICE_REJECTED = "invoice.rejected"
 INVOICE_REOPENED = "invoice.reopened"
 INVOICE_CORRECTED = "invoice.corrected"
+#: A document nobody could read, its charges typed by a person instead.
+INVOICE_TYPED = "invoice.typed"
 IMPORT_COMMITTED = "import.committed"
 IMPORT_UNDONE = "import.undone"
 LOADS_REPLACED = "container.loads_replaced"

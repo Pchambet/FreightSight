@@ -25,7 +25,10 @@ from app.domain.documents.ports import DocumentStore
 from app.domain.documents.service import store_document
 from app.domain.fx.service import FxService
 from app.domain.invoices.checks import (
+    ARITHMETIC_NOTE,
     CREDIT_NOTE_NOTE,
+    TOLERANCE,
+    arithmetic_note,
     check,
     duplicate_cost_note,
     invoice_line_recorded,
@@ -160,6 +163,7 @@ def extract(
 
     reading = None
     failures: list[str] = []
+    reason: str | None = None
     for extractor in extractors:
         try:
             reading = extractor.extract(payload, context)
@@ -168,11 +172,14 @@ def extract(
         except (ExtractionFailed, ExtractorNotConfigured) as exc:
             # The next extractor gets its turn; the reasons are kept for the one that has to fix it.
             failures.append(f"{extractor.name}: {exc.message}")
+            reason = exc.code
             logger.info("extractor %s could not read invoice %s: %s", extractor.name, invoice.id, exc)
 
     if reading is None:
         invoice.status = InvoiceStatus.FAILED
         invoice.error = " / ".join(failures) or "No extractor could read this document"
+        # The last reader's reason, as a code the screen can say: a scan is typed, not read again.
+        invoice.raw = {**(invoice.raw or {}), "failure": reason}
         db.flush()
         return invoice
 
@@ -351,6 +358,7 @@ def confirm(
     refunds = [line for line in accepted if line.id in refunding]
     applied = _apply_refunds(db, org, invoice, refunds, cost_date, created_by)
     comp: Computation | None = None  # computed only when a duty needs its method
+    unmeasured = entry.unmeasured_targets(db, org)
     duty_loads: set[UUID] = set()  # the lines this confirmation has already written duty on
     costs: list[Cost] = []
     superseded: list[UUID] = []
@@ -393,7 +401,9 @@ def confirm(
             allocation_method=(
                 method_of(cost_type)
                 if method_of is not None
-                else entry.default_method(db, org, scope, target_id, cost_type, amount_base, comp)
+                else entry.default_method(
+                    db, org, scope, target_id, cost_type, amount_base, comp, unmeasured=unmeasured
+                )
             ),
             cost_date=cost_date,
             vendor=invoice.vendor,
@@ -446,17 +456,70 @@ def refund_lines(invoice: Invoice, lines: list[InvoiceLine]) -> set[UUID]:
     return {line.id for line in lines if sums[_key(line)] < 0}
 
 
+def is_decided(invoice: Invoice) -> bool:
+    """A person has said which lines to keep. Not the same as « some line is accepted »: the last line
+    kept can be taken out again, by them or as a repeat of a cost on file, and what they had left out
+    before must not come back with it."""
+    return bool((invoice.raw or {}).get("decided")) or any(line.accepted for line in invoice.lines)
+
+
+def mark_decided(invoice: Invoice) -> None:
+    """Kept beside the reading, which a new reading replaces: its lines are new, and undecided."""
+    invoice.raw = {**(invoice.raw or {}), "decided": True}
+
+
 def would_refund(invoice: Invoice) -> set[UUID]:
     """The lines that would refund if they were confirmed with what is accepted now — each line counted
-    as accepted, so that the review screen can ask which cost a refund reduces before it is ticked."""
+    as accepted, so that the review screen can ask which cost a refund reduces before it is ticked.
+
+    Before anyone has decided, the screen proposes the whole invoice: a discount printed beside its
+    charge lowers that charge, and is no refund of another."""
     if is_credit_note(invoice):
         return {line.id for line in invoice.lines}
-    sums = _sums([line for line in invoice.lines if line.accepted])
+    accepted = [line for line in invoice.lines if line.accepted or not is_decided(invoice)]
+    counted = {line.id for line in accepted}
+    sums = _sums(accepted)
     return {
         line.id
         for line in invoice.lines
-        if sums.get(_key(line), Decimal(0)) + (Decimal(0) if line.accepted else line.amount) < 0
+        if sums.get(_key(line), Decimal(0)) + (Decimal(0) if line.id in counted else line.amount) < 0
     }
+
+
+def _gap(invoice: Invoice) -> Decimal | None:
+    """The lines as they stand, less the pre-tax total the document prints — or its total less its VAT.
+
+    None when neither is known. A total whose VAT nobody gave (an arrival keeps none) says nothing of a
+    difference, which may be that VAT; reached to the cent, it still says that nothing is missing."""
+    if not invoice.lines:
+        return None
+    charged = sum((line.amount for line in invoice.lines), Decimal(0))
+    if invoice.subtotal_amount is not None:
+        return charged - invoice.subtotal_amount
+    if invoice.total_amount is None:
+        return None
+    if invoice.vat_amount is None:
+        return Decimal(0) if charged == invoice.total_amount else None
+    return charged - (invoice.total_amount - invoice.vat_amount)
+
+
+def adds_up(invoice: Invoice) -> bool:
+    """The lines reach the printed total to the cent, all in the invoice's currency.
+
+    Stricter than the reading's own check, which leaves two cents to the supplier's rounding: this one
+    is what lets the screen say the total was found, and stop asking about the currency."""
+    return _gap(invoice) == 0 and all(line.currency == invoice.currency for line in invoice.lines)
+
+
+def notes_of(invoice: Invoice) -> list[str]:
+    """What the reading noted on the document, with what is missing from its total counted now: a line
+    corrected or typed since has closed the gap, or opened one. Where it cannot be counted, the
+    reading's own warning stands."""
+    gap = _gap(invoice)
+    if gap is None:
+        return _reading_notes(invoice)
+    notes = [note for note in _reading_notes(invoice) if not note.startswith(ARITHMETIC_NOTE)]
+    return [*notes, arithmetic_note(gap)] if abs(gap) > TOLERANCE else notes
 
 
 def _key(line: InvoiceLine) -> tuple[object, ...]:

@@ -21,21 +21,10 @@ export function formatInvoiceNote(
   if (!note.startsWith("@")) return note;
   const [code, ...parts] = note.slice(1).split("|");
   switch (code) {
-    case "single_container":
-      return t("singleContainer", { container: parts[0] ?? "" });
     case "duplicate_cost":
-      // A 6th parameter (the existing cost's own scope) rides along since the erp/invoices lanes'
-      // cross-scope fix — absent on a note written before it, in which case the sentence falls back
-      // to a neutral wording via ICU's `other` arm rather than showing an empty scope.
-      return t("duplicateCost", {
-        type: costType(parts[0] ?? ""),
-        vendor: parts[1] || "—",
-        invoice: parts[2] || "—",
-        amount: money(parts[3] ?? "0", parts[4] || invoiceCurrency, locale),
-        scope: parts[5] ?? "",
-      });
-    case "default_container":
-      return t("defaultContainer", { container: parts[0] ?? "" });
+      // `@duplicate_cost|type|vendor|number|amount|currency|scope`: beside the line it is about, only what
+      // the line does not say already.
+      return t("duplicateCost", { invoice: parts[2] || "none", amount: money(parts[3] ?? "0", parts[4] || invoiceCurrency, locale) });
     case "unknown_container":
       return t("unknownContainer", { container: parts[0] ?? "" });
     case "no_fx_rate":
@@ -48,14 +37,10 @@ export function formatInvoiceNote(
       return t("multiContainer");
     case "credit_note":
       return t("creditNote");
-    case "negative_line":
-      return t("negativeLine", { amount: money(parts[0] ?? "0", invoiceCurrency, locale) });
     case "dropped_line":
       return t("droppedLine", { description: parts[0] ?? "", amount: parts[1] ? money(parts[1], invoiceCurrency, locale) : "—" });
     case "currency_guess":
       return t("currencyGuess", { chosen: parts[0] ?? "", others: parts.slice(1).join(", ") });
-    case "added_by_human":
-      return t("addedByHuman");
     case "forced_duplicate":
       return t("forcedDuplicate", {
         line_no: parts[0] ?? "",
@@ -64,8 +49,6 @@ export function formatInvoiceNote(
         invoice: parts[3] || "—",
         amount: money(parts[4] ?? "0", parts[5] || invoiceCurrency, locale),
       });
-    case "pushed_cost":
-      return t("pushedCost", { document: parts[0] ?? "", state: parts[1] ?? "" });
     case "forced_recorded":
       // `@forced_recorded|number|vendor`: confirmed past INVOICE_ALREADY_RECORDED — the person said
       // it is another invoice than the one already in the books under that number.
@@ -84,9 +67,9 @@ export function formatInvoiceNote(
   }
 }
 
-/** A note that records a fact (where a line was attached, who added it) rather than asking for a check. */
+/** A note that records what the line shows already — its container, its minus sign, who typed it — and asks for nothing. */
 export function isInformativeNote(note: string): boolean {
-  return /^@(single_container|default_container|added_by_human|pushed_cost)(\||$)/.test(note);
+  return /^@(single_container|default_container|added_by_human|negative_line)(\||$)/.test(note);
 }
 
 export function isDuplicateCostNote(note: string): boolean {
@@ -95,5 +78,6 @@ export function isDuplicateCostNote(note: string): boolean {
 
 export function splitInvoiceNotes(notes: string | null | undefined): string[] {
   if (!notes) return [];
-  return notes.split("; ").map((n) => n.trim()).filter(Boolean);
+  // Between two notes only: a forwarder's name may hold a « ; » of its own.
+  return notes.split(/; (?=@)/).map((n) => n.trim()).filter(Boolean);
 }

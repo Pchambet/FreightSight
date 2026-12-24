@@ -28,6 +28,8 @@ const VIEWS = {
   exposed: (c: ContainerSummary) => !isClosed(c) && demurrageRelevant(c) && ["MEDIUM", "HIGH", "INCURRING"].includes(c.dnd_risk),
   estimated: (c: ContainerSummary) => Number(c.estimated_base) > 0,
   nocost: (c: ContainerSummary) => c.load_count > 0 && !c.cost_types_present?.length,
+  // The same, once arrived: a box still at sea has no invoice to ask for.
+  awaiting: (c: ContainerSummary) => VIEWS.nocost(c) && !!(c.discharged_at ?? c.ata),
 };
 type View = keyof typeof VIEWS;
 const TABS: View[] = ["all", "active", "closed"];

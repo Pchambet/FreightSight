@@ -3,13 +3,17 @@ import { getTranslations } from "next-intl/server";
 import { ChevronRight } from "lucide-react";
 import { money } from "@/lib/format";
 import type { Schemas } from "@/lib/api/client";
+import type { Lack } from "./Missing";
 
 const SHOWN = 4;
 type Words = Awaited<ReturnType<typeof getTranslations<"overview.todo">>>;
 type Line = { key: string; href: string; text: string; late?: boolean };
 
+/** The line that would ask again for what the page's own sentence already asks. */
+const ASKED: Partial<Record<Lack, string>> = { rate: "held", held: "unspread", review: "review", invoice: "uncosted" };
+
 /** What waits for a person, in a few words each, money first. The line itself is the way there. */
-export function todoLines(o: Schemas["OverviewResponse"], t: Words, locale: string): Line[] {
+export function todoLines(o: Schemas["OverviewResponse"], t: Words, locale: string, asked: Lack | null): Line[] {
   const boxes = [...(o.at_risk ?? [])]
     .sort((a, b) => (a.last_free_day ?? "9999").localeCompare(b.last_free_day ?? "9999"))
     .map((c) => {
@@ -22,16 +26,15 @@ export function todoLines(o: Schemas["OverviewResponse"], t: Words, locale: stri
       return { key: c.container_id, href: `/container/${c.container_id}#suivi`, text, late };
     });
   const heldOrders = o.todo.held_orders ?? [];
-  const held = o.todo.containers_held ?? 0;
   const counted = [
     { key: "review", count: o.todo.invoices_to_review, href: "/invoices?filter=review" },
     { key: "failed", count: o.todo.invoices_failed, href: "/invoices" },
-    { key: "held", count: heldOrders.length || held, href: heldOrders.length === 1 ? `/purchase-orders/${heldOrders[0].id}#taux` : "/containers" },
-    // A box whose charges are on file but held is not one with no cost: its invoice must not be asked for again.
-    { key: "uncosted", count: o.todo.containers_without_cost - held, href: "/containers?view=nocost" },
+    { key: "held", count: heldOrders.length, href: heldOrders.length === 1 ? `/purchase-orders/${heldOrders[0].id}#taux` : "/containers" },
+    { key: "unspread", count: heldOrders.length ? 0 : (o.todo.containers_held ?? 0), href: "/containers" },
+    { key: "uncosted", count: o.todo.containers_awaiting_invoice, href: "/containers?view=awaiting" },
     { key: "unloaded", count: o.todo.containers_without_loads, href: "/containers" },
     { key: "estimates", count: o.todo.estimates_awaiting_invoice, href: "/containers?view=estimated" },
-  ].filter((r) => r.count > 0);
+  ].filter((r) => r.count > 0 && !(asked && r.key === ASKED[asked]));
   return [...boxes, ...counted.map((r) => ({ key: r.key, href: r.href, text: t(r.key as "review", { count: r.count }) }))];
 }
 

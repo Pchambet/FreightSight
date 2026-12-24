@@ -35,12 +35,44 @@ const REMEDY: Record<string, { key: string; href?: string | ((rows: Issue[]) => 
   },
 };
 
+/**
+ * What only records how the file was read: nothing to decide, no figure in doubt or left out. The
+ * preview folds it. Any other code stays in sight, a new one included, until it is ruled on here.
+ */
+const RECORDED = new Set([
+  "HEADER_ROW_DETECTED", "TOTALS_ROW_IGNORED", "PO_NUMBER_FORWARD_FILLED", "DUPLICATE_SKU_NEW_LINE", "PRODUCT_DEFAULTS_APPLIED",
+  "FX_RATE_APPLIED", "FX_RATE_FROM_FILE", "SALE_CURRENCY_ASSUMED", "TRACKED_CONTAINER", "ZERO_AMOUNT", "VAT_NOT_A_COST", "NOT_A_CHARGE_ACCOUNT",
+]);
+export const isRecorded = (issue: Issue) => RECORDED.has(issue.code);
+
+/** The param that names what a sentence is about, for the codes that say it once for several (`{names}`, `{count}`). */
+const SUBJECT: Record<string, "column" | "value" | "container_number" | "po_number" | "sku"> = {
+  UNIT_COLUMN_AMBIGUOUS: "column",
+  UNIT_COLUMN_UNMAPPED: "column",
+  DATE_ORDER_ASSUMED: "column",
+  DECIMAL_COMMA_ASSUMED: "column",
+  ISO_TYPE_UNKNOWN: "value",
+  CARRIER_UNKNOWN: "value",
+  PORT_UNKNOWN: "value",
+  NO_DISCHARGE_DATE: "container_number",
+  CLOCK_LEFT_RUNNING: "container_number",
+  ARRIVAL_UNKNOWN: "container_number",
+  TRACKED_CONTAINER: "container_number",
+  PO_UNKNOWN: "po_number",
+  FX_RATE_MISSING: "po_number",
+  FX_RATE_APPLIED: "po_number",
+  FX_RATE_FROM_FILE: "po_number",
+  PRODUCT_DEFAULTS_APPLIED: "sku",
+};
+/** The different things a group of rows is about. */
+const subjects = (rows: Issue[]) => [...new Set(rows.map((i) => (i.params as Record<string, string> | null)?.[SUBJECT[i.code]]).filter((v): v is string => !!v))];
+
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A decimal string without its sign — text, never a float. */
 export const unsigned = (amount: string) => amount.replace(/^-/, "");
 
-/** As many different sentences as a group says in full: a file's date columns, one warning each. */
+/** As many different sentences, or names in one sentence, as a group says in full. */
 const FEW = 6;
 
 /**
@@ -50,20 +82,32 @@ const FEW = 6;
  * (`errors`). Params are shown as the rest of the screen shows them, not raw: a date as a date, an
  * amount as money, a cost type by its name, a field by the header of the mapping step (`field`, the
  * column the row is refused on; the two columns of DATES_OUT_OF_ORDER are field names too). Some codes
- * come in two forms, which a `select` in the sentence tells apart.
+ * come in two forms, which a `select` in the sentence tells apart. `rows` are the rows the sentence
+ * speaks for, when it names them together.
  */
 export function useIssueSentence(kind: ImportKind, fieldName: (field: string) => string, baseCurrency: string) {
   const row = useTranslations("importWizard.row");
   const errorCode = useTranslations("errors");
   const review = useTranslations("importWizard.review");
+  const issues = useTranslations("importWizard.issues");
   const costType = useTranslations("domain.costType");
   const locale = useLocale();
   const asDay = (v: string) => (ISO_DAY.test(v) ? dateShort(v, locale) : v);
   const typeName = (v: string) => (costType.has(v) ? costType(v) : v);
 
-  const params = (i: Issue): Record<string, string | number> => {
+  const named = (subject: string, all: string[]) => {
+    const names = all.slice(0, FEW).map((name) => (subject === "column" || subject === "value" ? issues("quoted", { name }) : name));
+    if (all.length > FEW) names.push(issues("others", { count: all.length - FEW }));
+    return new Intl.ListFormat(locale === "fr" ? "fr-FR" : "en-GB", { type: "conjunction" }).format(names);
+  };
+
+  const params = (i: Issue, rows: Issue[]): Record<string, string | number> => {
     const p = { ...((i.params ?? {}) as Record<string, string>) };
     const out: Record<string, string | number> = { ...p, field: i.field ? fieldName(i.field) : "" };
+    if (SUBJECT[i.code]) {
+      const all = subjects(rows);
+      Object.assign(out, { names: named(SUBJECT[i.code], all), count: all.length });
+    }
     // What is already in the books, in one phrase: its type (unless the sentence names it), forwarder,
     // invoice and amount.
     const recorded = (withType: boolean) =>
@@ -71,7 +115,6 @@ export function useIssueSentence(kind: ImportKind, fieldName: (field: string) =>
         .filter(Boolean)
         .join(" · ");
     switch (i.code) {
-      case "FX_RATE_DEFAULTED":
       case "FX_RATE_APPLIED":
         return { ...out, rate_date: dateShort(p.rate_date, locale), rate: formatRate(p.rate, locale) };
       case "FX_RATE_FROM_FILE":
@@ -83,8 +126,6 @@ export function useIssueSentence(kind: ImportKind, fieldName: (field: string) =>
         return { ...out, rate: formatRate(p.rate, locale), kept: formatRate(p.kept, locale) };
       case "FX_RATE_UNAVAILABLE":
         return { ...out, date: asDay(p.date ?? "") };
-      case "FX_RATE_MISSING":
-        return { ...out, rate_date: asDay(p.rate_date ?? "") };
       case "DATES_OUT_OF_ORDER":
         return { ...out, first: fieldName(p.first), second: fieldName(p.second) };
       case "PRODUCT_DEFAULTS_APPLIED":
@@ -123,17 +164,39 @@ export function useIssueSentence(kind: ImportKind, fieldName: (field: string) =>
     }
   };
 
-  return (i: Issue): string => {
+  return (i: Issue, rows: Issue[] = [i]): string => {
     const own = [`${kind}.${i.code}`, `ALL.${i.code}`].find((k) => row.has(k));
-    if (own) return row(own, params(i));
-    return errorCode.has(i.code) ? errorCode(i.code, params(i)) : review("unknownIssue");
+    if (own) return row(own, params(i, rows));
+    return errorCode.has(i.code) ? errorCode(i.code, params(i, rows)) : review("unknownIssue");
   };
 }
 
+/** One sentence for the rows that say the same thing of different subjects, and one for each other row. */
+function sentencesOf(rows: Issue[], sentence: ReturnType<typeof useIssueSentence>): string[] {
+  const subject = SUBJECT[rows[0].code];
+  if (!subject) return [...new Set(rows.map((i) => sentence(i)))];
+  const alike = new Map<string, Issue[]>();
+  for (const i of rows) {
+    // The example is the column's own too: the first one speaks for the others.
+    const rest = sentence({ ...i, params: { ...i.params, [subject]: "", example: "" } });
+    const same = alike.get(rest);
+    if (same) same.push(i);
+    else alike.set(rest, [i]);
+  }
+  return [...alike.values()].map((same) => sentence(same[0], same));
+}
+
+const BOX = {
+  red: "rounded-md border border-red-200 bg-red-50/40 px-3 py-2",
+  amber: "rounded-md border border-amber-200 bg-amber-50/40 px-3 py-2",
+  plain: "",
+};
+
 /**
- * The preview's errors or warnings, one block per cause: its sentence (or, when rows differ, each
- * sentence, or one as an example), which rows, and what fixes them all — « 14 lignes visent des
- * conteneurs inconnus : importez d'abord le suivi des conteneurs ». Every row stays one click away.
+ * What a preview has to say, one block per cause: its sentence (or, when rows differ, each sentence,
+ * or one as an example), which rows, and what fixes them all — « 14 lignes visent des conteneurs
+ * inconnus : importez d'abord le suivi des conteneurs ». Red is refused, amber asks for a look, plain
+ * only records. What a block does not say in full stays one click away.
  * Field names and codes are internal: the field is named with the mapping step's headers, the code
  * only through its translated sentence. `actions` puts a decision under a cause — the only one today
  * lets a person import lines refused as a possible double entry.
@@ -142,14 +205,17 @@ export default function IssueGroups({
   issues,
   tone,
   title,
+  headerRow,
   kind,
   fieldName,
   baseCurrency,
   actions = {},
 }: {
   issues: Issue[];
-  tone: "amber" | "red";
-  title: string;
+  tone: keyof typeof BOX;
+  /** On screen for what is refused; elsewhere the colour says it, and a screen reader hears it. */
+  title?: string;
+  headerRow: number;
   kind: ImportKind;
   fieldName: (field: string) => string;
   baseCurrency: string;
@@ -161,11 +227,9 @@ export default function IssueGroups({
   const byCode = new Map<string, Issue[]>();
   for (const i of issues) byCode.set(i.code, [...(byCode.get(i.code) ?? []), i]);
   const groups = [...byCode].sort((a, b) => b[1].length - a[1].length);
-  const color = tone === "amber" ? "text-amber-800" : "text-red-700";
-  const border = tone === "amber" ? "border-amber-200 bg-amber-50/40" : "border-red-200 bg-red-50/40";
   return (
     <div>
-      <div className={`text-base font-medium mb-2 ${color}`}>{title}</div>
+      {title ? <div className={tone === "red" ? "mb-2 text-base font-medium text-red-700" : "sr-only"}>{title}</div> : null}
       <ul className="space-y-2">
         {groups.map(([code, rows]) => {
           const remedy = REMEDY[code];
@@ -175,9 +239,12 @@ export default function IssueGroups({
           const shown = lines.slice(0, 8);
           // One sentence for the group when every row says the same; otherwise the few there are, or
           // the first one as an example — never one row's detail presented as every row's.
-          const sentences = [...new Set(rows.map(sentence))];
+          const sentences = sentencesOf(rows, sentence);
+          // Names are enough to find a row by, and what is said on the header's line is about the file.
+          const numbered = !SUBJECT[code] && !(lines.length === 1 && lines[0] === headerRow);
+          const cut = sentences.length > FEW || (SUBJECT[code] ? subjects(rows).length > FEW : lines.length > shown.length);
           return (
-            <li key={code} className={`rounded-md border px-3 py-2 text-base ${border}`}>
+            <li key={code} className={`text-base ${BOX[tone]}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 {sentences.length === 1 ? (
                   <span className="text-slate-800">{sentences[0]}</span>
@@ -186,9 +253,11 @@ export default function IssueGroups({
                 ) : (
                   <span className="text-slate-800">{t("example", { row: rows[0].row, sentence: sentences[0] })}</span>
                 )}
-                <span className="text-sm text-slate-600 tabular-nums">
-                  {t("rows", { count: lines.length, list: shown.join(", "), more: lines.length - shown.length })}
-                </span>
+                {numbered ? (
+                  <span className="text-sm text-slate-600 tabular-nums">
+                    {t("rows", { count: lines.length, list: shown.join(", "), more: lines.length - shown.length })}
+                  </span>
+                ) : null}
               </div>
               {remedy ? (
                 <p className="mt-1 text-slate-800">
@@ -196,7 +265,7 @@ export default function IssueGroups({
                 </p>
               ) : null}
               {actions[code] ? <div className="mt-2">{actions[code]}</div> : null}
-              {lines.length > 1 || sentences.length > FEW ? (
+              {cut || (tone === "red" && lines.length > 1) ? (
                 <details className="mt-1 text-sm">
                   <summary className="cursor-pointer text-slate-600">{t("seeAll", { count: rows.length })}</summary>
                   <ScrollRegion label={sentences.length === 1 ? sentences[0] : t("detailOf", { list: shown.join(", ") })} className="mt-2 border border-slate-200 rounded-md max-h-64 overflow-y-auto bg-white">

@@ -57,13 +57,14 @@ export function OnePrice({ row, currency }: { row: PriceRow; currency: string })
   return <div className="overflow-hidden rounded-xl border border-slate-200 bg-white"><PriceTable rows={rows} currency={currency} {...act} head={<span className="sr-only">{t("lastArrival")}</span>} name={() => <span className="text-slate-600">{t("lastArrival")}</span>} /></div>;
 }
 
-type Props = { rows: PriceRow[]; margin: string | null; coefficient: string | null; currency: string; todo: React.ReactNode };
+type Props = { rows: PriceRow[]; margin: string | null; coefficient: string | null; currency: string; missing: React.ReactNode; todo: React.ReactNode };
 
 /**
- * What the margins are missing, then the price that gives it back on each article, one click away. The
- * figures are the server's; the screen only shows at once what the click will have changed.
+ * What the margins are missing — or, with none to show yet, what they wait for — then the price that
+ * gives it back on each article, one click away. The figures are the server's; the screen only shows at
+ * once what the click will have changed.
  */
-export default function PriceBoard({ rows: saved, margin, coefficient, currency, todo }: Props) {
+export default function PriceBoard({ rows: saved, margin, coefficient, currency, missing, todo }: Props) {
   const t = useTranslations("overview.prices");
   const locale = useLocale();
   const { rows, ...act } = usePrices(saved, currency);
@@ -84,7 +85,7 @@ export default function PriceBoard({ rows: saved, margin, coefficient, currency,
               <p className="mt-3 text-lg text-slate-200">{t(toRecover > 0 ? "recover" : "margin")}</p>
             </>
           ) : (
-            <p className="max-w-xl text-2xl leading-snug">{t("noPrice")}</p>
+            <p className="max-w-xl text-2xl leading-snug">{missing}</p>
           )}
           <Coefficient key={coefficient} current={coefficient} />
         </div>

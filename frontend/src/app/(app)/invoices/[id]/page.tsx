@@ -11,7 +11,8 @@ import InvoiceHeaderEditor from "@/features/invoices/InvoiceHeaderEditor";
 import { formatInvoiceNote } from "@/features/invoices/lineNotes";
 import RejectedInvoiceActions from "@/features/invoices/RejectedInvoiceActions";
 import ReopenConfirmedAction from "@/features/invoices/ReopenConfirmedAction";
-import ReviewPanel, { type Targets } from "@/features/invoices/ReviewPanel";
+import type { Targets } from "@/features/invoices/lines";
+import ReviewPanel from "@/features/invoices/ReviewPanel";
 import { api, type InvoiceResponse } from "@/lib/api/client";
 import { dateShort, money } from "@/lib/format";
 
@@ -47,7 +48,9 @@ export default async function InvoicePage({ params }: Params) {
   if (!data) notFound();
   const { invoice, targets } = data;
   const lines = invoice.lines ?? [];
-  const notes = invoice.notes ?? [];
+  // Charges that reach the total the invoice prints are in its currency, whatever their wording quotes:
+  // a freight quoted in dollars and billed in euros is every forwarder's invoice, and no question.
+  const notes = (invoice.notes ?? []).filter((n) => !(invoice.adds_up && n.startsWith("@currency_guess|")));
   const [t, noteT, costType, locale, waitingRes] = await Promise.all([
     getTranslations("invoices.detail"),
     getTranslations("invoices.lineNotes"),
@@ -81,8 +84,9 @@ export default async function InvoicePage({ params }: Params) {
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold [overflow-wrap:anywhere]">{invoice.vendor ?? invoice.filename ?? "—"} <span className="font-normal text-slate-600">{invoice.invoice_number ?? ""}</span></h1>
           <p className="mt-1 text-base text-slate-600">{[invoice.invoice_date ? dateShort(invoice.invoice_date, locale) : null, invoice.total_amount && invoice.currency ? `${money(invoice.total_amount, invoice.currency, locale)} ${t("total")}` : null].filter(Boolean).join(" · ")}</p>
-          {/* What the reader took from the header, put right from the PDF before confirming. */}
-          {invoice.status === "NEEDS_REVIEW" || invoice.status === "FAILED" ? (
+          {/* What the reader took from the header, put right from the PDF before confirming. Where nothing
+              was read, it is typed with the charges. */}
+          {(invoice.status === "NEEDS_REVIEW" || invoice.status === "FAILED") && lines.length ? (
             <InvoiceHeaderEditor invoiceId={invoice.id} vendor={invoice.vendor} invoiceNumber={invoice.invoice_number} invoiceDate={invoice.invoice_date} />
           ) : null}
         </div>
@@ -96,8 +100,9 @@ export default async function InvoicePage({ params }: Params) {
         ) : null}
       </header>
 
-      {/* invoice.error is the extractor's own failure detail, in English and without a code: never shown verbatim to a DAF. */}
-      {invoice.status === "FAILED" ? <div className="rounded-md border border-red-200 bg-red-50 text-red-800 text-sm px-4 py-3 mb-6"><span className="font-medium">{t("failedTitle")}</span></div> : null}
+      {/* A document never read says so where its charges are typed. invoice.error is the extractor's own
+          failure detail, in English and without a code: never shown verbatim to a DAF. */}
+      {invoice.status === "FAILED" && lines.length ? <p role="note" className="mb-6 rounded-xl bg-amber-100 px-5 py-4 text-base text-amber-950">{t("readAgainFailed")}</p> : null}
       {invoice.status === "REJECTED" ? (
         <div className="rounded-md border border-amber-200 bg-amber-50 text-amber-950 text-sm px-4 py-4 mb-6">
           <p>{t("rejectedBanner", { kind: invoice.credit_note ? "credit" : "invoice" })} {t("rejectedHint")}</p>
@@ -107,7 +112,8 @@ export default async function InvoicePage({ params }: Params) {
       {invoice.status === "NEEDS_REVIEW" && invoice.confidence_band === "LOW" ? <p role="note" className="mb-6 rounded-xl bg-amber-100 px-5 py-4 text-base text-amber-950">{t("unsure")}</p> : null}
       {notes.length ? (
         <div className="rounded-md border border-amber-200 bg-amber-50 text-amber-800 text-sm px-4 py-3 mb-6">
-          <ul className="space-y-0.5">{notes.map((n, i) => <li key={i}>{formatInvoiceNote(n, noteT, (k) => costType(k as never), locale, invoice.currency ?? "EUR")}</li>)}</ul>
+          {/* A credit note is recognised by its heading and by its total: said once. */}
+          <ul className="space-y-0.5">{[...new Set(notes.map((n) => formatInvoiceNote(n, noteT, (k) => costType(k as never), locale, invoice.currency ?? "EUR")))].map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
       ) : null}
 

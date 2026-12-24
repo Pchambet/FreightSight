@@ -159,7 +159,7 @@ def test_every_summary_tells_the_held_container_from_the_bare_one(
 ) -> None:
     overview = client.get("/api/v1/reports/overview").json()
     assert overview["current"]["containers_without_charge"] == 2 and held_part(overview["current"]) == HELD
-    assert overview["todo"]["containers_without_cost"] == 2 and overview["todo"]["containers_held"] == 1
+    assert overview["todo"]["containers_awaiting_invoice"] == 1 and overview["todo"]["containers_held"] == 1
     (sku,) = overview["skus"]
     assert sku["containers_without_charge"] == 2 and held_part(sku) == HELD
 

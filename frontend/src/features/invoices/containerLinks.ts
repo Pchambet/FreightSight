@@ -1,5 +1,5 @@
 import type { InvoiceLineResponse } from "@/lib/api/client";
-import type { Targets } from "@/features/invoices/ReviewPanel";
+import type { Targets } from "@/features/invoices/lines";
 
 export type ContainerLink = { id: string; container_number: string };
 

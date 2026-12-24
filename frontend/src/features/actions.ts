@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { readsItself } from "@/features/imports/columns";
+import { headerOf, isDuplicate, type TypedHeader } from "@/features/invoices/lines";
 import { monthTitle } from "@/features/overview/period";
-import { api, problemMessage, type ImportJobResponse, type LandedCostReport, type Problem, type Schemas } from "@/lib/api/client";
+import { api, problemMessage, type ImportJobResponse, type InvoiceLineResponse, type InvoiceResponse, type LandedCostReport, type Problem, type Schemas } from "@/lib/api/client";
 import { protectAction } from "@/lib/auth";
 import type { AllocationMethod, ContainerMilestone, CostScope, CostStatus, CostType, ImportKind, MilestoneCode, RateBasis } from "@/lib/domain";
 
@@ -16,12 +17,8 @@ async function fail<T>(error: unknown, fallbackKey: string): Promise<ActionResul
   return { ok: false, error: await problemMessage(error, t(fallbackKey)) };
 }
 
-function normalizeAmount(raw: string, { signed = false }: { signed?: boolean } = {}): string | null {
-  let s = raw.trim().replace(/[\s  ]/g, "");
-  // A line of an invoice is typed as printed: a refund keeps its minus sign (« - » or « − »). Every
-  // other amount here is positive, and a sign there is refused like any other stray character.
-  const sign = signed && /^[-−]/.test(s) ? "-" : "";
-  if (sign) s = s.slice(1);
+function normalizeAmount(raw: string): string | null {
+  const s = raw.trim().replace(/[\s  ]/g, "");
   if (!s) return null;
   let n = s;
   if (n.includes(",") && n.includes(".")) n = n.lastIndexOf(",") > n.lastIndexOf(".") ? n.replace(/\./g, "").replace(",", ".") : n.replace(/,/g, "");
@@ -29,7 +26,7 @@ function normalizeAmount(raw: string, { signed = false }: { signed?: boolean } =
     const [head, tail] = [n.slice(0, n.lastIndexOf(",")), n.slice(n.lastIndexOf(",") + 1)];
     n = tail.length <= 2 ? `${head}.${tail}` : n.replace(/,/g, "");
   }
-  return /^\d+(\.\d{1,4})?$/.test(n) ? sign + n : null;
+  return /^\d+(\.\d{1,4})?$/.test(n) ? n : null;
 }
 
 // ---------------------------------------------------------------------------- costs
@@ -235,7 +232,7 @@ export async function uploadInvoice(formData: FormData): Promise<UploadResult> {
  */
 export async function correctInvoiceHeader(
   invoiceId: string,
-  patch: { vendor?: string; invoice_number?: string; invoice_date?: string },
+  patch: TypedHeader,
 ): Promise<ActionResult<null>> {
   await protectAction();
   const { error } = await api.PATCH("/api/v1/invoices/{invoice_id}", {
@@ -248,39 +245,14 @@ export async function correctInvoiceHeader(
   return { ok: true, data: null };
 }
 
-export async function updateInvoiceLine(
-  invoiceId: string,
-  lineId: string,
-  patch: { amount?: string | null; currency?: string | null; cost_type?: CostType | null; scope?: CostScope | null; target_id?: string | null; accepted?: boolean | null; description?: string | null; credit_cost_id?: string | null },
-): Promise<ActionResult<null>> {
-  await protectAction();
-  const body = { ...patch };
-  if (typeof body.amount === "string") {
-    const n = normalizeAmount(body.amount, { signed: true });
-    if (!n) return await fail(null, "invoices.line.failed");
-    body.amount = n;
-  }
-  const { error } = await api.PATCH("/api/v1/invoices/{invoice_id}/lines/{line_id}", {
-    params: { path: { invoice_id: invoiceId, line_id: lineId } },
-    body,
-  });
-  if (error) return await fail(error, "invoices.line.failed");
-  revalidatePath(`/invoices/${invoiceId}`);
-  return { ok: true, data: null };
-}
+type Lines = Schemas["InvoiceLinesUpdate"];
 
 /**
- * One forwarder invoice is nearly always about one container or one shipment, and most of its lines
- * are read right: attaching and accepting them one by one is the slowest part of a review. Every line
- * goes in one call, applied by the API under one lock, all or nothing: one call per line made the
- * lines refuse each other (INVOICE_BUSY) and "keep the 5 lines" kept one while saying it had worked.
+ * What a person says of an invoice's lines — kept or not, a type, a container, a correction, a charge
+ * typed from the document — in one call: the API applies it under one lock, all of it or nothing.
  */
-export async function patchInvoiceLines(invoiceId: string, lineIds: string[], patch: { scope: CostScope; target_id: string } | { accepted: boolean }): Promise<ActionResult<{ updated: number }>> {
-  await protectAction();
-  const { data, error } = await api.PATCH("/api/v1/invoices/{invoice_id}/lines", {
-    params: { path: { invoice_id: invoiceId } },
-    body: { lines: lineIds.map((id) => ({ id, ...patch })) },
-  });
+async function saveInvoiceLines(invoiceId: string, body: Lines): Promise<ActionResult<InvoiceResponse>> {
+  const { data, error } = await api.PATCH("/api/v1/invoices/{invoice_id}/lines", { params: { path: { invoice_id: invoiceId } }, body });
   if (error || !data) {
     const problem = error as Problem | undefined;
     // The per-line refusals name line ids, which mean nothing on screen: say how many, and that none changed.
@@ -291,88 +263,99 @@ export async function patchInvoiceLines(invoiceId: string, lineIds: string[], pa
     return await fail(error, "invoices.line.failed");
   }
   revalidatePath(`/invoices/${invoiceId}`);
-  return { ok: true, data: { updated: lineIds.length } };
+  revalidatePath("/invoices");
+  return { ok: true, data };
+}
+
+const leaveOut = (invoiceId: string, lines: InvoiceLineResponse[]) => saveInvoiceLines(invoiceId, { lines: lines.map((l) => ({ id: l.id, accepted: false })) });
+
+/**
+ * A choice made on the reading, or the whole form. `seen` are the lines the page already showed as
+ * billed: what they said of those is theirs. A line this very correction turns into one — another
+ * type, another container — is left out like any other, until they count it knowing what it repeats.
+ */
+export async function correctInvoiceLines(invoiceId: string, body: Lines, seen: string[]): Promise<ActionResult<null>> {
+  await protectAction();
+  const saved = await saveInvoiceLines(invoiceId, body);
+  if (!saved.ok) return saved;
+  const repeated = (saved.data.lines ?? []).filter((l) => l.accepted && isDuplicate(l) && !seen.includes(l.id));
+  const left = repeated.length ? await leaveOut(invoiceId, repeated) : saved;
+  return left.ok ? { ok: true, data: null } : left;
 }
 
 export type ConfirmInvoiceResult =
-  | { ok: true; data: { costsCreated: number; creditsCreated: number; containers: { id: string; container_number: string }[]; notes: string[] } }
+  | { ok: true; data: { costsCreated: number; creditsCreated: number; notes: string[] } }
   // `forceable` answers INVOICE_ALREADY_RECORDED only: false when the API says the override cannot
   // hold (the very same vendor, number, type, currency and target are already on file — a vendor
   // does not reuse an invoice number), so the screen does not offer it.
-  | { ok: false; error: string; code?: string; forceable?: boolean };
+  // `header` is the one it was refused for (`headerOf`): corrected, the refusal no longer stands.
+  | { ok: false; error: string; code?: string; forceable?: boolean; header?: string };
 
 /**
- * `force` answers the DUPLICATE_COST refusal, and only that one: the caller has looked at the
- * duplicate note on the offending line and decided this invoice is a different charge. The action
- * hands the code back on failure (not just the translated sentence) so the review screen can tell a
- * duplicate refusal — offer "confirm anyway" — apart from every other reason confirming can fail.
+ * « Valider »: the lines as they stand on screen, then the confirmation. `billed` are the lines
+ * repeating a cost already on file that the person has decided to count anyway.
  */
-/**
- * `force` goes past a DUPLICATE_COST (the same charge already on the freight); `forceRecorded` past an
- * INVOICE_ALREADY_RECORDED (the same invoice number already carries a real cost), for when the person
- * knows it is another invoice — a number misread, two documents sharing one. Two separate doors: one
- * never opens the other.
- */
-export async function confirmInvoice(invoiceId: string, force = false, forceRecorded = false): Promise<ConfirmInvoiceResult> {
+export async function approveInvoice(invoiceId: string, lines: NonNullable<Lines["lines"]>, billed: string[], forceRecorded: boolean): Promise<ConfirmInvoiceResult> {
   await protectAction();
-  // The body is only for a confirmation that overrules a check; a plain one sends none.
-  const { data, error } = await api.POST("/api/v1/invoices/{invoice_id}/confirm", {
-    params: { path: { invoice_id: invoiceId } },
-    ...(force || forceRecorded ? { body: { force, force_recorded: forceRecorded } } : {}),
-  });
+  const saved = await saveInvoiceLines(invoiceId, { lines });
+  return saved.ok ? await confirmInvoice(invoiceId, saved.data, billed, forceRecorded) : saved;
+}
+
+/**
+ * A document nobody could read, typed beside it — its header first, since its date is the costs' and
+ * its number is what a second copy is refused on — then confirmed like any other.
+ */
+export async function typeInvoiceCharges(invoiceId: string, header: TypedHeader, added: NonNullable<Lines["added"]>): Promise<ConfirmInvoiceResult> {
+  await protectAction();
+  if (Object.keys(header).length) {
+    const named = await correctInvoiceHeader(invoiceId, header);
+    if (!named.ok) return named;
+  }
+  const saved = await saveInvoiceLines(invoiceId, { added });
+  return saved.ok ? await confirmInvoice(invoiceId, saved.data, [], false) : saved;
+}
+
+/**
+ * Two refusals can be gone past, each by its own door, and one never opens the other: DUPLICATE_COST
+ * (the same charge already on the freight) with `force`, INVOICE_ALREADY_RECORDED (the same invoice
+ * number already carries a real cost) with `forceRecorded`.
+ *
+ * `force` is only ever sent for lines the person has seen repeat a cost and counted anyway (`billed`).
+ * Any other line refused as a duplicate — the cost was entered a minute ago, the line's type has only
+ * just been settled — is left out instead, and the page comes back showing it with the cost it repeats.
+ */
+async function confirmInvoice(invoiceId: string, invoice: InvoiceResponse, billed: string[], forceRecorded: boolean): Promise<ConfirmInvoiceResult> {
+  const ask = (force: boolean) =>
+    api.POST("/api/v1/invoices/{invoice_id}/confirm", {
+      params: { path: { invoice_id: invoiceId } },
+      // The body is only for a confirmation that overrules a check; a plain one sends none.
+      ...(force || forceRecorded ? { body: { force, force_recorded: forceRecorded } } : {}),
+    });
+  let { data, error } = await ask(false);
+  if ((error as Problem | undefined)?.code === "DUPLICATE_COST") {
+    const refused = (error as Problem).errors?.map((e) => e.field) ?? [];
+    const unseen = (invoice.lines ?? []).filter((l) => refused.includes(`line ${l.line_no}`) && !billed.includes(l.id));
+    if (unseen.length) {
+      const left = await leaveOut(invoiceId, unseen);
+      if (!left.ok) return left;
+      const t = await getTranslations("invoices.detail");
+      return { ok: false, error: t("alreadyBilled", { count: unseen.length }), code: "DUPLICATE_COST" };
+    }
+    // Nothing is forced past a refusal that does not name its lines.
+    if (refused.length) ({ data, error } = await ask(true));
+  }
   if (error || !data) {
     const t = await getTranslations();
-    const code = error && typeof error === "object" ? (error as { code?: string | null }).code ?? undefined : undefined;
-    const message = await problemMessage(error, t("invoices.detail.failed"));
     // A top-level boolean on the problem, like `existing_id`. An API that does not say keeps the
     // override, as before it said.
-    const forceable = (error as (Problem & { forceable?: boolean }) | null | undefined)?.forceable !== false;
-    return { ok: false, error: message, code: code ?? undefined, forceable };
+    const problem = error as (Problem & { forceable?: boolean }) | null | undefined;
+    return { ok: false, error: await problemMessage(error, t("invoices.detail.failed")), code: problem?.code ?? undefined, forceable: problem?.forceable !== false, header: headerOf(invoice) };
   }
   revalidatePath(`/invoices/${invoiceId}`);
   revalidatePath("/invoices");
   revalidatePath("/containers");
   for (const c of data.containers ?? []) revalidatePath(`/container/${c.id}`);
-  return {
-    ok: true,
-    data: {
-      costsCreated: data.costs_created,
-      creditsCreated: data.credits_created ?? 0,
-      containers: (data.containers ?? []).map((c) => ({ id: c.id, container_number: c.container_number })),
-      notes: data.notes ?? [],
-    },
-  };
-}
-
-/**
- * `POST /invoices/{id}/lines` — a line the reviewer types in by hand, for a charge the extraction
- * missed entirely (see the "il manque X €" hint on the review screen).
- */
-export async function addInvoiceLine(
-  invoiceId: string,
-  input: { description?: string; amount: string; currency?: string; cost_type?: CostType; scope?: CostScope; target_id?: string },
-): Promise<ActionResult<null>> {
-  await protectAction();
-  const amount = normalizeAmount(input.amount, { signed: true });
-  if (amount === null) {
-    const t = await getTranslations("costs.form");
-    return { ok: false, error: t("amountInvalid") };
-  }
-  const { error } = await api.POST("/api/v1/invoices/{invoice_id}/lines", {
-    params: { path: { invoice_id: invoiceId } },
-    body: {
-      // The API takes an empty description, not null: null was refused as an invalid string.
-      description: input.description ?? "",
-      amount,
-      currency: input.currency || undefined,
-      cost_type: input.cost_type || null,
-      scope: input.scope || null,
-      target_id: input.target_id || null,
-    },
-  });
-  if (error) return await fail(error, "invoices.detail.addLineFailed");
-  revalidatePath(`/invoices/${invoiceId}`);
-  return { ok: true, data: null };
+  return { ok: true, data: { costsCreated: data.costs_created, creditsCreated: data.credits_created ?? 0, notes: data.notes ?? [] } };
 }
 
 export async function rejectInvoice(invoiceId: string): Promise<ActionResult<null>> {

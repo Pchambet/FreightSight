@@ -153,13 +153,13 @@ const sku = (over: object) => ({ sku: "A", description: "Chaise", unit_fob: "20.
 
 test("the home page puts first what a click brings back, then the thin margins, then what has no price", () => {
   const settled = { cost: "30.0000", bought: "20.0000", estimated: true, margin_unit: "3.0000", margin_pct: "9.0", advised_price: null, advised_margin_unit: null, advised_margin_pct: null, to_recover: "0.00" };
-  const rows = priceRows([sku({ sku: "none", sale_price: null, pricing: { ...settled, margin_unit: null, margin_pct: null } }), sku({ sku: "thin", pricing: settled }), sku({ sku: "gain" }), sku({ sku: "usd", sale_currency: "USD", pricing: { ...settled, margin_unit: null, margin_pct: null } }), sku({ sku: "wait", pricing: null }), sku({ sku: "rate", pricing: null, fob_missing: "FX_RATE_MISSING" })], "EUR");
+  const rows = priceRows([sku({ sku: "none", sale_price: null, pricing: { ...settled, margin_unit: null, margin_pct: null } }), sku({ sku: "thin", pricing: settled }), sku({ sku: "gain" }), sku({ sku: "usd", sale_currency: "USD", pricing: { ...settled, margin_unit: null, margin_pct: null } }), sku({ sku: "wait", pricing: null }), sku({ sku: "rate", pricing: null, fob_missing: "FX_RATE_MISSING" }), sku({ sku: "held", pricing: null, containers_held: 1 })], "EUR");
   expect(rows.slice(0, 2).map((r) => r.sku)).toEqual(["gain", "thin"]);
   const by = Object.fromEntries(rows.map((r) => [r.sku, r]));
   expect(by.gain).toMatchObject({ advised: "45.00", toRecover: "600.00", foreign: null, waiting: null, meant: { price: null, cost: null } });
   expect([by.none.price, by.usd.foreign, by.thin.estimated]).toEqual([null, "USD", true]);
   // Without a real cost nothing is made up: the row says what it waits for.
-  expect([by.wait.cost, by.wait.waiting, by.rate.waiting]).toEqual([null, "charges", "rate"]);
+  expect([by.wait.cost, by.wait.waiting, by.rate.waiting, by.held.waiting]).toEqual([null, "charges", "rate", "held"]);
 });
 
 test("leaving the example leaves its coefficient too", async ({ page }) => {

@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AlertTriangle } from "lucide-react";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
 import { onDarkButton } from "@/features/marketing/styles";
+import Missing, { lack } from "@/features/overview/Missing";
 import PriceBoard from "@/features/overview/PriceBoard";
 import { priceRows } from "@/features/overview/rows";
 import Todo, { todoLines } from "@/features/overview/Todo";
@@ -29,7 +30,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   if (report.error || !report.data || overview.error || !overview.data) return <>{title}<ApiErrorNotice error={report.error ?? overview.error} retryHref="/overview" /></>;
 
   const { skus, base_currency: currency, assumed_coefficient: coefficient, margin } = report.data;
-  const lines = todoLines(overview.data, tt, locale);
+  const rows = priceRows(skus, currency);
+  const asked = rows.length && margin === null ? lack(rows, overview.data) : null;
+  const lines = todoLines(overview.data, tt, locale, asked);
   // Goods on board and no article: their order lines carry no reference, and a margin needs one.
   const nameless = !skus.length && !!(await api.GET("/api/v1/containers")).data?.some((c) => c.po_numbers?.length);
   // Nothing to show nor to do: a new company starts with its first arrival, not with an empty table.
@@ -49,7 +52,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
       {skus.length ? (
-        <PriceBoard rows={priceRows(skus, currency)} margin={margin} coefficient={coefficient} currency={currency} todo={<Todo lines={lines} />} />
+        <PriceBoard rows={rows} margin={margin} coefficient={coefficient} currency={currency} missing={asked ? <Missing what={asked} overview={overview.data} /> : null} todo={<Todo lines={lines} />} />
       ) : (
         <section className="grid justify-items-start gap-6 rounded-xl bg-navy-900 p-6 text-white sm:p-8">
           {nameless ? <p className="max-w-xl text-2xl leading-snug">{t("nameless")}</p> : null}

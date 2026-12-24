@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const ACTIONS = [
   "cost.created", "cost.estimated", "cost.updated", "cost.superseded", "cost.closed", "cost.deleted",
   "cost.credited", "cost.credit_removed",
-  "invoice.confirmed", "invoice.corrected", "invoice.rejected", "invoice.reopened",
+  "invoice.confirmed", "invoice.corrected", "invoice.typed", "invoice.rejected", "invoice.reopened",
   "import.committed", "import.undone",
   "container.loads_replaced", "container.tracking_event_added",
   "erp.landed_cost_pushed", "erp.push_forgotten", "erp.by_hand_entered",

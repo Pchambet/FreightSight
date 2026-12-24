@@ -1691,7 +1691,9 @@ export interface paths {
         head?: never;
         /**
          * Update Lines
-         * @description Decide several lines of one invoice in one go — « keep all », « attach all to this container ».
+         * @description Decide several lines of one invoice in one go — « keep all », « attach all to this container » —
+         *     and add the charges typed from the document: one the reading missed, or all of them when the
+         *     document is a scan nobody could read. That invoice is then under review like any other.
          *
          *     One lock, one transaction, all or nothing. One call per line cannot do this: each takes the
          *     invoice's lock without waiting, so lines sent side by side refuse each other (INVOICE_BUSY) and
@@ -4046,8 +4048,8 @@ export interface components {
          * InvoiceLineCreate
          * @description The charge the arithmetic says is missing, added by the person who is looking at the PDF.
          *
-         *     It arrives like every other proposal — unaccepted, at zero confidence — so the rule holds: what
-         *     becomes a cost is what someone ticked, whoever typed it.
+         *     It arrives like every other proposal — unaccepted unless they say so, at zero confidence — so the
+         *     rule holds: what becomes a cost is what someone ticked, whoever typed it.
          */
         InvoiceLineCreate: {
             /**
@@ -4063,6 +4065,11 @@ export interface components {
             scope?: components["schemas"]["CostScope"] | null;
             /** Target Id */
             target_id?: string | null;
+            /**
+             * Accepted
+             * @default false
+             */
+            accepted: boolean;
         };
         /**
          * InvoiceLineDecision
@@ -4113,6 +4120,11 @@ export interface components {
             confidence_band?: components["schemas"]["ConfidenceBand"] | null;
             /** Accepted */
             accepted: boolean;
+            /**
+             * Billed Since
+             * @default false
+             */
+            billed_since: boolean;
             /** Notes */
             notes: string | null;
             /** Cost Id */
@@ -4149,12 +4161,15 @@ export interface components {
         };
         /**
          * InvoiceLinesUpdate
-         * @description Several lines of one invoice decided at once — keep them all, attach them all to one container.
-         *     Applied together or not at all: a screen that says « 5 lines kept » must not have kept one.
+         * @description Several lines of one invoice decided at once — keep them all, attach them all to one container —
+         *     and the charges typed beside them. Applied together or not at all: a screen that says « 5 lines
+         *     kept » must not have kept one.
          */
         InvoiceLinesUpdate: {
             /** Lines */
-            lines: components["schemas"]["InvoiceLineDecision"][];
+            lines?: components["schemas"]["InvoiceLineDecision"][];
+            /** Added */
+            added?: components["schemas"]["InvoiceLineCreate"][];
         };
         /** InvoiceResponse */
         InvoiceResponse: {
@@ -4204,6 +4219,20 @@ export interface components {
              * @default false
              */
             credit_note: boolean;
+            /**
+             * Adds Up
+             * @default false
+             */
+            adds_up: boolean;
+            /**
+             * Decided
+             * @default false
+             */
+            decided: boolean;
+            /** Failure */
+            failure?: string | null;
+            /** Default Container Id */
+            default_container_id?: string | null;
             /** Lines */
             lines?: components["schemas"]["InvoiceLineResponse"][];
             /** Document Url */
@@ -4610,8 +4639,8 @@ export interface components {
             invoices_to_review: number;
             /** Invoices Failed */
             invoices_failed: number;
-            /** Containers Without Cost */
-            containers_without_cost: number;
+            /** Containers Awaiting Invoice */
+            containers_awaiting_invoice: number;
             /**
              * Containers Held
              * @default 0

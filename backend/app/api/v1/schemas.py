@@ -1064,6 +1064,8 @@ class InvoiceLineResponse(BaseModel):
     #: The same figure as a band the screen can put a word on. The number stays, for a ticket.
     confidence_band: ConfidenceBand | None = None
     accepted: bool
+    #: Accepted before it repeated the cost its notes name: nobody has chosen to count that one twice.
+    billed_since: bool = False
     notes: str | None
     cost_id: UUID | None
     #: This line refunds rather than charges, as things stand: confirmed, it reduces an invoiced cost.
@@ -1126,6 +1128,15 @@ class InvoiceSummary(BaseModel):
 class InvoiceResponse(InvoiceSummary):
     #: Read as a credit note: every accepted line reduces an invoiced cost instead of adding one.
     credit_note: bool = False
+    #: The lines reach the pre-tax total the document prints, to the cent.
+    adds_up: bool = False
+    #: Someone has said which lines to keep: until then the screen proposes them all, and `accepted`
+    #: false on every line means « not asked yet », not « left out ».
+    decided: bool = False
+    #: On a document nobody could read, why, as a code: NO_TEXT_LAYER is an image, a scan.
+    failure: str | None = None
+    #: The container whoever dropped the document said it is about.
+    default_container_id: UUID | None = None
     lines: list[InvoiceLineResponse] = Field(default_factory=list)
     document_url: str  # this API's own route; the bytes never come from a storage URL
     notes: list[str] = Field(default_factory=list)
@@ -1166,13 +1177,6 @@ class InvoiceLineDecision(InvoiceLineUpdate):
     id: UUID
 
 
-class InvoiceLinesUpdate(BaseModel):
-    """Several lines of one invoice decided at once — keep them all, attach them all to one container.
-    Applied together or not at all: a screen that says « 5 lines kept » must not have kept one."""
-
-    lines: list[InvoiceLineDecision] = Field(min_length=1, max_length=500)
-
-
 class InvoiceUpdate(BaseModel):
     """What the reader took from the invoice's header, corrected by the person looking at the PDF: a
     date or a file reference read as the invoice's number, a forwarder not recognised. The number and
@@ -1198,8 +1202,8 @@ class InvoiceUpdate(BaseModel):
 class InvoiceLineCreate(BaseModel):
     """The charge the arithmetic says is missing, added by the person who is looking at the PDF.
 
-    It arrives like every other proposal — unaccepted, at zero confidence — so the rule holds: what
-    becomes a cost is what someone ticked, whoever typed it.
+    It arrives like every other proposal — unaccepted unless they say so, at zero confidence — so the
+    rule holds: what becomes a cost is what someone ticked, whoever typed it.
     """
 
     description: str = Field(default="", max_length=500)
@@ -1209,6 +1213,7 @@ class InvoiceLineCreate(BaseModel):
     cost_type: CostType | None = None
     scope: CostScope | None = None
     target_id: UUID | None = None
+    accepted: bool = False
 
     @field_validator("currency")
     @classmethod
@@ -1216,6 +1221,21 @@ class InvoiceLineCreate(BaseModel):
         return None if v is None else currency_code(v)
 
     _amount = field_validator("amount")(_a_line_amount)
+
+
+class InvoiceLinesUpdate(BaseModel):
+    """Several lines of one invoice decided at once — keep them all, attach them all to one container —
+    and the charges typed beside them. Applied together or not at all: a screen that says « 5 lines
+    kept » must not have kept one."""
+
+    lines: list[InvoiceLineDecision] = Field(default_factory=list, max_length=500)
+    added: list[InvoiceLineCreate] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def _something(self) -> InvoiceLinesUpdate:
+        if not self.lines and not self.added:
+            raise ValueError("no line to change or to add")
+        return self
 
 
 class InvoiceConfirmRequest(BaseModel):
@@ -1802,14 +1822,16 @@ class OverviewTodo(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     invoices_to_review: int
     invoices_failed: int
-    #: Active containers carrying goods and not one cost, and active containers carrying nothing.
-    containers_without_cost: int
-    #: Of those, the ones whose charges are entered but held (an order with no exchange rate, most
-    #: often): their invoice is on file, and must not be asked for again. By number, with the orders
-    #: whose missing rate holds them.
+    #: Active containers that have arrived with goods and have not one cost on file: a box still at sea
+    #: has no invoice to ask for.
+    containers_awaiting_invoice: int
+    #: Active containers whose charges are entered but held (an order with no exchange rate, most
+    #: often): their invoice is on file, and is not counted above. By number, with the orders whose
+    #: missing rate holds them.
     containers_held: int = 0
     held_containers: list[str] = Field(default_factory=list)
     held_orders: list[PeriodOrder] = Field(default_factory=list)
+    #: Active containers carrying nothing.
     containers_without_loads: int
     #: Estimates on containers that have landed and that no invoice has replaced yet.
     estimates_awaiting_invoice: int

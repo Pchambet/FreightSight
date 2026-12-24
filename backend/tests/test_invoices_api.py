@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterator
 from decimal import Decimal
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +13,7 @@ from invoice_fixtures import (
     CREDIT_NOTE_MINUS_GLUED,
     FRENCH_ONE_CONTAINER,
     FRENCH_TWO_CONTAINERS,
+    FRENCH_WITH_DISCOUNT,
     USD_INVOICE,
 )
 from pdfs import make_pdf, make_pdf_without_text
@@ -422,7 +424,145 @@ def test_a_line_added_by_hand_still_needs_a_target(
     assert res.json()["code"] == "LINE_INCOMPLETE"
 
 
+def test_a_batch_keeps_and_adds_lines_together(client: TestClient, db: Session, org: Organization) -> None:
+    """« Enregistrer » sends the corrections and the charge the reading missed in one call."""
+    invoice_id, lines = review(client, db, org)
+    typed = {
+        "description": "Frais de B/L",
+        "amount": "65.00",
+        "cost_type": "BL_FEE",
+        "scope": "CONTAINER",
+        "target_id": lines[0]["target_id"],
+        "accepted": True,
+    }
+    url = f"/api/v1/invoices/{invoice_id}/lines"
+    assert client.patch(url, json={"lines": [], "added": []}).status_code == 422
+
+    # All or nothing: a line that is not on the invoice takes the typed one down with it.
+    refused = client.patch(url, json={"lines": [{"id": str(uuid.uuid4())}], "added": [typed]})
+    assert refused.json()["code"] == "INVOICE_LINES_REFUSED"
+    assert len(client.get(f"/api/v1/invoices/{invoice_id}").json()["lines"]) == len(lines)
+
+    res = client.patch(url, json={"lines": [{"id": lines[0]["id"], "accepted": True}], "added": [typed]})
+    assert res.status_code == 200, res.text
+    after = res.json()["lines"]
+    assert [ln["accepted"] for ln in after] == [True, *[False] * (len(lines) - 1), True]
+    assert (after[-1]["line_no"], after[-1]["amount"]) == (len(lines) + 1, "65.00")
+
+
+def test_the_charges_of_a_scan_are_typed_and_land_on_the_container_that_exists(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    """A scan has nothing to read: its charges are typed beside it. The document stays with them, the
+    invoice ends confirmed, and the history says who took over from the reader."""
+    container_id = seed_container(client)
+    invoice_id = upload(client, make_pdf_without_text(), "scan.pdf").json()["id"]
+    assert run_extraction(db, org, invoice_id) == "FAILED"
+    before = client.get(f"/api/v1/invoices/{invoice_id}").json()
+    assert (before["failure"], before["lines"]) == ("NO_TEXT_LAYER", [])
+
+    # The paper's own header first: its date is the cost's, and its number what a second copy is refused on.
+    header = {"vendor": "Transports de l'Estran", "invoice_number": "F-14", "invoice_date": "2026-03-12"}
+    assert client.patch(f"/api/v1/invoices/{invoice_id}", json=header).status_code == 200
+    on_it = {"scope": "CONTAINER", "target_id": container_id, "accepted": True}
+    typed = client.patch(
+        f"/api/v1/invoices/{invoice_id}/lines",
+        json={
+            "added": [
+                {"amount": "425.00", "cost_type": "DRAYAGE", **on_it},
+                {"amount": "60.00", "cost_type": "WAREHOUSING", **on_it},
+            ]
+        },
+    )
+    assert typed.status_code == 200, typed.text
+    assert (typed.json()["status"], typed.json()["failure"]) == ("NEEDS_REVIEW", None)
+    assert client.get("/api/v1/costs").json() == []  # typed is not yet a cost
+
+    confirmed = client.post(f"/api/v1/invoices/{invoice_id}/confirm")
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["invoice"]["status"] == "CONFIRMED"
+    assert [c["id"] for c in confirmed.json()["containers"]] == [container_id]
+    costs = client.get("/api/v1/costs").json()
+    assert {c["cost_type"]: c["amount"] for c in costs} == {"DRAYAGE": "425.00", "WAREHOUSING": "60.00"}
+    assert {(c["cost_date"], c["vendor"], c["invoice_number"]) for c in costs} == {
+        ("2026-03-12", "Transports de l'Estran", "F-14")
+    }
+    assert client.get(f"/api/v1/invoices/{invoice_id}/document").status_code == 200
+
+    entries = client.get("/api/v1/audit-log", params={"action": "invoice.typed"}).json()["entries"]
+    assert (entries[0]["before"], entries[0]["after"]) == ({"status": "FAILED"}, {"status": "NEEDS_REVIEW"})
+    assert client.get("/api/v1/audit-log", params={"action": "invoice.confirmed"}).json()["entries"]
+
+
+def test_the_total_is_found_only_when_the_lines_reach_it(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    invoice_id, lines = review(client, db, org)
+    assert client.get(f"/api/v1/invoices/{invoice_id}").json()["adds_up"] is True
+    url = f"/api/v1/invoices/{invoice_id}/lines/{lines[0]['id']}"
+    assert client.patch(url, json={"accepted": True}).json()["adds_up"] is True  # what is kept is another sum
+    assert client.patch(url, json={"currency": "USD"}).json()["adds_up"] is False
+    cent_more = {"currency": "EUR", "amount": str(Decimal(lines[0]["amount"]) + Decimal("0.01"))}
+    assert client.patch(url, json=cent_more).json()["adds_up"] is False
+
+
+def test_what_is_missing_from_the_total_is_counted_on_the_lines_as_they_stand(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    invoice_id, lines = review(client, db, org)
+    first, printed = lines[0], Decimal(lines[0]["amount"])
+    url = f"/api/v1/invoices/{invoice_id}"
+
+    def gap(amount: Decimal) -> list[str]:
+        body = client.patch(f"{url}/lines/{first['id']}", json={"amount": str(amount)}).json()
+        return [note for note in body["notes"] if note.startswith("@arithmetic_mismatch")]
+
+    assert gap(printed - 100) == ["@arithmetic_mismatch|100.00|less_than"]
+    typed = {"amount": "60.00", "cost_type": "OTHER"}
+    body = client.post(f"{url}/lines", json=typed).json()
+    assert "@arithmetic_mismatch|40.00|less_than" in body["notes"]
+    assert gap(printed + 1) == ["@arithmetic_mismatch|61.00|more_than"]
+    assert gap(printed - 60) == []
+
+
+def test_the_total_is_found_from_the_total_less_its_vat(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    invoice_id, _ = review(client, db, org)
+    invoice = db.get(Invoice, uuid.UUID(invoice_id))
+    assert invoice is not None
+    invoice.subtotal_amount = None
+    db.commit()
+    assert client.get(f"/api/v1/invoices/{invoice_id}").json()["adds_up"] is True
+    # Without its VAT, a total that differs from the lines says nothing of what is missing…
+    invoice.vat_amount = None
+    db.commit()
+    unknown = client.get(f"/api/v1/invoices/{invoice_id}").json()
+    assert (unknown["adds_up"], unknown["notes"]) == (False, [])
+    # …and one they reach to the cent is found all the same.
+    invoice.total_amount = Decimal("3830.00")
+    db.commit()
+    assert client.get(f"/api/v1/invoices/{invoice_id}").json()["adds_up"] is True
+
+
 # ---------------------------------------------------------------------------- refunds
+
+
+def test_a_discount_is_no_refund_before_anyone_has_decided(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    """The screen proposes the whole invoice: a discount printed beside its charge lowers that charge,
+    and asking which cost on file it reduces would be asking about nothing."""
+    seed_container(client)
+    invoice_id = upload(client, make_pdf(FRENCH_WITH_DISCOUNT)).json()["id"]
+    run_extraction(db, org, invoice_id)
+    _, discount = client.get(f"/api/v1/invoices/{invoice_id}").json()["lines"]
+    url = f"/api/v1/invoices/{invoice_id}/lines/{discount['id']}"
+    typed = client.patch(url, json={"cost_type": "OCEAN_FREIGHT"}).json()
+    assert [(ln["accepted"], ln["refund"]) for ln in typed["lines"]] == [(False, False), (False, False)]
+    # Kept without its charge, it is one: it can only lower a cost already on file.
+    alone = client.patch(url, json={"accepted": True}).json()
+    assert alone["lines"][1]["refund"] is True
 
 
 def credit_note(client: TestClient, db: Session, org: Organization) -> tuple[str, list[dict]]:  # type: ignore[type-arg]
@@ -587,6 +727,102 @@ def test_a_cost_keyed_in_since_the_reading_stops_the_confirmation(
     assert forced.status_code == 200, forced.text
     assert forced.json()["costs_created"] == 1
     assert forced.json()["notes"][0].startswith("@forced_duplicate|1|OCEAN_FREIGHT|")
+
+
+def test_what_is_already_billed_is_looked_for_each_time_the_invoice_is_shown(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    """The screen leaves out a line already billed: a cost keyed in or deleted since the reading, or a
+    type a person has corrected, must change the answer."""
+    invoice_id, lines = review(client, db, org)
+    freight = next(line for line in lines if line["cost_type"] == "OCEAN_FREIGHT")
+    url = f"/api/v1/invoices/{invoice_id}"
+
+    def billed() -> set[str]:
+        found = client.get(url).json()["lines"]
+        return {ln["id"] for ln in found if "@duplicate_cost|" in (ln["notes"] or "")}
+
+    assert billed() == set()
+    cost_id = manual_cost(client, freight["target_id"], cost_type="OCEAN_FREIGHT", amount="3000.00")
+    assert billed() == {freight["id"]}
+    client.patch(f"{url}/lines/{freight['id']}", json={"cost_type": "INSURANCE"})
+    assert billed() == set()
+    client.patch(f"{url}/lines/{freight['id']}", json={"cost_type": "OCEAN_FREIGHT"})
+    assert billed() == {freight["id"]}
+    assert client.delete(f"/api/v1/costs/{cost_id}").status_code == 204
+    assert billed() == set()
+
+
+def test_a_line_left_out_creates_nothing_and_keeps_its_reason(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    invoice_id, lines = review(client, db, org)
+    freight = next(line for line in lines if line["cost_type"] == "OCEAN_FREIGHT")
+    manual_cost(client, freight["target_id"], cost_type="OCEAN_FREIGHT", amount="3000.00")
+    decisions = [{"id": ln["id"], "accepted": ln["id"] != freight["id"]} for ln in lines]
+    client.patch(f"/api/v1/invoices/{invoice_id}/lines", json={"lines": decisions})
+
+    res = client.post(f"/api/v1/invoices/{invoice_id}/confirm")
+    assert res.status_code == 200, res.text  # no force: what repeats a cost was left out
+    left = next(ln for ln in res.json()["invoice"]["lines"] if ln["id"] == freight["id"])
+    assert (left["accepted"], left["cost_id"]) == (False, None)
+    assert "@duplicate_cost|OCEAN_FREIGHT|" in left["notes"]
+    assert len(client.get("/api/v1/costs").json()) == len(lines)  # the one keyed in, and all but one line
+
+
+def test_a_line_kept_before_it_was_billed_elsewhere_was_not_kept_twice(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    """Kept on Friday, billed by another invoice on Monday: « yes » to the line is not « yes, twice »."""
+    invoice_id, lines = review(client, db, org)
+    url = f"/api/v1/invoices/{invoice_id}/lines"
+    freight = next(line for line in lines if line["cost_type"] == "OCEAN_FREIGHT")
+    other = next(line for line in lines if line["cost_type"] == "THC")
+
+    def billed_since(body: dict[str, Any]) -> set[str]:
+        return {ln["id"] for ln in body["lines"] if ln["billed_since"]}
+
+    kept = {"lines": [{"id": ln["id"], "accepted": True} for ln in lines]}
+    assert billed_since(client.patch(url, json=kept).json()) == set()
+    manual_cost(client, freight["target_id"], cost_type="OCEAN_FREIGHT", amount="3000.00")
+    assert billed_since(client.get(f"/api/v1/invoices/{invoice_id}").json()) == {freight["id"]}
+    # A word on another line says nothing of this one, whatever it changes there…
+    about_other = {"lines": [{"id": other["id"], "cost_type": "OCEAN_FREIGHT"}]}
+    assert billed_since(client.patch(url, json=about_other).json()) == {freight["id"], other["id"]}
+    # …and keeping it again, in front of the cost it repeats, is the choice itself.
+    again = {"lines": [{"id": freight["id"], "accepted": True}]}
+    assert billed_since(client.patch(url, json=again).json()) == {other["id"]}
+
+
+def test_what_was_left_out_does_not_come_back_with_the_last_line_kept(
+    client: TestClient, db: Session, org: Organization
+) -> None:
+    """All but the freight left out, then the freight refused as already billed and taken out too: no
+    line is accepted, exactly as before anyone looked — but somebody has, and the screen must know."""
+    invoice_id, lines = review(client, db, org)
+    url = f"/api/v1/invoices/{invoice_id}"
+    freight = next(line for line in lines if line["cost_type"] == "OCEAN_FREIGHT")
+    assert client.get(url).json()["decided"] is False
+    # Naming a type is not choosing which lines to keep.
+    typed = client.patch(
+        f"{url}/lines", json={"lines": [{"id": freight["id"], "cost_type": "OCEAN_FREIGHT"}]}
+    )
+    assert typed.json()["decided"] is False
+
+    kept = [{"id": ln["id"], "accepted": ln["id"] == freight["id"]} for ln in lines]
+    assert client.patch(f"{url}/lines", json={"lines": kept}).json()["decided"] is True
+    manual_cost(client, freight["target_id"], cost_type="OCEAN_FREIGHT", amount="3000.00")
+    assert client.post(f"{url}/confirm").json()["code"] == "DUPLICATE_COST"
+    client.patch(f"{url}/lines", json={"lines": [{"id": freight["id"], "accepted": False}]})
+
+    after = client.get(url).json()  # a reload
+    assert not any(ln["accepted"] for ln in after["lines"])
+    assert after["decided"] is True
+
+    # A new reading brings new lines, which nobody has looked at.
+    client.post(f"{url}/retry")
+    assert run_extraction(db, org, invoice_id) == "NEEDS_REVIEW"
+    assert client.get(url).json()["decided"] is False
 
 
 # ---------------------------------------------------------------------------- undoing a confirmation
