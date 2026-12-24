@@ -63,7 +63,7 @@ export const sumOf = (charges: Charge[]): number | null => (new Set(charges.map(
 
 const known = (currency: string): TradeCurrency => CURRENCIES.find((c) => c === currency) ?? "EUR";
 
-export function fromReading(reading: Reading, file: File): Invoice {
+export function fromReading(reading: Reading, file: File | null): Invoice {
   const charges = reading.charges.map((c) => blankCharge({ description: c.description ?? "", amount: c.amount, currency: known(c.currency ?? "EUR"), cost_type: c.cost_type }));
   const sum = sumOf(charges);
   const expected = sum === null || (!reading.checked && reading.difference === null) ? null : sum - Math.round(Number(reading.difference ?? 0) * 100);

@@ -10,16 +10,19 @@ page dit autre chose que l'application.
 
 ## En visio, 10 minutes
 
-Partage l'onglet `/demo`. La flèche droite du clavier (ou « Suivant ») fait tout : elle dévoile d'abord ce que
-l'écran garde pour lui, puis passe au suivant. Pose la question, tais-toi, puis avance.
+Partage l'onglet `/demo`. Un seul bouton, toujours au même endroit, dit ce qu'il fait ; la flèche droite du
+clavier fait pareil. Il dévoile d'abord ce que l'écran garde pour lui, puis passe au suivant. Pose la question,
+tais-toi, puis avance.
 
 | Écran | Ta question | Ce qui se passe | Ce que tu dis |
 |---|---|---|---|
-| **La marge** | « Vous la vendez 39 €. À votre avis, la vraie marge ? » | Il répond, tu dévoiles : 39,2 % prévus, **20,6 %** en vrai | « Près de la moitié de la marge n'existe pas. » |
-| **La place** | « Vous appliquez un seul coefficient à tout le catalogue ? » | Deux conteneurs aussi pleins : il fallait 1,44 pour les chaises, 1,18 pour les tables | « Le bateau facture la place, pas le prix. » |
+| **La marge** | « Vous la vendez 39 €. À votre avis, vous gagnez combien ? » | Il répond, tu dévoiles : 14,92 € prévus, **8,04 €** en vrai | « Près de la moitié de la marge n'existe pas. » |
 | **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, le parasol à 38,50 € revient à 47,91 € | « Rien ne compte tant que vous n'avez pas validé. » |
-| **Les gains** | « Une facture en double, vous la verriez à quel moment ? » | Sur huit conteneurs : 23 057 € oubliés dans les prix, 715 € de camion à vérifier, 285 € facturés deux fois. Ouvre le rapport | « Voilà le document que vous recevez. » |
+| **Le prix** | « Quand un conteneur vous coûte plus cher, qui refait les prix ? » | L'écran de l'application : 9 675 € à retrouver sur les derniers arrivages, et le prix à appliquer sur chaque article. Le parasol y est à 47,91 €, le coût qu'on vient de lire. Clique sur celui de la chaise, puis laisse-lui la souris | « C'est votre premier écran, chaque matin. » |
 | **Chez vous** | « Vous importez pour combien par an ? » | Tu tapes **son** chiffre, puis tu te tais | « On fait le même calcul sur une de vos factures ? » |
+
+Le rapport du trimestre s'ouvre depuis l'écran du prix : sur huit conteneurs, 23 057 € de frais que le coefficient
+ne couvre pas, 285 € facturés deux fois, 715 € de camion à vérifier.
 
 Pour mettre **son** coefficient, ou un de ses articles : le calculateur de la page d'accueil, « Et sur vos articles ? ».
 
@@ -33,8 +36,7 @@ avec **une facture de transitaire et la commande correspondante**, ou une date.
 
 ## Par mail et au téléphone
 
-- Un lien peut ouvrir directement le bon écran : `/demo#place`, `/demo#facture`, `/demo#gains`,
-  `/demo#vous`. L'audit complet est à `/demo/audit`, et s'imprime en PDF.
+- Un lien peut ouvrir directement le bon écran : `/demo#facture`, `/demo#prix`, `/demo#vous`. L'audit complet est à `/demo/audit`, et s'imprime en PDF.
 - Au téléphone : « Vous êtes devant un ordinateur ? Tapez cette adresse, je reste avec vous deux minutes. »
 
 ## Les questions qui reviennent
@@ -42,19 +44,19 @@ avec **une facture de transitaire et la commande correspondante**, ou une date.
 | Il demande | Réponse |
 |---|---|
 | « Ce sont de vrais chiffres ? » | La société est fictive, le calcul est celui de l'application. Les ordres de grandeur sont réalistes, ce ne sont pas des devis. |
-| « D'où sort 39,2 % ? L'audit dit 45,7 %. » | 45,7 % est la marge sur le prix d'achat nu ; 39,2 %, celle que l'on croit faire après un coefficient de 1,12. La vraie est 20,6 % dans les deux cas. |
+| « D'où sort le prix conseillé ? » | Du coût réel, plus la marge que votre coefficient vous promettait. Rien d'autre : il ne dit pas ce que vos clients accepteront. |
 | « Vous lisez nos factures ? » | Les PDF d'origine, oui : essayez sur `/essayer`. Pas encore les scans ni les photos. |
 | « Vous gardez ma facture ? » | Sur `/essayer`, non : elle est lue en mémoire et effacée. Dans un compte, oui, avec les coûts qu'elle justifie. |
 | « Une IA voit mes factures ? » | Non : elles sont lues par des règles. À vérifier le jour même dans Paramètres → État du service. |
 | « Vous prévenez avant les retards au port ? » | L'alerte existe dans l'application. L'envoi par e-mail et le suivi automatique des navires ne sont pas encore activés. |
-| « L'accueil montre la chaise à 46,25 €. Je ne peux pas augmenter de 19 %. » | C'est une façon de garder la marge, pas la seule : renégocier l'achat, mieux remplir le conteneur, ou arrêter l'article. Dans tous les cas il faut connaître le chiffre. |
+| « La chaise à 45,88 € ? Je ne peux pas augmenter de 18 %. » | C'est une façon de garder la marge, pas la seule : renégocier l'achat, mieux remplir le conteneur, ou arrêter l'article. Dans tous les cas il faut connaître le chiffre. |
 | « Et si mon coefficient est juste ? » | Alors une facture suffit pour le confirmer, et on s'arrête là. |
 
 ## S'il veut voir l'application elle-même
 
 À préparer la veille, jamais en direct : une organisation neuve, puis les fichiers 1 à 4 du
-[kit testeur](demo/kit-testeur/GUIDE.md), dix minutes. Ce sont les mêmes données que la page `/demo`, donc les
-mêmes chiffres. Garde les factures 5 et 6 pour les déposer devant lui.
+[kit testeur](demo/kit-testeur/GUIDE.md), dix minutes. Saisis le coefficient 1,12 dans **Vos marges**. Garde les
+factures 5 et 6 pour les déposer devant lui : une fois la 5 validée, l'écran montre les chiffres de la page `/demo`.
 
 Pour un prospect sous Odoo, le brouillon écrit dans l'ERP se montre avec
 [`demo-checklist.md`](demo-checklist.md), sur une organisation séparée.

@@ -31,6 +31,16 @@ STORY = Path(__file__).resolve().parents[2] / "frontend" / "src" / "features" / 
 ASSUMED = "1.12"
 # Two boxes of the quarter that hold the same volume and not at all the same value.
 CHAIRS, TABLES, BOOKED = "MSCU6627740", "CMAU4410585", "MSCU6678835"
+BOARD = (
+    "sku",
+    "description",
+    "unit_fob",
+    "sale_price",
+    "sale_currency",
+    "fob_missing",
+    "containers_held",
+    "pricing",
+)
 
 
 def prepared_on() -> str:
@@ -92,14 +102,11 @@ def tell(client: TestClient, db: Session, org: Organization) -> dict[str, Any]:
         "/api/v1/organization", json={"settings": {"assumed_coefficient": ASSUMED}}
     ).is_success
     audit = client.get("/api/v1/reports/audit", params=quarter).json()
-    chair = next(m for m in audit["margins"] if m["sku"] == "CHA-ALU-ANT")
+    board = client.get("/api/v1/reports/skus").json()
 
     return {
         "tour": {
             "assumed_coefficient": ASSUMED,
-            "chair": {
-                k: chair[k] for k in ("sale_price", "unit_fob", "unit_landed", "margin_real_pct", "quantity")
-            },
             "boxes": {
                 "chairs": box(client, CHAIRS, boxes[CHAIRS]),
                 "tables": box(client, TABLES, boxes[TABLES]),
@@ -122,6 +129,8 @@ def tell(client: TestClient, db: Session, org: Organization) -> dict[str, Any]:
                     for line in arrived["lines"]
                 ],
             },
+            # The application's first screen on the same data: what its table is made of.
+            "board": [{k: sku[k] for k in BOARD} for sku in board["skus"]],
             "findings": [
                 {k: f[k] for k in ("code", "confidence", "amount", "container_number", "params")}
                 for f in audit["findings"]

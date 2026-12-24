@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
-const { reading, preview } = JSON.parse(readFileSync(new URL("./arrival-example.json", import.meta.url), "utf8"));
+const { reading, preview } = JSON.parse(readFileSync(new URL("../src/features/arrival/example-answer.json", import.meta.url), "utf8"));
 const body = async (req) => { const chunks = []; for await (const c of req) chunks.push(c); return Buffer.concat(chunks); };
 
 createServer(async (req, res) => {

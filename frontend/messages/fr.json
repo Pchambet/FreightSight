@@ -2231,51 +2231,38 @@
       "failed": "Impossible d'enregistrer le coefficient"
     },
     "sheet": {
-      "kicker": "FreightSight · audit",
-      "title": "Audit des coûts d'importation",
+      "title": "Audit de vos importations",
       "period": "Du {from} au {to}",
       "computedOn": "Calculé le {date}",
       "validUntil": "Lien valable jusqu'au {date}",
-      "sample": "Données d'exemple : cet audit provient d'une société de démonstration, ses chiffres sont ceux d'un importateur fictif.",
+      "sample": "Contient des données d'exemple",
       "essentials": {
         "title": "L'essentiel",
-        "margin": "Ce que le prix d'achat ne dit pas",
-        "marginSub": "de frais d'approche sur {priced, plural, one {la référence} other {les # références}} dont le prix de vente est connu : autant de marge en moins que ne l'annonce un calcul sur le prix d'achat.{unpriced, plural, =0 {} one { # référence sans prix de vente n'est pas comptée.} other { # références sans prix de vente ne sont pas comptées.}}",
-        "marginNone": "Aucune référence de la période n'a de prix de vente : renseignez-les dans leur fiche produit pour chiffrer la marge réelle.",
-        "claims": "À faire justifier par vos prestataires",
-        "claimsSub": "établis, et {toCheck} à vérifier. Une question à poser au prestataire, pas une économie promise.",
-        "demurrage": "Surestaries et détention payées",
-        "demurrageSub": "{count, plural, =0 {Aucun conteneur concerné.} one {Sur # conteneur.} other {Sur # conteneurs.}}",
-        "coefficient": "Coefficient d'approche réel",
-        "coefficientNoAssumed": "Coût rendu divisé par le prix d'achat sur la période. Indiquez ci-dessus le coefficient que vous appliquez : l'audit dira s'il couvre vos frais.",
-        "gapUncovered": "Frais non couverts par votre coefficient",
-        "gapCovered": "Marge de sécurité de votre coefficient",
-        "gapUncoveredSub": "Vous appliquez {assumed}, vos importations vous ont coûté {real} : des prix fixés sur votre coefficient laissent ce montant de frais d'approche sans couverture sur la période, toutes références confondues.",
-        "gapCoveredSub": "Vous appliquez {assumed}, vos importations vous ont coûté {real} : votre coefficient a couvert tous vos frais d'approche sur la période, avec ce montant de marge."
+        "margin": "de frais que le prix d'achat ne dit pas{unpriced, plural, =0 {} one {. # article sans prix de vente n'est pas compté} other {. # articles sans prix de vente ne sont pas comptés}}",
+        "claims": "à faire justifier, et {toCheck} à vérifier",
+        "demurrage": "de surestaries et détention",
+        "coefficient": "Votre coefficient réel",
+        "coefficientOnly": "Coefficient réel : {real}",
+        "coefficients": "Votre coefficient : {assumed}. Le vrai : {real}.",
+        "gapUncovered": "de frais que votre coefficient ne couvre pas",
+        "gapCovered": "de marge de sécurité dans votre coefficient"
       },
       "margins": {
-        "title": "La marge réelle, référence par référence",
-        "subtitle": "Frais d'approche sur le volume de la période, et marge lue sur le prix d'achat contre marge réelle au coût rendu. Les références les plus chargées en frais d'abord.",
-        "subtitleUnpriced": "Frais d'approche sur le volume de la période : ce qu'un prix fixé sur le prix d'achat ne couvre pas. Sans prix de vente, la marge n'est pas chiffrée.",
-        "none": "Aucune référence arrivée sur la période.",
-        "noPrice": "prix de vente non renseigné",
-        "points": "−{points} pts",
+        "title": "Article par article",
+        "none": "Aucun article arrivé sur la période.",
+        "received": "{quantity} reçus",
         "th": {
-          "sku": "Référence",
-          "quantity": "Qté",
-          "unitFob": "Achat unit.",
-          "unitLanded": "Rendu unit.",
-          "approach": "Frais d'approche",
-          "salePrice": "Prix de vente",
-          "onFob": "Marge sur FOB",
+          "sku": "Article",
+          "unitFob": "Acheté",
+          "unitLanded": "Coût réel",
+          "approach": "Frais",
+          "salePrice": "Votre prix HT",
           "real": "Marge réelle",
-          "lost": "Écart",
-          "gap": "Écart / coef. {assumed}"
+          "gap": "Au-delà de {assumed}"
         }
       },
       "claims": {
-        "title": "À faire justifier par vos prestataires",
-        "subtitle": "« Établi » : le fait est mesuré, par exemple deux factures pour la même prestation, ou une facture au-dessus de son estimé. « À vérifier » : un montant loin de la norme de sa route, qui peut s'expliquer. Dans les deux cas, une question à poser au prestataire, pas une accusation.",
+        "title": "À faire justifier",
         "none": "Aucun doublon, aucune facture au-dessus de son estimé, aucun montant hors norme sur la période."
       },
       "because": {
@@ -2298,44 +2285,40 @@
       },
       "demurrage": {
         "title": "Surestaries et détention",
-        "none": "Aucune surestarie ni détention payée sur la période.",
-        "perUnit": "{amount} par unité ({quantity} unités)",
         "noRateCard": "Pour certains conteneurs, « évité » ne peut pas être chiffré sans barème de surestaries dans vos réglages.",
         "avoidedHint": "« Évité » : ce que les conteneurs enlevés à temps après une alerte auraient coûté au tarif de votre barème ; « — » quand rien n'a été évité.",
         "th": {
           "container": "Conteneur",
           "paid": "Payé",
-          "perUnit": "Par unité",
+          "perUnit": "Par pièce",
           "avoided": "Évité",
-          "late": "Retard à l'enlèvement"
+          "late": "Retard"
         },
-        "late": "{days, plural, one {# jour} other {# jours}} après le dernier jour franc",
+        "late": "{days, plural, one {# jour} other {# jours}}",
         "avoidedHow": "{days, plural, one {# jour} other {# jours}} × {rate}"
       },
       "coefficient": {
-        "title": "Le coefficient d'approche, mois par mois et fournisseur par fournisseur",
-        "subtitle": "Coût rendu divisé par le prix d'achat. Un point orange marque ce qui dépasse le coefficient que vous appliquez ({assumed}).",
-        "subtitleNoAssumed": "Coût rendu divisé par le prix d'achat.",
+        "title": "Votre coefficient réel",
         "noDate": "Sans date d'arrivée",
         "noSupplier": "Fournisseur non renseigné",
         "above": "Au-dessus de votre coefficient",
         "th": {
-          "month": "Mois d'arrivée",
+          "month": "Arrivée",
           "supplier": "Fournisseur",
-          "fob": "FOB",
-          "landed": "Coût rendu",
+          "fob": "Acheté",
+          "landed": "Coût réel",
           "coef": "Coef."
         },
         "suppliersRemoved": "Les fournisseurs ont été retirés de ce document par l'émetteur."
       },
       "quality": {
-        "title": "Méthode et complétude",
+        "title": "Ce que couvre cet audit",
         "containers": "Conteneurs arrivés sur la période",
-        "landed": "Coût rendu total",
+        "landed": "Coût réel total",
         "estimated": "Encore estimé, sans facture",
         "withoutCost": "Conteneurs sans aucun frais, ni estimé ni facturé",
         "toReview": "Factures en attente de relecture, à ce jour",
-        "fx": "Taux de change des coûts",
+        "fx": "Taux de change",
         "fxSource": "{source} : {count}",
         "findings": "Constats sur la qualité des chiffres",
         "notCompared": "Conteneurs non comparés (sans route ou sans taille)",
@@ -2344,7 +2327,7 @@
       },
       "footer": "Établi à partir des commandes et des factures de l'émetteur. Un constat « établi » est un fait mesuré ; « à vérifier » est une question à poser, pas une accusation.",
       "method": {
-        "title": "Les règles appliquées",
+        "title": "Règles de calcul",
         "allocation": "Chaque coût est ventilé sur les lignes chargées selon la méthode choisie, les droits de douane sur la valeur CIF. La TVA à l'importation, récupérable, est exclue du coût de revient. Les montants en devise sont convertis au taux de la Banque centrale européenne du jour de la facture.",
         "duplicate": "Prestation facturée deux fois : même type de frais sur un même conteneur, deux factures à {tolerance} % près dans leur devise. Établi si c'est le même prestataire ou le même montant, à vérifier sinon. Jamais pour : {never}.",
         "aboveQuote": "Facture au-dessus de l'estimé : à partir de +{pct} % dans la devise de l'estimé et de {amount} au taux de la facture ; l'effet du change est donné à part.",

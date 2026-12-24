@@ -1,4 +1,5 @@
 import type { Schemas } from "@/lib/api/client";
+import { priceRows, type PriceRow } from "@/features/overview/rows";
 import story from "./story.json";
 
 /**
@@ -11,14 +12,16 @@ export const tour: Tour = story.tour;
 export const demoAudit = story.audit as unknown as Schemas["AuditReport"];
 export const DEMO_COMPANY = "Terrasses du Ponant";
 
-const sale = Number(tour.chair.sale_price);
-const bought = Number(tour.chair.unit_fob);
-const landed = Number(tour.chair.unit_landed);
-const planned = bought * Number(tour.assumed_coefficient);
-const hoped = sale - planned;
+/** The application's first screen on that company: the same rows, in the same order, at the same prices. */
+export const board: PriceRow[] = priceRows(story.tour.board as unknown as Schemas["SkuSummary"][], "EUR");
+/** How many of each its last arrival brought. */
+export const arrived: Record<string, number> = Object.fromEntries(story.tour.board.map((a) => [a.sku, Number(a.pricing.quantity)]));
 
+const row = board.find((r) => r.sku === "CHA-ALU-ANT")!;
+const [sale, bought, landed] = [Number(row.price), Number(row.bought), Number(row.cost)];
+const planned = bought * Number(tour.assumed_coefficient);
 /** The chair, priced on the usual coefficient, then on its real cost with the same margin kept. */
-export const chair = { sale, bought, landed, planned, hoped, kept: sale - landed, fairPrice: landed + hoped };
+export const chair = { sale, bought, landed, planned, hoped: sale - planned, kept: sale - landed, fairPrice: Number(row.advised) };
 
 /** What the quarter's invoices give back: the costs the prices forgot, and two charges to dispute. */
 export const gains = {

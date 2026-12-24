@@ -1,13 +1,6 @@
 {
   "tour": {
     "assumed_coefficient": "1.12",
-    "chair": {
-      "sale_price": "39.0000",
-      "unit_fob": "21.1667",
-      "unit_landed": "30.9531",
-      "margin_real_pct": "20.6",
-      "quantity": "1560.0000"
-    },
     "boxes": {
       "chairs": {
         "container_number": "MSCU6627740",
@@ -74,6 +67,138 @@
         }
       ]
     },
+    "board": [
+      {
+        "sku": "CHA-ALU-ANT",
+        "description": "Chaise empilable alu anthracite",
+        "unit_fob": "21.2500",
+        "sale_price": "39.0000",
+        "sale_currency": "EUR",
+        "fob_missing": null,
+        "containers_held": 0,
+        "pricing": {
+          "cost": "30.9618",
+          "quantity": "520.0000",
+          "bought": "21.5000",
+          "estimated": false,
+          "margin_unit": "8.0382",
+          "margin_pct": "20.6",
+          "basis": "COEFFICIENT",
+          "meant": {
+            "price": null,
+            "cost": null
+          },
+          "advised_price": "45.88",
+          "advised_margin_unit": "14.9182",
+          "advised_margin_pct": "32.5",
+          "to_recover": "3578.54"
+        }
+      },
+      {
+        "sku": "COU-45-ANT",
+        "description": "Coussin outdoor 45x45 anthracite",
+        "unit_fob": "3.2000",
+        "sale_price": "9.9000",
+        "sale_currency": "EUR",
+        "fob_missing": null,
+        "containers_held": 0,
+        "pricing": {
+          "cost": "3.9455",
+          "quantity": "900.0000",
+          "bought": "3.2000",
+          "estimated": false,
+          "margin_unit": "5.9545",
+          "margin_pct": "60.1",
+          "basis": "COEFFICIENT",
+          "meant": {
+            "price": null,
+            "cost": null
+          },
+          "advised_price": "10.26",
+          "advised_margin_unit": "6.3145",
+          "advised_margin_pct": "61.5",
+          "to_recover": "325.39"
+        }
+      },
+      {
+        "sku": "LAM-SOL-4",
+        "description": "Lampe solaire LED (lot de 4)",
+        "unit_fob": "6.5000",
+        "sale_price": "14.9000",
+        "sale_currency": "EUR",
+        "fob_missing": null,
+        "containers_held": 0,
+        "pricing": {
+          "cost": "7.7996",
+          "quantity": "1500.0000",
+          "bought": "6.5000",
+          "estimated": false,
+          "margin_unit": "7.1004",
+          "margin_pct": "47.7",
+          "basis": "COEFFICIENT",
+          "meant": {
+            "price": null,
+            "cost": null
+          },
+          "advised_price": "15.42",
+          "advised_margin_unit": "7.6204",
+          "advised_margin_pct": "49.4",
+          "to_recover": "779.36"
+        }
+      },
+      {
+        "sku": "PAR-300-BEI",
+        "description": "Parasol déporté 3 m beige",
+        "unit_fob": "38.2500",
+        "sale_price": "89.0000",
+        "sale_currency": "EUR",
+        "fob_missing": null,
+        "containers_held": 0,
+        "pricing": {
+          "cost": "47.9145",
+          "quantity": "560.0000",
+          "bought": "38.5000",
+          "estimated": false,
+          "margin_unit": "41.0855",
+          "margin_pct": "46.2",
+          "basis": "COEFFICIENT",
+          "meant": {
+            "price": null,
+            "cost": null
+          },
+          "advised_price": "93.79",
+          "advised_margin_unit": "45.8755",
+          "advised_margin_pct": "48.9",
+          "to_recover": "2684.90"
+        }
+      },
+      {
+        "sku": "TAB-TECK-180",
+        "description": "Table teck 180x90",
+        "unit_fob": "185.0000",
+        "sale_price": "549.0000",
+        "sale_currency": "EUR",
+        "fob_missing": null,
+        "containers_held": 0,
+        "pricing": {
+          "cost": "220.0147",
+          "quantity": "180.0000",
+          "bought": "185.0000",
+          "estimated": false,
+          "margin_unit": "328.9853",
+          "margin_pct": "59.9",
+          "basis": "COEFFICIENT",
+          "meant": {
+            "price": null,
+            "cost": null
+          },
+          "advised_price": "561.81",
+          "advised_margin_unit": "341.7953",
+          "advised_margin_pct": "60.8",
+          "to_recover": "2306.64"
+        }
+      }
+    ],
     "findings": [
       {
         "code": "DUPLICATE_CHARGE",

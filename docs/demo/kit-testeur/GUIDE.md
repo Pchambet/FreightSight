@@ -168,16 +168,16 @@ les précédents.
   *Dernier trimestre clos* donne la même chose.
 - [ ] Le coefficient de l'audit est celui de l'accueil : dans **Vos marges**, *Votre coefficient*, saisir
   **1,12**, puis revenir à l'audit.
-- [ ] Lire **L'essentiel** :
-  - **8 conteneurs**, 189 180 € achetés FOB, **234 938,53 € de coût rendu** ;
-  - **coefficient d'approche réel : 1,24**, pas 1,12 ;
-  - **23 056,93 € de frais non couverts par votre coefficient** sur le trimestre ;
-  - **à faire justifier par vos prestataires : 285 € établis et 715 € à vérifier** ;
-  - **surestaries payées : 380 €** sur 1 conteneur.
+- [ ] Lire le bandeau du haut :
+  - **23 056,93 € de frais que votre coefficient ne couvre pas** sur le trimestre ;
+  - votre coefficient : 1,12 ; **le vrai : 1,24** ;
+  - **285 € à faire justifier, et 715 € à vérifier** ;
+  - **380 € de surestaries**.
+- [ ] En bas, ce que couvre l'audit : **8 conteneurs**, **234 938,53 € de coût réel**.
 - [ ] Coefficient **par fournisseur** : Ningbo Suncraft (les chaises) **1,46** — contre 1,20 pour Greenleaf
   et 1,18 pour les tables en teck.
-- [ ] La réponse au patron, ligne **CHA-ALU-ANT** : coût rendu **30,95 €** la chaise ; la marge calculée sur
-  le FOB serait de **45,7 %**, la **marge réelle est de 20,6 %**. Vingt-cinq points de marge invisibles.
+- [ ] La réponse au patron, ligne **Chaise empilable alu** : achetée 21,17 €, elle coûte en réalité **30,95 €**. La
+  **marge réelle est de 20,6 %**, et 11 304,39 € de frais dépassent ce que 1,12 prévoyait.
 - [ ] Les **constats** :
   - **MSCU6662309** — la manutention portuaire (THC, 285 €) facturée **deux fois** par Marée Haute
     Logistique, sur deux factures : *établi* ;

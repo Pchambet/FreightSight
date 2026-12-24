@@ -1,29 +1,29 @@
-import { primaryButton, textLink } from "@/features/marketing/styles";
 import Chair from "./Chair";
-import { eur, percent, ratio } from "./format";
+import { eur, ratio } from "./format";
 import Step from "./Step";
 import { chair, tour } from "./story";
 
-/** The hook: a price everybody can picture, the margin one believes in, then the real one. */
-export default function MarginStep({ shown, onShow }: { shown: boolean; onShow: (shown: boolean) => void }) {
-  const cost = shown ? chair.landed : chair.planned;
+/** The hook: a price everybody can picture, what one believes it earns, then what it does. */
+export default function MarginStep({ shown }: { shown: boolean }) {
+  const believed = chair.planned - chair.bought;
+  const fees = (shown ? chair.landed : chair.planned) - chair.bought;
   const strip = [
     { label: "Achat", value: chair.bought, color: "bg-slate-300" },
-    { label: "Frais", value: cost - chair.bought, color: "bg-navy-900" },
-    { label: "Marge", value: chair.sale - cost, color: shown ? "bg-viz-rise" : "bg-emerald-500" },
+    { label: "Frais", value: fees, color: "bg-navy-900" },
+    { label: "Marge", value: chair.sale - chair.bought - fees, color: shown ? "bg-viz-rise" : "bg-emerald-500" },
   ];
 
   return (
     <Step
-      title={<>Cette chaise se vend {eur(chair.sale)}. Combien <span className="whitespace-nowrap">gagnez-vous</span> dessus&nbsp;?</>}
+      title={<>Cette chaise se vend {eur(chair.sale)}. Combien <span className="whitespace-nowrap">gagnez-vous</span>&nbsp;?</>}
       stage={
         <div className="bg-slate-100 p-6 sm:p-10">
           <div className="flex items-end justify-between gap-4">
             <div aria-live="polite">
-              <div className="text-lg text-slate-800">{shown ? "Marge réelle" : "Marge prévue"}</div>
-              <div className="mt-1 font-display text-[clamp(3.25rem,16vw,6rem)] leading-none figure-proportional">{percent(shown ? tour.chair.margin_real_pct : (chair.hoped / chair.sale) * 100)}</div>
+              <div className="text-lg text-slate-800">{shown ? "Vous gagnez" : "Vous pensez gagner"}</div>
+              <div className="mt-1 font-display text-[clamp(2.75rem,14vw,6rem)] leading-none figure-proportional">{eur(shown ? chair.kept : chair.hoped, 2)}</div>
             </div>
-            <Chair className="h-24 shrink-0 text-navy-900 sm:h-36" />
+            <Chair className="h-24 shrink-0 text-navy-900 max-[359px]:hidden sm:h-36" />
           </div>
           <div className="mt-8 flex h-20 sm:h-24" aria-hidden>
             {strip.map((s) => <div key={s.label} className={`${s.color} transition-[width,background-color] duration-700 ease-out`} style={{ width: `${(s.value / chair.sale) * 100}%` }} />)}
@@ -39,17 +39,9 @@ export default function MarginStep({ shown, onShow }: { shown: boolean; onShow: 
         </div>
       }
     >
-      {shown ? (
-        <>
-          <p>Près de la moitié de la marge prévue n&apos;existe pas.</p>
-          <button type="button" onClick={() => onShow(false)} className={textLink}>Revoir la marge prévue</button>
-        </>
-      ) : (
-        <>
-          <p>Vous l&apos;achetez {eur(chair.bought, 2)}. Pour le bateau, la douane et le camion, vous multipliez par {ratio(tour.assumed_coefficient)}.</p>
-          <button type="button" onClick={() => onShow(true)} className={primaryButton}>Voir la vraie marge</button>
-        </>
-      )}
+      {shown
+        ? <p>Le bateau, la douane et le camion ont coûté {eur(fees, 2)}, pas {eur(believed, 2)}.</p>
+        : <p>Vous l&apos;achetez {eur(chair.bought, 2)}. Pour le bateau, la douane et le camion, vous multipliez par {ratio(tour.assumed_coefficient)}.</p>}
     </Step>
   );
 }

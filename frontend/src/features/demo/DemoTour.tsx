@@ -1,19 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import Link from "next/link";
-import { darkButton, frame, quietButton } from "@/features/marketing/styles";
-import GainsStep from "./GainsStep";
+import { ArrowLeft } from "lucide-react";
+import { frame, primaryButton, quietButton } from "@/features/marketing/styles";
+import { repriced } from "@/features/overview/rows";
 import InvoiceStep from "./InvoiceStep";
 import MarginStep from "./MarginStep";
-import SpaceStep from "./SpaceStep";
+import PriceStep from "./PriceStep";
+import { board } from "./story";
 import YoursStep from "./YoursStep";
 
+// `was`: the address a screen had when the demo held five, in e-mails already sent.
 const STEPS = [
   { id: "marge", label: "La marge" },
-  { id: "place", label: "La place" },
   { id: "facture", label: "La facture" },
-  { id: "gains", label: "Les gains" },
+  { id: "prix", label: "Le prix", was: "gains" },
   { id: "vous", label: "Chez vous" },
 ];
 
@@ -31,19 +33,23 @@ const goTo = (step: number) => {
   window.history.pushState(null, "", `#${STEPS[step].id}`);
   window.dispatchEvent(new Event(MOVED));
 };
-const stepInAddress = () => Math.max(0, STEPS.findIndex((s) => `#${s.id}` === window.location.hash));
+const stepInAddress = () => Math.max(0, STEPS.findIndex((s) => [s.id, s.was].includes(window.location.hash.slice(1))));
 
 /**
- * Five screens, read alone from a link or shown on a call. The step lives in the address, so that the
- * browser's back button works and a link can open on the screen that was talked about. « Suivant » and the
- * right arrow play what a screen still has to show before leaving it, like a slide: nobody walks past the
- * real margin without having seen it. Every step stays mounted, so going back finds the answer again.
+ * Four screens, read alone from a link or shown on a call: a margin one believes in, where the money goes,
+ * the application's own screen giving it back, then the visitor's own figures. One button, always at the
+ * same place, says what it does: it plays what a screen still has to show, then leaves it, and the right
+ * arrow does the same. The step lives in the address, so that the browser's back button works and a link
+ * can open on the screen that was talked about. Every step stays mounted: going back finds it as it was.
  */
 export default function DemoTour() {
   const step = useSyncExternalStore(onStepChange, stepInAddress, () => 0);
   const main = useRef<HTMLElement>(null);
   const [marginShown, setMarginShown] = useState(false);
   const [invoiceRead, setInvoiceRead] = useState(false);
+  const [prices, setPrices] = useState<Record<string, string | null>>({});
+  const rows = useMemo(() => board.map((r) => (r.sku in prices ? { ...r, ...repriced(r, prices[r.sku]) } : r)), [prices]);
+  const toApply = rows.some((r) => r.advised);
   const previous = useRef(step);
 
   // Read from the address, not from the last render: the address changes at once and the render follows,
@@ -52,8 +58,10 @@ export default function DemoTour() {
     const step = stepInAddress();
     if (STEPS[step].id === "marge" && !marginShown) return setMarginShown(true);
     if (STEPS[step].id === "facture" && !invoiceRead) return setInvoiceRead(true);
+    if (STEPS[step].id === "prix" && toApply) return setPrices((typed) => ({ ...typed, ...Object.fromEntries(rows.filter((r) => r.advised).map((r) => [r.sku, r.advised])) }));
     goTo(step + 1);
-  }, [marginShown, invoiceRead]);
+  }, [marginShown, invoiceRead, toApply, rows]);
+  const next = { marge: marginShown ? null : "Voir la vraie marge", facture: invoiceRead ? null : "Lire la facture", prix: toApply ? "Appliquer les prix" : null }[STEPS[step].id] ?? "Suivant";
 
   // Before the new screen is painted: after it, the heading could take the focus back from a slider
   // someone had already reached for, and the arrows would turn the page instead of moving the slider.
@@ -76,10 +84,9 @@ export default function DemoTour() {
   }, [advance]);
 
   const screens = [
-    <MarginStep key="marge" shown={marginShown} onShow={setMarginShown} />,
-    <SpaceStep key="place" />,
-    <InvoiceStep key="facture" read={invoiceRead} onRead={setInvoiceRead} />,
-    <GainsStep key="gains" />,
+    <MarginStep key="marge" shown={marginShown} />,
+    <InvoiceStep key="facture" read={invoiceRead} />,
+    <PriceStep key="prix" rows={rows} onPrice={(sku, price) => setPrices((all) => ({ ...all, [sku]: price }))} />,
     <YoursStep key="vous" />,
   ];
   const follow = (i: number) => (e: MouseEvent) => {
@@ -90,8 +97,8 @@ export default function DemoTour() {
 
   return (
     <>
-      <main ref={main} className="flex flex-1 flex-col justify-center">
-        {screens.map((screen, i) => <section key={STEPS[i].id} hidden={i !== step} aria-label={STEPS[i].label}>{screen}</section>)}
+      <main ref={main} className="flex-1">
+        {screens.map((screen, i) => <section key={STEPS[i].id} hidden={i !== step} aria-label={STEPS[i].label} className="page-arrives">{screen}</section>)}
       </main>
       <nav aria-label="Étapes de la démo" className="sticky bottom-0 bg-white">
         <div className={`${frame} flex items-center gap-3 py-4 sm:gap-4`}>
@@ -104,10 +111,10 @@ export default function DemoTour() {
               </li>
             ))}
           </ol>
-          {step > 0 ? <a href={`#${STEPS[step - 1].id}`} onClick={follow(step - 1)} className={quietButton}>Retour</a> : null}
+          {step > 0 ? <a href={`#${STEPS[step - 1].id}`} onClick={follow(step - 1)} className={`${quietButton} max-sm:px-3.5`}><ArrowLeft className="h-5 w-5 sm:hidden" aria-hidden /><span className="max-sm:sr-only">Retour</span></a> : null}
           {step < STEPS.length - 1
-            ? <button type="button" onClick={advance} className={darkButton}>Suivant</button>
-            : <Link href="/" className={darkButton}>Accueil</Link>}
+            ? <button type="button" onClick={advance} className={`${primaryButton} sm:min-w-52`}>{next}</button>
+            : <Link href="/essayer" prefetch className={primaryButton}>Essayer avec ma facture</Link>}
         </div>
       </nav>
     </>

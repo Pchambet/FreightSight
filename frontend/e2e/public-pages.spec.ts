@@ -120,9 +120,9 @@ test("the demurrage calculator computes and reads its state from the URL", async
 test("the home page opens on the gain, and its calculator gives the engine's own coefficient", async ({ page }) => {
   await page.goto("/");
   // The same chair on the usual coefficient, then on its real cost with the margin its owner had in mind.
-  const { sale_price, unit_fob, unit_landed } = story.tour.chair;
-  const kept = Number(sale_price) - Number(unit_landed);
-  const hoped = Number(sale_price) - Number(unit_fob) * Number(story.tour.assumed_coefficient);
+  const { sale_price, pricing } = story.tour.board.find((a) => a.sku === "CHA-ALU-ANT")!;
+  const kept = Number(sale_price) - Number(pricing.cost);
+  const hoped = Number(sale_price) - Number(pricing.bought) * Number(story.tour.assumed_coefficient);
   const fr = (n: number) => new RegExp(n.toFixed(2).replace(".", ","));
   await expect(page.getByTestId("margin-Avant")).toHaveText(fr(kept));
   await expect(page.getByTestId("margin-Après")).toHaveText(fr(hoped));
@@ -227,79 +227,121 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
   expect(signIn.headers()["x-clerk-auth-status"]).toBeDefined();
 });
 
-test("the demo goes from the hook to the next step with the one button, and never skips a reveal", async ({ page }) => {
+const demoButton = (page: Page) => page.getByRole("navigation", { name: "Étapes de la démo" }).getByRole("button");
+
+test("the demo goes from the hook to the visitor's own invoice with one button, that says what it does", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Voir la démo" }).click();
   await expect(page).toHaveURL(/\/demo$/);
-  const next = page.getByRole("button", { name: "Suivant" });
+  const next = demoButton(page);
   const screen = page.locator("main section:not([hidden])");
 
-  // What a 1.12 coefficient lets the owner believe — not the margin on the bare purchase price (45,7 %).
-  await expect(screen).toContainText(/39,2\s%/);
+  await expect(screen).toContainText(/Vous pensez gagner14,92\s€/);
+  await expect(next).toHaveText("Voir la vraie marge");
+  const at = (await page.getByRole("heading", { level: 1 }).boundingBox())!.y;
   await next.click();
-  await expect(screen).toContainText(/20,6\s%/);
+  await expect(screen).toContainText(/Vous gagnez8,04\s€/);
   await expect(page).toHaveURL(/\/demo$/); // revealed first, left second
 
   await next.click();
-  await expect(page).toHaveURL(/#place$/);
-  await expect(screen).toContainText("1,44");
-  await next.click();
   await expect(page).toHaveURL(/#facture$/);
+  expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y).toBe(at); // the titles do not jump
+  await expect(next).toHaveText("Lire la facture");
   await next.click();
   await expect(screen).toContainText(/47,91\s€/);
   await next.click();
-  await expect(page).toHaveURL(/#gains$/);
-  await expect(screen).toContainText(/23\s057\s€/);
+  await expect(page).toHaveURL(/#prix$/);
+  await expect(screen.getByRole("heading", { level: 1 })).toContainText(/9\s675\s€/);
+  await expect(screen).toContainText(/47,91\s€/); // the cost just read on the invoice
+  await expect(next).toHaveText("Appliquer les prix");
+  await next.click();
+  await expect(screen).toContainText("de marge retrouvée");
   await next.click();
   await expect(page).toHaveURL(/#vous$/);
   await expect(next).toHaveCount(0);
-  await expect(screen.locator('a[href^="mailto:"]').first()).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(/#gains$/);
+  await expect(page).toHaveURL(/#prix$/);
+  await expect(screen).toContainText("de marge retrouvée"); // as it was left
+  await page.goForward();
+  await page.getByRole("link", { name: "Essayer avec ma facture" }).click();
+  await expect(page).toHaveURL(/\/essayer$/);
+});
+
+test("in the demo a price is applied, typed or taken away as in the application", async ({ page }) => {
+  await page.goto("/demo#prix");
+  const title = page.locator("main section:not([hidden]) h1");
+  await page.getByRole("button", { name: /^Passer Chaise empilable alu anthracite à 45,88\s€$/ }).click();
+  await expect(title).toContainText(/6\s096\s€/);
+  await expect(title).toContainText(/3\s579\s€ déjà retrouvés/);
+  await expect(page.getByRole("row", { name: /^Chaise/ })).toContainText(/14,92\s€/); // the margin of the first screen
+  const table = page.getByLabel(/^Prix de vente HT de Table teck/);
+  await table.fill("555");
+  await table.press("Enter");
+  await expect(title).toContainText(/4\s659\s€ déjà retrouvés/); // 6 euros more on each of the 180 tables
+  await expect(page.getByRole("button", { name: /^Passer Table teck/ })).toHaveCount(0); // decided
+  await table.fill("");
+  await table.press("Enter");
+  await expect(page.getByRole("row", { name: /^Table teck/ })).toContainText("—");
+  await expect(title).toContainText(/3\s579\s€ déjà retrouvés/);
+});
+
+test("the largest importer's amount stays in its panel", async ({ page }) => {
+  for (const width of [390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/demo#vous");
+    await page.locator("#demo-purchases").fill("900000000000");
+    const amount = page.locator("main section:not([hidden]) strong");
+    await expect(amount).toHaveText(/45\s000\s000\s000\s€/);
+    const over = await amount.evaluate((el) => { const text = document.createRange(); text.selectNodeContents(el); return text.getBoundingClientRect().right - el.parentElement!.getBoundingClientRect().right; });
+    expect(over, `${width}`).toBeLessThanOrEqual(0);
+  }
 });
 
 test("the demo can be left from any screen, on a phone too", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const step of ["", "#place", "#facture", "#gains", "#vous"]) {
+  for (const step of ["", "#facture", "#prix", "#vous"]) {
     await page.goto(`/demo${step}`);
     // No link to the page one is on: it changed the address and left the screen as it was.
     await expect(page.locator('header a[href="/demo"]')).toHaveCount(0);
     await page.getByRole("link", { name: "Quitter" }).click();
     await expect(page, step).toHaveURL(/\/$/);
   }
-  await page.goto("/demo#vous");
-  await page.getByRole("navigation", { name: "Étapes de la démo" }).getByRole("link", { name: "Accueil" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Retrouvez votre marge");
 });
 
 test("the demo is driven from the keyboard on a call", async ({ page }) => {
   // A link opens on the screen that was talked about. The server only knows the first one: seeing this
   // one is also the sign that the page listens to the keyboard.
-  await page.goto("/demo#place");
+  await page.goto("/demo#facture");
   const screen = page.locator("main section:not([hidden])");
-  await expect(screen).toContainText("520 chaises");
+  await expect(demoButton(page)).toHaveText("Lire la facture");
   await page.keyboard.press("ArrowLeft");
-  await expect(screen).toContainText(/39,2\s%/);
+  await expect(screen).toContainText("Vous pensez gagner");
   await page.keyboard.press("ArrowRight");
-  await expect(screen).toContainText(/20,6\s%/);
-  await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(/#place$/);
+  await expect(screen).toContainText("Vous gagnez");
   await page.keyboard.press("ArrowRight");
   await expect(page).toHaveURL(/#facture$/);
 });
 
+test("an address sent when the demo had five screens still opens on the right one", async ({ page }) => {
+  await page.goto("/demo#gains");
+  await expect(page.locator("main section:not([hidden]) h1")).toContainText(/9\s675\s€/);
+  await demoButton(page).click();
+  await demoButton(page).click();
+  await expect(page).toHaveURL(/#vous$/);
+});
+
 test("coming back from the audit lands on the demo's own screen", async ({ page }) => {
   await page.goto("/demo#facture");
-  await expect(page.locator("main section:not([hidden])")).toContainText("Lire la facture");
-  await page.getByRole("link", { name: "Les gains" }).click(); // the step is reached inside the page
+  await expect(demoButton(page)).toHaveText("Lire la facture");
+  await page.getByRole("link", { name: "Le prix" }).click(); // the step is reached inside the page
   await page.getByRole("link", { name: "Voir le rapport" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Audit");
   await page.goBack();
-  await expect(page).toHaveURL(/#gains$/);
+  await expect(page).toHaveURL(/#prix$/);
   await expect(page.locator("main section:not([hidden])")).toContainText("facturés deux fois");
   await page.goBack();
-  await expect(page.locator("main section:not([hidden])")).toContainText("Lire la facture");
+  await expect(demoButton(page)).toHaveText("Lire la facture");
 });
 
 test("the visitor's purchases are read as typed, edited anywhere, or pasted with cents", async ({ page }) => {
@@ -325,9 +367,13 @@ test("the demo's audit is the customer's own document, and leads back to a next 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Audit");
   await expect(page.getByText(/23\s056,93\s€/).first()).toBeVisible();
-  await page.getByRole("link", { name: "Le même sur vos factures" }).click();
-  await expect(page).toHaveURL(/\/demo#vous$/);
-  await expect(page.getByRole("link", { name: "Déposer une facture" })).toBeVisible();
+  const rule = page.getByText("Un même euro n'est jamais compté par deux règles.").last();
+  await expect(rule).toBeHidden(); // folded on a screen
+  await page.emulateMedia({ media: "print" });
+  await expect(rule).toBeVisible(); // whole on paper
+  await page.emulateMedia({ media: null });
+  await page.getByRole("link", { name: "Essayer avec ma facture" }).click();
+  await expect(page).toHaveURL(/\/essayer$/);
 });
 
 // 320 px is below any phone it must fit: fonts are a few pixels wider on some systems than on others.
@@ -335,7 +381,7 @@ for (const width of [320, 360, 390, 768, 1024]) {
   test(`no public page scrolls sideways at ${width} px`, async ({ page }) => {
     // The landing page was 84 px wider than a phone, and 94 px wider than a tablet, until 23 December 2026.
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ["/", "/demo", "/demo#place", "/demo#facture", "/demo/audit", "/essayer", "/surestaries", "/design-partner", "/securite", "/confidentialite"]) {
+    for (const path of ["/", "/demo", "/demo#facture", "/demo#prix", "/demo#vous", "/demo/audit", "/essayer", "/surestaries", "/design-partner", "/securite", "/confidentialite"]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
     }

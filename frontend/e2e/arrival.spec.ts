@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { badCells, blankGood, byHand, emptyDraft, fromReading, isAmbiguous, isAmong, isUncounted, paste, request, toAmount, toDecimal, type Preview } from "../src/features/arrival/model";
 import { spreadsheet } from "../src/features/arrival/spreadsheet";
 import { priceRows } from "../src/features/overview/rows";
-import recorded from "./arrival-example.json";
+import recorded from "../src/features/arrival/example-answer.json";
 
 const PDF = "public/exemple-facture-transitaire.pdf";
 const ROWS = "Référence\tQté\tPA\tPV\tm3\nChaise empilable alu\t260\t21,00\t39,00\t28,6\nTable teck 180x90\t90\t185\t549\t28,8\n";
@@ -171,4 +171,15 @@ test("leaving the example leaves its coefficient too", async ({ page }) => {
   await page.locator('input[type="file"]').setInputFiles("public/exemple-facture-transitaire.pdf");
   await expect(page.getByLabel("Article", { exact: true }).first()).toHaveValue("Mon article");
   await expect(coefficient).toHaveValue("");
+});
+
+test("the example's answer stays on screen while a changed figure is computed", async ({ page }) => {
+  await page.goto("/essayer");
+  await page.route("**/essayer", (route) => (route.request().method() === "POST" ? new Promise((r) => setTimeout(r, 700)).then(() => route.continue()) : route.continue()));
+  await page.getByRole("button", { name: "Essayer avec un exemple" }).click();
+  const coefficient = page.getByLabel("Votre coefficient habituel");
+  await coefficient.fill("");
+  await coefficient.pressSequentially("1,15", { delay: 40 });
+  await expect(coefficient).toHaveValue("1,15"); // the field was taken away after the first key
+  await expect(page.getByTestId("arrival-result")).toContainText(/30,67\s€/);
 });

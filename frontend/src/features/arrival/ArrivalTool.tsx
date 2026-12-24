@@ -8,11 +8,13 @@ import { MAX_UPLOAD_BYTES } from "@/lib/uploads";
 import { previewArrival, readInvoice } from "./actions";
 import Charges from "./Charges";
 import example from "./example.json";
+import answered from "./example-answer.json";
 import Goods from "./Goods";
-import { blankGood, byHand, emptyDraft, fromReading, isAmong, request, type Draft, type Invoice, type Preview } from "./model";
+import { blankGood, byHand, emptyDraft, fromReading, isAmong, request, type Draft, type Invoice, type Preview, type Reading } from "./model";
 import Result from "./Result";
 
-const EXAMPLE_PDF = "/exemple-facture-transitaire.pdf";
+/** The engine's own answers to the example, held to it by backend/tests/test_arrivals.py: nobody waits for them. */
+const EXAMPLE = answered as unknown as { reading: Reading; preview: Preview };
 /** Refusals after which the charges can still be typed from the paper: the file is a scan, or no PDF we can read. */
 const TYPE_INSTEAD = new Set(["NO_TEXT_LAYER", "UNREADABLE_PDF", "TOO_MANY_PAGES"]);
 
@@ -48,14 +50,16 @@ export default function ArrivalTool({ end, initial, usual = "", title, forgets =
   const t = useTranslations("arrival");
   const [draft, setDraft] = useState<Draft>(() => initial ?? emptyDraft(usual));
   const [reading, setReading] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [failed, setProblem] = useState<string | null>(null);
   /** Files that are not in the figures, and why. Said until the next file or until it is closed: a new
    * calculation succeeding does not mean it is complete. */
   const [leftOut, setLeftOut] = useState<string[]>([]);
-  const [result, setResult] = useState<Preview | null>(null);
+  const [fetched, setResult] = useState<Preview | null>(null);
   const [over, setOver] = useState(false);
   /** The example is on screen: what comes next is the person's own invoice, not keeping somebody else's. */
   const [sample, setSample] = useState(false);
+  /** What the example asks: until one of its figures is changed, its answer is already here. */
+  const [exampleAsked, setExampleAsked] = useState<string | null>(null);
   const answer = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const started = draft.invoices.length > 0;
@@ -111,11 +115,36 @@ export default function ArrivalTool({ end, initial, usual = "", title, forgets =
     void readFrom(open.url, open.name).then((found) => setDraft((d) => ({ ...d, invoices: [...d.invoices, ...found] })));
   }, [open, readFrom]);
 
-  const showExample = async () => {
-    const invoices = await readFrom(EXAMPLE_PDF, "exemple-facture-transitaire.pdf");
-    if (!invoices.length) return;
+  const asking = (d: Draft) => {
+    const asked = request(d, (n) => t("goods.unnamed", { n }));
+    return asked ? JSON.stringify(asked) : null;
+  };
+  // The answer follows what is typed. A late reply never replaces a newer one, and the last figures stay
+  // on screen while the next are on their way.
+  const wanted = asking(draft);
+  const known = wanted !== null && wanted === exampleAsked;
+  const result = known ? EXAMPLE.preview : fetched;
+  const problem = known ? null : failed;
+  useEffect(() => {
+    if (!wanted || known) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const answer = await previewArrival(JSON.parse(wanted)).catch(() => ({ ok: false as const, code: "NETWORK_ERROR" }));
+      if (!current) return;
+      if (answer.ok) { setResult(answer.data); setProblem(null); }
+      else { setResult(null); setProblem(words(answer.code)); }
+    }, 300);
+    return () => { current = false; clearTimeout(timer); };
+  }, [wanted, known, words]);
+
+  const showExample = () => {
+    const shown: Draft = { invoices: [fromReading(EXAMPLE.reading, null)], goods: example.goods.map((g) => blankGood(g)), currency: "EUR", coefficient: example.coefficient };
+    setProblem(null);
+    setLeftOut([]);
     setSample(true);
-    setDraft({ invoices, goods: example.goods.map((g) => blankGood(g)), currency: "EUR", coefficient: example.coefficient });
+    setDraft(shown);
+    setResult(EXAMPLE.preview);
+    setExampleAsked(asking(shown));
   };
   const restart = () => {
     setSample(false);
@@ -129,22 +158,6 @@ export default function ArrivalTool({ end, initial, usual = "", title, forgets =
   useEffect(() => {
     if (shown && window.matchMedia("(max-width: 1023px)").matches) answer.current?.scrollIntoView({ block: "start" });
   }, [shown]);
-
-  // The answer follows what is typed. A late reply never replaces a newer one, and the last figures stay
-  // on screen while the next are on their way.
-  const asked = request(draft, (n) => t("goods.unnamed", { n }));
-  const wanted = asked ? JSON.stringify(asked) : null;
-  useEffect(() => {
-    if (!wanted) return;
-    let current = true;
-    const timer = setTimeout(async () => {
-      const answer = await previewArrival(JSON.parse(wanted)).catch(() => ({ ok: false as const, code: "NETWORK_ERROR" }));
-      if (!current) return;
-      if (answer.ok) { setResult(answer.data); setProblem(null); }
-      else { setResult(null); setProblem(words(answer.code)); }
-    }, 300);
-    return () => { current = false; clearTimeout(timer); };
-  }, [wanted, words]);
 
   const drop = {
     onDragOver: (e: React.DragEvent) => { e.preventDefault(); setOver(true); },

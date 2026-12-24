@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { onDarkButton, primaryButton } from "@/features/marketing/styles";
+import { onDarkButton } from "@/features/marketing/styles";
 import { site } from "@/lib/site";
 import { count, eur, wholeNumber } from "./format";
 import Step from "./Step";
@@ -10,11 +9,12 @@ import Step from "./Step";
 const DEFAULT_PURCHASES = 1_000_000;
 const grouped = (n: number) => (n ? count(n) : "");
 
-/** From the made-up importer to the visitor: what a small gap weighs on their purchases, and one next step. */
+/** From the made-up importer to the visitor: what a small gap weighs on their purchases. */
 export default function YoursStep() {
   const [typed, setTyped] = useState(grouped(DEFAULT_PURCHASES));
   const [copied, setCopied] = useState(false);
   const purchases = wholeNumber(typed);
+  const lost = eur(purchases * 0.05);
 
   async function copyAddress() {
     try {
@@ -30,13 +30,12 @@ export default function YoursStep() {
       title="Et chez vous ?"
       stage={
         <div className="bg-navy-900 p-6 text-white sm:p-10">
-          <h2 className="font-display text-3xl leading-[1.08] text-balance sm:text-4xl">Essayez avec votre facture</h2>
-          <p className="mt-4 text-lg leading-relaxed text-slate-200">Le vrai coût de chaque article s&apos;affiche aussitôt, sans compte.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/essayer" className={onDarkButton}>Déposer une facture</Link>
-            <a href={site.bookingUrl} className={`${primaryButton} focus-visible:outline-white`}>Réserver 20 minutes</a>
+          {/* As large as the panel lets it be, whatever the amount. */}
+          <p aria-live="polite" className="@container"><strong className="block font-display leading-none figure-proportional" style={{ fontSize: `min(6rem, ${150 / lost.length}cqw)` }}>{lost}</strong><span className="mt-4 block text-xl">chaque année, si 5&nbsp;% de frais vous échappent</span></p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={site.bookingUrl} className={onDarkButton}>Réserver 20 minutes</a>
+            <button type="button" onClick={copyAddress} aria-live="polite" className="text-base text-slate-200 underline-offset-4 hover:underline">{copied ? "Adresse copiée" : <><span className="sr-only">Copier l&apos;adresse </span>{site.contactEmail}</>}</button>
           </div>
-          <button type="button" onClick={copyAddress} aria-live="polite" className="mt-6 text-base text-slate-200 underline-offset-4 hover:underline">{copied ? "Adresse copiée" : <><span className="sr-only">Copier l&apos;adresse </span>{site.contactEmail}</>}</button>
         </div>
       }
     >
@@ -53,7 +52,6 @@ export default function YoursStep() {
           className="mt-2 w-full rounded-sm bg-slate-100 px-4 py-3 text-2xl font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-blue-600"
         />
       </div>
-      <p aria-live="polite">5&nbsp;% de frais oubliés, chaque année&nbsp;: <strong className="mt-2 block font-display text-6xl leading-none text-slate-900 figure-proportional">{eur(purchases * 0.05)}</strong></p>
     </Step>
   );
 }

@@ -6,7 +6,7 @@ export default function Gains() {
   return (
     <dl className="space-y-8 sm:space-y-10">
       {[
-        [gains.forgotten, "de frais oubliés dans les prix"],
+        [gains.forgotten, "de frais oubliés par le coefficient"],
         [gains.outlier, "de camion au-dessus du prix habituel"],
         [gains.duplicate, "facturés deux fois"],
       ].map(([amount, what]) => (

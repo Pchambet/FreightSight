@@ -6,10 +6,9 @@ lisent sur LinkedIn, favoris masqués. Tout s'enchaîne avec la flèche droite.
 
 | Temps | Écran | Voix |
 |---|---|---|
-| 0–18 s | **La marge**, puis la révélation | « Cette chaise est achetée 21 € en Chine et vendue 39. Avec un coefficient de 1,12, on croit faire 39 % de marge. Une fois toutes les factures arrivées : 20,6 %. » |
-| 18–35 s | **La place** | « Ces deux conteneurs sont aussi pleins l'un que l'autre. Mais les chaises valent trois fois moins que les tables, pour des frais proches. Un seul coefficient ne peut pas être juste pour les deux. » |
-| 35–55 s | **La facture** : la lire | « Tout vient de la facture du transitaire. Elle est lue ligne par ligne, puis répartie : ce parasol acheté 38,50 € revient à 47,91 €. » |
-| 55–80 s | **Les gains**, puis le rapport | « Sur huit conteneurs : 23 000 € de frais oubliés dans les prix, un camion anormalement cher, une manutention facturée deux fois. » |
-| 80–90 s | **Chez vous** | « Envoyez-moi une facture et la commande : je vous rends le coût réel de chaque article. Le lien est en commentaire. » |
+| 0–20 s | **La marge**, puis la révélation | « Cette chaise est achetée 21 € en Chine et vendue 39. Avec un coefficient de 1,12, on croit gagner 15 €. En vrai : 8. » |
+| 20–40 s | **La facture** : la lire | « Tout vient de la facture du transitaire. Elle est lue ligne par ligne, puis répartie : ce parasol acheté 38,50 € revient à 47,91 €. » |
+| 40–75 s | **Le prix** : appliquer celui de la chaise, puis les autres | « Sur les derniers arrivages, près de 10 000 € de marge à retrouver. Voici, article par article, le prix qui rend la marge prévue. Un clic, et c'est appliqué. » |
+| 75–90 s | **Chez vous** | « Déposez une de vos factures, sans compte : votre vraie marge s'affiche aussitôt. Le lien est en commentaire. » |
 
 Trois prises maximum ; la deuxième est souvent la bonne.

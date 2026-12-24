@@ -2,6 +2,8 @@ import type { Schemas } from "@/lib/api/client";
 
 type Sku = Schemas["SkuSummary"];
 
+export const cents = (amount: string | null) => Math.round(Number(amount ?? 0) * 100);
+
 /** One article on the home screen: what it costs, what it is sold for, and what it should be. */
 export type PriceRow = {
   sku: string;
@@ -48,3 +50,13 @@ export function priceRows(skus: Sku[], currency: string): PriceRow[] {
 }
 
 const rank = (pct: string | null) => (pct === null ? Infinity : Number(pct));
+
+/** What a row becomes at once when its price is changed (`null`: taken away): decided, nothing is advised any more. */
+export function repriced(row: PriceRow, price: string | null): Partial<PriceRow> {
+  const settled = { price, advised: null, toRecover: "0" };
+  if (price === null) return { ...settled, foreign: null, margin: null, pct: null };
+  if (price === row.advised) return { ...settled, margin: row.advisedMargin, pct: row.advisedPct };
+  if (row.foreign || row.cost === null) return settled;
+  const left = cents(price) - cents(row.cost);
+  return { ...settled, margin: (left / 100).toFixed(2), pct: ((left / cents(price)) * 100).toFixed(1) };
+}

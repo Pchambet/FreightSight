@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import Gains from "@/features/demo/Gains";
 import { InvoicePaper } from "@/features/demo/InvoiceStep";
 import { eur, ratio } from "@/features/demo/format";
@@ -78,7 +78,7 @@ export default function LandingPage() {
       <section className="pt-28 lg:pt-40">
         <h2 className={`${sectionTitle} ${frame}`}>De la facture au vrai coût</h2>
         <div className="mt-8 grid lg:mt-12 lg:grid-cols-2">
-          <div className="bg-slate-200 px-5 py-10 sm:px-8 lg:py-16 lg:pl-[max(2rem,calc((100vw-84rem)/2+2rem))] lg:pr-10"><InvoicePaper /></div>
+          <div className="min-w-0 bg-slate-200 px-5 py-10 sm:px-8 lg:py-16 lg:pl-[max(2rem,calc((100vw-84rem)/2+2rem))] lg:pr-10"><InvoicePaper /></div>
           <div className="flex flex-col justify-center gap-10 bg-navy-900 px-5 py-12 text-white sm:px-8 lg:pl-14 lg:pr-[max(2rem,calc((100vw-84rem)/2+2rem))]">
             {tour.invoice.units.map((u) => (
               <div key={u.description}>

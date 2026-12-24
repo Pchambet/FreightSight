@@ -37,7 +37,7 @@ from app.domain.models import (
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = ROOT / "docs" / "demo"
 #: What the browser tests of /essayer are answered with, in place of an API they do not have.
-RECORDED = ROOT / "frontend" / "e2e" / "arrival-example.json"
+RECORDED = ROOT / "frontend/src/features/arrival/example-answer.json"
 INVOICE = (DEMO / "fixtures" / "facture-transdemo-demo.pdf").read_bytes()
 BOX = "MSCU4821990"
 READ, PREVIEW = "/api/v1/public/arrivals/read", "/api/v1/public/arrivals/preview"
