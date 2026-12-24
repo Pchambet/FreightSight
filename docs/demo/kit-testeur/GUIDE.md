@@ -109,14 +109,14 @@ les précédents.
   **livrés** en dessous. **MSCU6702211** est signalé à risque : déchargé au Havre, toujours au
   terminal. Son dernier jour franc est celui de l'encadré en tête de ce guide ; une fois cette date
   passée, le conteneur l'a dépassé et les surestaries courent : même signal, en plus grave.
-- [ ] La **cloche** en haut à droite porte **1 alerte** pour ce conteneur (menu **Alertes** pour la lire).
+- [ ] La **cloche** en haut à droite porte **1 alerte** pour ce conteneur ; elle ouvre la liste.
 
 > **Valeur :** sans l'outil, on découvre les surestaries sur la facture de l'armateur, un mois après.
 
 ### Étape 3 — La facture du transitaire arrive (7 min)
 
-- [ ] Menu **Factures** → *Déposer une facture* → `5-facture-transitaire-MSCU6702211.pdf` → *Déposer
-  et lire*. Attendre quelques secondes la lecture.
+- [ ] Menu **Factures** → y déposer `5-facture-transitaire-MSCU6702211.pdf`. Attendre quelques secondes la
+  lecture.
 - [ ] La facture **n° 0571** de Marée Haute Logistique (5 943,09 € HT, TVA 0 % : transport international
   exonéré) est lue en
   **5 lignes**, chacune typée et rattachée au conteneur **MSCU6702211** :
@@ -129,11 +129,10 @@ les précédents.
   | Camionnage Le Havre – Carquefou | 440,00 € |
   | Debours droits de douane | 1 293,09 € |
 
-- [ ] *Retenir les 5 lignes* : le bandeau au-dessus des lignes les compte toutes comme retenues, et
-  leur somme égale le total HT de la facture. Puis *Confirmer les 5 lignes*. Rien n'est devenu un
-  coût avant ce clic.
-- [ ] Ouvrir le conteneur **MSCU6702211** (le bouton « Coûts unitaires · MSCU6702211 » de la page de la
-  facture y mène) : le **coût rendu par ligne de commande** s'affiche.
+- [ ] La somme des lignes égale le total HT de la facture : l'écran le dit. Cliquer *Valider*. Rien n'est
+  devenu un coût avant ce clic ; *Corriger* ouvre les lignes si l'une d'elles est mal lue.
+- [ ] Ouvrir le conteneur **MSCU6702211** (la page de la facture y mène) : le **coût réel** de chaque
+  article à bord s'affiche.
   **Parasol 3 m : 47,91 €** pour un prix d'achat de 38,50 € (+24 %) ; **coussin : 3,95 €** pour 3,20 €.
 
 ### Étape 4 — La facture déjà payée (3 min)
@@ -155,7 +154,7 @@ les précédents.
   **Conteneurs**, sous « Livrés », ou la recherche en haut de l'écran.
   Coût unitaire : **parasol 45,04 €**, **lampe 7,70 €** — les frais sont répartis à la valeur, comme dans
   la plupart des tableurs.
-- [ ] Dans **Coût rendu par ligne de commande**, *Et si la ventilation était :* passer le **fret maritime**, les
+- [ ] Déplier **Répartition des frais** : *Et si la ventilation était :* passer le **fret maritime**, les
   **THC** et le **camionnage** **au volume**. **Parasol 46,13 €**, **lampe 7,27 €**. C'est une simulation,
   rien n'est enregistré.
 
@@ -164,10 +163,11 @@ les précédents.
 
 ### Étape 6 — L'audit du trimestre : le moment « aïe » (10 min)
 
-- [ ] Menu **Audit des coûts** → période **du … au …** du trimestre de l'encadré en tête de ce guide
+- [ ] Menu **Plus → Audit des coûts** → période **du … au …** du trimestre de l'encadré en tête de ce guide
   (champs *Du* et *Au*, puis *Appliquer*). Tant que ce trimestre est le dernier clos, le raccourci
   *Dernier trimestre clos* donne la même chose.
-- [ ] Dans *Le coefficient que vous appliquez*, saisir **1,12**.
+- [ ] Le coefficient de l'audit est celui de l'accueil : dans **Vos marges**, *Votre coefficient*, saisir
+  **1,12**, puis revenir à l'audit.
 - [ ] Lire **L'essentiel** :
   - **8 conteneurs**, 189 180 € achetés FOB, **234 938,53 € de coût rendu** ;
   - **coefficient d'approche réel : 1,24**, pas 1,12 ;
@@ -195,19 +195,20 @@ les précédents.
 - [ ] **Paramètres → Barèmes d'estimation** : ajouter quatre barèmes, par conteneur, au forfait, en
   EUR — **Fret maritime 3 650**, **Manutention portuaire (THC) 285**, **Frais de dédouanement 145**,
   **Camionnage / livraison 440**. (N'ajoutez pas de barème de surestaries pour ce test.)
-- [ ] Ouvrir le conteneur **MSCU6715564** (520 chaises, arrivée prévue à la date de l'encadré) →
-  *Estimer avec les barèmes*. Les droits de douane s'estiment seuls à partir du tarif.
+- [ ] Ouvrir le conteneur **MSCU6715564** (520 chaises, arrivée prévue à la date de l'encadré), déplier
+  **Estimations** → *Estimer avec les barèmes*. Les droits de douane s'estiment seuls à partir du tarif.
 - [ ] Coût rendu **estimé de la chaise : 30,96 €** pour un prix d'achat de 21,50 € — avant toute facture.
   Quand la vraie facture arrivera, elle remplacera chaque estimé un pour un, et l'écart sera mesuré.
 
 ### Étape 8 — Se promener (libre)
 
-- [ ] **Vos marges**, « Vos frais » déplié : coefficient d'approche par mois et par fournisseur.
-- [ ] **Articles** → `CHA-ALU-ANT` : le coût unitaire de la chaise, conteneur après conteneur.
-- [ ] **Rapports** : coût rendu par fournisseur, par route, par type de frais ; exports CSV.
+- [ ] **Vos marges** : ce qu'il manque de marge sur les derniers arrivages, et le prix à appliquer sur
+  chaque article. Le bouton bleu l'applique, la croix garde le prix actuel.
+- [ ] Cliquer sur la chaise `CHA-ALU-ANT` : son coût réel, conteneur après conteneur.
+- [ ] **Plus → Analyses** : coût réel par fournisseur, par route, par type de frais ; exports CSV.
 - [ ] **Historique** : un journal en ajout seul — les factures confirmées, les imports de frais, vos
   modifications, qui les a faites et quand.
-- [ ] Le sélecteur de langue : tout existe aussi en anglais.
+- [ ] La langue se change dans le menu de votre compte : tout existe aussi en anglais.
 
 ---
 

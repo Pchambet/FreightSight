@@ -89,6 +89,21 @@ body {
     }
   }
 }
+/* The application: a page arrives without a jump, and says it is on its way only when it is late. */
+.page-arrives {
+  animation: page-arrives 0.16s ease-out;
+}
+.page-waiting {
+  transform-origin: left;
+  animation: page-waiting 4s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s backwards;
+}
+@keyframes page-arrives {
+  from { opacity: 0; }
+}
+@keyframes page-waiting {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.9); }
+}
 @keyframes margin-regained {
   from { clip-path: inset(0 28% 0 0); }
   to { clip-path: inset(0); }

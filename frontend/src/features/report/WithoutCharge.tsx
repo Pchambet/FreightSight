@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useLocale, useTranslations } from "next-intl";
 import { Info } from "lucide-react";
 import { money } from "@/lib/format";

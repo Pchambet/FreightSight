@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import AppHeader from "@/components/layout/AppHeader";
 import HashOpener from "@/components/layout/HashOpener";
-import SampleDataBanner from "@/components/layout/SampleDataBanner";
 
 export async function AppShell({ children, orgName, unreadAlerts = 0, hasSampleData = false }: { children: React.ReactNode; orgName?: string; unreadAlerts?: number; hasSampleData?: boolean }) {
   const t = await getTranslations();
@@ -18,9 +17,8 @@ export async function AppShell({ children, orgName, unreadAlerts = 0, hasSampleD
       >
         {t("common.skipToContent")}
       </a>
-      <AppHeader unreadAlerts={unreadAlerts} orgName={orgName} />
+      <AppHeader unreadAlerts={unreadAlerts} orgName={orgName} hasSampleData={hasSampleData} />
       <HashOpener />
-      {hasSampleData ? <SampleDataBanner /> : null}
       <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</main>
     </div>
   );
@@ -40,10 +38,10 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
 
 export function Card({ title, right, children, className }: { title?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white rounded-lg border border-slate-200 overflow-hidden ${className ?? ""}`}>
+    <div className={`bg-white rounded-xl border border-slate-200 overflow-hidden ${className ?? ""}`}>
       {title ? (
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">{title}</h2>
+          <h2 className="text-base font-medium">{title}</h2>
           {right}
         </div>
       ) : null}
@@ -52,9 +50,9 @@ export function Card({ title, right, children, className }: { title?: React.Reac
   );
 }
 
-export const th = "px-4 py-2.5 text-left text-xs font-medium text-slate-500 uppercase tracking-wider whitespace-nowrap";
+export const th = "px-5 py-3 text-left text-sm font-medium text-slate-600 whitespace-nowrap";
 export const thRight = `${th} text-right`;
-export const td = "px-4 py-2.5 whitespace-nowrap";
+export const td = "px-5 py-3 whitespace-nowrap";
 export const tdRight = `${td} text-right tabular-nums`;
 export const input = "w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none";
 export const label = "block text-xs font-medium text-slate-600 mb-1";

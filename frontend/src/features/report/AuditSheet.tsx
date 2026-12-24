@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getTranslations } from "next-intl/server";
 import ScrollRegion from "@/components/shared/ScrollRegion";
 import { monthTitle } from "@/features/overview/period";

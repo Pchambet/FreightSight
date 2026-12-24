@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import Sparkline from "@/components/charts/Sparkline";
 import MetricLabel from "@/components/shared/MetricLabel";

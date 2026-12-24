@@ -20,11 +20,11 @@ export default function Panel({
   id?: string;
 }) {
   return (
-    <section id={id} className={`min-w-0 bg-white rounded-xl border border-slate-200 shadow-card ${className ?? ""}`}>
+    <section id={id} className={`min-w-0 bg-white rounded-xl border border-slate-200 ${className ?? ""}`}>
       {title ? (
         <div className="px-5 pt-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+            <h2 className="text-base font-medium text-slate-900">{title}</h2>
             {subtitle ? <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p> : null}
           </div>
           {right ? <div className="shrink-0 text-xs">{right}</div> : null}

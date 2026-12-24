@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
+/** Around several sections: one list, not a pile of cards. */
+export const folds = "divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white [&>details]:rounded-none [&>details]:border-0";
+
 /**
  * Secondary content: visible on demand so the primary story stays above the fold.
  *
@@ -27,9 +30,9 @@ export default function CollapsibleSection({
   const [open, setOpen] = useState(defaultOpen);
   return (
     <details id={id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group bg-white rounded-lg border border-slate-200 overflow-hidden">
-      <summary className="flex items-center justify-between gap-3 px-5 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
+      <summary className="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
         <div>
-          <span className="text-sm font-semibold text-slate-800">{title}</span>
+          <span className="text-base font-medium text-slate-900">{title}</span>
           {hint ? <span className="block text-xs text-slate-500 mt-0.5">{hint}</span> : null}
         </div>
         <ChevronDown className="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180" />

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { badCells, blankGood, byHand, emptyDraft, fromReading, isAmbiguous, isAmong, isUncounted, paste, request, toAmount, toDecimal, type Preview } from "../src/features/arrival/model";
 import { spreadsheet } from "../src/features/arrival/spreadsheet";
+import { priceRows } from "../src/features/overview/rows";
 import recorded from "./arrival-example.json";
 
 const PDF = "public/exemple-facture-transitaire.pdf";
@@ -146,4 +147,28 @@ test("one's own invoice takes the example's place", async ({ page }) => {
   await expect(page.getByText("Total de la facture retrouvé")).toHaveCount(1);
   await expect(page.getByLabel("Article", { exact: true }).first()).toHaveValue("");
   await expect(page.getByRole("button", { name: "Essayer avec ma facture" })).toHaveCount(0);
+});
+
+const sku = (over: object) => ({ sku: "A", description: "Chaise", unit_fob: "20.0000", containers_held: 0, fob_missing: null, sale_price: "39.0000", sale_currency: "EUR", pricing: { cost: "30.0000", bought: "20.0000", estimated: false, margin_unit: "9.0000", margin_pct: "23.1", advised_price: "45.00", advised_margin_unit: "15.0000", advised_margin_pct: "33.3", to_recover: "600.00" }, ...over }) as never;
+
+test("the home page puts first what a click brings back, then the thin margins, then what has no price", () => {
+  const settled = { cost: "30.0000", bought: "20.0000", estimated: true, margin_unit: "3.0000", margin_pct: "9.0", advised_price: null, advised_margin_unit: null, advised_margin_pct: null, to_recover: "0.00" };
+  const rows = priceRows([sku({ sku: "none", sale_price: null, pricing: { ...settled, margin_unit: null, margin_pct: null } }), sku({ sku: "thin", pricing: settled }), sku({ sku: "gain" }), sku({ sku: "usd", sale_currency: "USD", pricing: { ...settled, margin_unit: null, margin_pct: null } }), sku({ sku: "wait", pricing: null }), sku({ sku: "rate", pricing: null, fob_missing: "FX_RATE_MISSING" })], "EUR");
+  expect(rows.slice(0, 2).map((r) => r.sku)).toEqual(["gain", "thin"]);
+  const by = Object.fromEntries(rows.map((r) => [r.sku, r]));
+  expect(by.gain).toMatchObject({ advised: "45.00", toRecover: "600.00", foreign: null, waiting: null, meant: { price: null, cost: null } });
+  expect([by.none.price, by.usd.foreign, by.thin.estimated]).toEqual([null, "USD", true]);
+  // Without a real cost nothing is made up: the row says what it waits for.
+  expect([by.wait.cost, by.wait.waiting, by.rate.waiting]).toEqual([null, "charges", "rate"]);
+});
+
+test("leaving the example leaves its coefficient too", async ({ page }) => {
+  await page.goto("/essayer");
+  await page.getByRole("button", { name: "Essayer avec un exemple" }).click();
+  const coefficient = page.getByLabel("Votre coefficient habituel");
+  await expect(coefficient).toHaveValue("1,12");
+  await page.getByLabel("Article", { exact: true }).first().fill("Mon article");
+  await page.locator('input[type="file"]').setInputFiles("public/exemple-facture-transitaire.pdf");
+  await expect(page.getByLabel("Article", { exact: true }).first()).toHaveValue("Mon article");
+  await expect(coefficient).toHaveValue("");
 });

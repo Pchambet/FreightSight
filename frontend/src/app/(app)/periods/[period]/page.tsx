@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AlertTriangle, CheckCircle2, Download, Hourglass, LockKeyhole } from "lucide-react";
@@ -190,7 +190,7 @@ export default async function PeriodPage({ params }: Params) {
             <tbody className="divide-y divide-slate-100 border-t border-slate-200">
               {readiness.containers_with_estimates.map((c) => (
                 <tr key={c.container_id} className="hover:bg-slate-50">
-                  <td className="px-5 py-2.5"><Link href={`/container/${c.container_id}`} className="font-mono text-blue-700 hover:underline">{c.container_number}</Link></td>
+                  <td className="px-5 py-2.5"><Link href={`/container/${c.container_id}`} className="font-medium text-slate-900 hover:text-blue-700">{c.container_number}</Link></td>
                   <td className="px-5 py-2.5 text-right tabular-nums font-medium text-slate-900">{money(c.estimated, currency, locale)}</td>
                 </tr>
               ))}
@@ -222,7 +222,7 @@ export default async function PeriodPage({ params }: Params) {
                 <tbody className="divide-y divide-slate-100">
                   {accruals.map((a, i) => (
                     <tr key={`${a.container_id}-${a.cost_type}-${i}`} className="hover:bg-slate-50">
-                      <td className="px-5 py-2.5"><Link href={`/container/${a.container_id}`} className="font-mono text-blue-700 hover:underline">{a.container_number}</Link></td>
+                      <td className="px-5 py-2.5"><Link href={`/container/${a.container_id}`} className="font-medium text-slate-900 hover:text-blue-700">{a.container_number}</Link></td>
                       <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{dateShort(a.arrived_on, locale)}{a.arrived_on && a.arrived_on.slice(0, 7) < period ? <span className="ml-1.5 text-xs text-amber-800">{t("accruals.earlier")}</span> : null}</td>
                       <td className="px-3 py-2.5 text-slate-700">{tt.has(a.cost_type) ? tt(a.cost_type) : a.cost_type}</td>
                       <td className="px-5 py-2.5 text-right tabular-nums font-medium text-slate-900">{money(a.amount_base, currency, locale)}</td>

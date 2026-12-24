@@ -89,7 +89,7 @@ export default function AllocationPanel({ containerId, poId, report }: { contain
       ) : null}
       <ScrollRegion label={tr("title")}>
         <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50">
+          <thead className="border-b border-slate-200">
             <tr>
               <th className={th}>{tr("th.line")}</th>
               {poId ? <th className={th}>{tr("th.container")}</th> : null}

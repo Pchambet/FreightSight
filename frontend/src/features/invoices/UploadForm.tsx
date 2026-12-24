@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { btnSecondary, label } from "@/components/layout/AppShell";
+import { btnSecondary } from "@/components/layout/AppShell";
 import { uploadInvoice } from "@/features/actions";
 import { MAX_UPLOAD_BYTES, fileSize, isTooLarge } from "@/lib/uploads";
 
@@ -111,42 +111,36 @@ export default function UploadForm() {
   };
 
   return (
-    <div className="p-5 space-y-4">
-      <div>
-        <span id="invoice-file-label" className={label}>{t("fileLabel")}</span>
-        <label
-          aria-labelledby="invoice-file-label"
-          onDragOver={(e) => {
-            e.preventDefault();
-            if (!running) setOver(true);
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setOver(false);
-            add(e.dataTransfer.files);
-          }}
-          className={`flex items-center gap-3 rounded-md border border-dashed px-4 py-4 focus-within:ring-2 focus-within:ring-blue-500 ${
-            running ? "border-slate-200 cursor-default" : over ? "border-blue-400 bg-blue-50 cursor-copy" : "border-slate-300 hover:bg-slate-50 cursor-pointer"
-          }`}
-        >
-          <FileUp className="w-5 h-5 text-slate-400 shrink-0" aria-hidden />
-          <span className="text-sm text-slate-600">{t("chooseMany")}</span>
-          <input
-            ref={inputRef}
-            id="invoice-file"
-            type="file"
-            multiple
-            accept="application/pdf,image/png,image/jpeg"
-            className="sr-only"
-            disabled={running}
-            onChange={(e) => add(e.target.files)}
-          />
-        </label>
-      </div>
+    <div className="space-y-4">
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!running) setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          add(e.dataTransfer.files);
+        }}
+        className={`flex items-center justify-center gap-3 rounded-xl px-6 py-8 text-lg font-medium text-slate-900 transition-colors focus-within:ring-2 focus-within:ring-blue-600 ${over ? "bg-blue-200" : "bg-blue-100"} ${running ? "" : "cursor-pointer hover:bg-blue-200/70"}`}
+      >
+        {running ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-blue-700" aria-hidden /> : <FileUp className="h-5 w-5 shrink-0 text-blue-700" aria-hidden />}
+        {running ? t("progress", { done: run.done, total: run.total }) : t("drop")}
+        <input
+          ref={inputRef}
+          id="invoice-file"
+          type="file"
+          multiple
+          accept="application/pdf,image/png,image/jpeg"
+          className="sr-only"
+          disabled={running}
+          onChange={(e) => add(e.target.files)}
+        />
+      </label>
 
       {items.length ? (
-        <ul className="divide-y divide-slate-100 rounded-md border border-slate-200" aria-label={t("listLabel")}>
+        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white" aria-label={t("listLabel")}>
           {items.map((i) => (
             <li key={i.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{i.file.name}</span>
@@ -172,7 +166,7 @@ export default function UploadForm() {
         ) : null}
         {/* Present before anything happens, so a screen reader hears the progress and the outcome. */}
         <p role="status" className="text-sm text-slate-600">
-          {running ? t("progress", { done: run.done, total: run.total }) : finished ? t("summary", { created: count("created"), duplicate: count("duplicate"), failed: count("failed") }) : ""}
+          {running ? <span className="sr-only">{t("progress", { done: run.done, total: run.total })}</span> : finished && items.length > 1 ? t("summary", { created: count("created"), duplicate: count("duplicate"), failed: count("failed") }) : ""}
         </p>
       </div>
     </div>

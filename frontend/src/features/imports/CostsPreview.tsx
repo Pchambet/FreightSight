@@ -59,7 +59,7 @@ export default function CostsPreview({
             <ScrollRegion label={t("byType")} className="mt-3 rounded-md border border-slate-200 max-w-2xl">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <caption className="sr-only">{t("byType")}</caption>
-                <thead className="bg-slate-50"><tr><th className={th}>{t("th.type")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th></tr></thead>
+                <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.type")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {m.by_type.map((r) =>
                     // Import VAT is tracked, never a landed cost: listed, outside the total above.
@@ -77,7 +77,7 @@ export default function CostsPreview({
             <ScrollRegion label={t("byCurrency")} className="mt-3 rounded-md border border-slate-200 max-w-2xl">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <caption className="sr-only">{t("byCurrency")}</caption>
-                <thead className="bg-slate-50"><tr><th className={th}>{t("th.currency")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.inCurrency")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th></tr></thead>
+                <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.currency")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.inCurrency")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {m.by_currency!.map((r) => (
                     <tr key={r.currency}><td className={td}>{r.currency}</td><td className={tdRight}>{r.rows}</td><td className={tdRight}>{money(r.total, r.currency, locale)}</td><td className={tdRight}>{eur(r.total_base)}</td></tr>
@@ -95,7 +95,7 @@ export default function CostsPreview({
           <p className="mt-1 text-xs text-slate-600 max-w-2xl">{t("labelsHint")}</p>
           <ScrollRegion label={t("labelsTitle", { count: unknown.length })} className="mt-2 rounded-md border border-slate-200 max-w-3xl max-h-80 overflow-y-auto">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50"><tr><th className={th}>{t("th.label")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th><th className={th}>{t("th.type")}</th></tr></thead>
+              <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.label")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th><th className={th}>{t("th.type")}</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {unknown.map((u, i) => (
                   <tr key={u.label}>

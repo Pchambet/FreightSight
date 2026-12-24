@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/layout/AppShell";
-import CollapsibleSection from "@/components/shared/CollapsibleSection";
+import CollapsibleSection, { folds } from "@/components/shared/CollapsibleSection";
 import SettingsForm from "@/features/settings/SettingsForm";
 import RateCards from "@/features/settings/RateCards";
 import ServiceStatus from "@/features/settings/ServiceStatus";
 import ErpConnection from "@/features/erp/ErpConnection";
-import WorkflowNextStep from "@/features/workflow/WorkflowNextStep";
-import { settingsHubStep } from "@/features/workflow/steps";
 import { api } from "@/lib/api/client";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,30 +24,28 @@ export default async function SettingsPage() {
   ]);
   if (error || !data) throw new Error("api_error");
   const rateCards = cards.data ?? [];
-  const hubStep = settingsHubStep(rateCards.length > 0);
 
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <WorkflowNextStep step={hubStep} />
-      <div className="space-y-3">
-        <CollapsibleSection id="organization" title={t("sections.organization")} hint={t("sections.organizationHint")} defaultOpen>
+      <PageHeader title={t("title")} />
+      <div className={folds}>
+        <CollapsibleSection id="organization" title={t("sections.organization")} defaultOpen>
           <div className="p-5">
             <SettingsForm org={data} />
           </div>
         </CollapsibleSection>
-        <CollapsibleSection id="rate-cards" title={t("sections.rateCards")} hint={t("sections.rateCardsHint")} defaultOpen={rateCards.length === 0}>
+        <CollapsibleSection id="rate-cards" title={t("sections.rateCards")}>
           <div className="p-5">
             <RateCards cards={rateCards} currency={data.base_currency} />
           </div>
         </CollapsibleSection>
-        <CollapsibleSection id="erp" title={t("sections.erp")} hint={t("sections.erpHint")}>
+        <CollapsibleSection id="erp" title={t("sections.erp")}>
           <div className="p-5">
             <ErpConnection connection={erp.response.status === 200 ? (erp.data ?? null) : null} runs={runs.data ?? []} />
           </div>
         </CollapsibleSection>
         {service.data ? (
-          <CollapsibleSection id="service" title={t("sections.service")} hint={t("sections.serviceHint")} defaultOpen={service.data.checks.some((c) => c.state === "degraded")}>
+          <CollapsibleSection id="service" title={t("sections.service")} defaultOpen={service.data.checks.some((c) => c.state === "degraded")}>
             <ServiceStatus checks={service.data.checks} checkedAt={service.data.checked_at} />
           </CollapsibleSection>
         ) : null}

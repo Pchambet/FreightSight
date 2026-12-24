@@ -16,6 +16,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
+    // A page fetched ahead is shown as it is for half a minute at most; anything saved here fetches it again.
+    staleTimes: { static: 30, dynamic: 0 },
     serverActions: {
       // Invoices and import files are uploaded through Server Actions. Next refuses a body over 1 MB
       // by default, and the refusal reaches the page as a crash, while a scanned invoice easily

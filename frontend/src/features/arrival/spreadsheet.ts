@@ -1,8 +1,8 @@
 import type { Preview } from "./model";
 
-/** The result as a file Excel opens with a double click: semicolons, comma decimals and a byte-order mark in
- * French, where a comma-separated file lands in one column. */
-export function spreadsheet(result: Preview, locale: string, heading: string[]): Blob {
+/** A file Excel opens with a double click: semicolons, comma decimals and a byte-order mark in French, where
+ * a comma-separated file lands in one column. */
+export function csv(rows: (string | null)[][], heading: string[], locale: string): Blob {
   const french = locale === "fr";
   const separator = french ? ";" : ",";
   const cell = (v: string | null) => {
@@ -12,9 +12,11 @@ export function spreadsheet(result: Preview, locale: string, heading: string[]):
     const safe = /^[=+@\t\r-]/.test(said) && !/^-?\d+([.,]\d+)?$/.test(said) ? `'${said}` : said;
     return /["\n]/.test(safe) || safe.includes(separator) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
-  const rows = result.goods.map((g) => [g.label, g.quantity.replace(/\.?0+$/, ""), g.unit_price, g.unit_fees, g.unit_landed, g.sale_price, g.unit_margin, g.margin_pct].map(cell));
-  return new Blob(["\ufeff" + [heading.map(cell), ...rows].map((r) => r.join(separator)).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  return new Blob(["\ufeff" + [heading, ...rows].map((r) => r.map(cell).join(separator)).join("\r\n")], { type: "text/csv;charset=utf-8" });
 }
+
+export const spreadsheet = (result: Preview, locale: string, heading: string[]): Blob =>
+  csv(result.goods.map((g) => [g.label, g.quantity.replace(/\.?0+$/, ""), g.unit_price, g.unit_fees, g.unit_landed, g.sale_price, g.unit_margin, g.margin_pct]), heading, locale);
 
 export function download(file: Blob, name: string) {
   const url = URL.createObjectURL(file);

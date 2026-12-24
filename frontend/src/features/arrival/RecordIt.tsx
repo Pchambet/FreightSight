@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -14,12 +14,12 @@ import { recordArrival } from "./record";
 import SpreadsheetButton from "./SpreadsheetButton";
 
 /** In the application the calculation is recorded: the order, its container, the charges, the documents. */
-export default function RecordIt({ title, open, children }: { title: React.ReactNode; open?: { url: string; name: string }; children?: React.ReactNode }) {
+export default function RecordIt({ title, open, usual, children }: { title: React.ReactNode; usual?: string; open?: { url: string; name: string }; children?: React.ReactNode }) {
   // What was calculated before the account existed is waiting in this browser: undefined until it was looked for.
   const [kept, setKept] = useState<Draft | null | undefined>(undefined);
   useEffect(() => { void keptDraft().then(setKept); }, []);
   if (kept === undefined) return <div className="min-h-[30rem]">{title}</div>;
-  return <ArrivalTool title={title} open={open} initial={(!open && kept) || undefined} end={({ draft, result }) => <End draft={draft} result={result} />}>{children}</ArrivalTool>;
+  return <ArrivalTool title={title} open={open} usual={usual} initial={(!open && kept) || undefined} end={({ draft, result }) => <End draft={draft} result={result} />}>{children}</ArrivalTool>;
 }
 
 const tidy = (typed: string) => typed.replace(/[\s-]/g, "").toUpperCase();
@@ -53,7 +53,7 @@ function End({ draft, result }: { draft: Draft; result: Preview | null }) {
         return { ...invoice, vendor: reading?.vendor ?? null, invoice_number: reading?.invoice_number ?? null, currency: reading?.currency, total: reading?.total ?? null, subtotal: reading?.subtotal ?? null, file: file ? files++ : null };
       });
       if (invoices.reduce((sum, i) => sum + (i.file?.size ?? 0), 0) > MAX_UPLOAD_BYTES) return void toast.error(t("tooHeavy"));
-      form.append("payload", JSON.stringify({ container_number: number, currency: asked.currency, goods: asked.goods, invoices: sent }));
+      form.append("payload", JSON.stringify({ container_number: number, currency: asked.currency, assumed_coefficient: asked.assumed_coefficient, goods: asked.goods, invoices: sent }));
       const r = await recordArrival(form).catch(() => ({ ok: false as const, error: t("failed"), existingId: undefined }));
       if (!r.ok) {
         setExisting(r.existingId ?? null);

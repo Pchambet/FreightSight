@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useLocale, useTranslations } from "next-intl";
 import { td, th } from "@/components/layout/AppShell";
 import ScrollRegion from "@/components/shared/ScrollRegion";
@@ -210,7 +210,7 @@ export default function IssueGroups({
                   <summary className="cursor-pointer text-xs text-slate-600">{t("seeAll", { count: rows.length })}</summary>
                   <ScrollRegion label={sentences.length === 1 ? sentences[0] : t("detailOf", { list: shown.join(", ") })} className="mt-2 border border-slate-200 rounded-md max-h-64 overflow-y-auto bg-white">
                     <table className="min-w-full divide-y divide-slate-200 text-xs">
-                      <thead className="bg-slate-50"><tr><th className={th}>{th_("row")}</th><th className={th}>{th_("field")}</th><th className={th}>{th_("message")}</th></tr></thead>
+                      <thead className="border-b border-slate-200"><tr><th className={th}>{th_("row")}</th><th className={th}>{th_("field")}</th><th className={th}>{th_("message")}</th></tr></thead>
                       <tbody className="divide-y divide-slate-100">
                         {rows.slice(0, 200).map((i, idx) => (
                           <tr key={idx}>

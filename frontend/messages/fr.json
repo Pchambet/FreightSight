@@ -1,8 +1,6 @@
 {
   "common": {
     "appDescription": "Ventilation du coût de revient rendu et suivi des conteneurs pour les PME importatrices. Pré-alpha.",
-    "preAlpha": "Pré-alpha",
-    "language": "Langue",
     "french": "Français",
     "english": "English",
     "empty": "—",
@@ -10,8 +8,6 @@
     "select": "Choisir…",
     "loading": "Chargement…",
     "total": "Total",
-    "apiError": "L'API a renvoyé une erreur.",
-    "apiUnreachable": "L'API est injoignable. Le backend tourne-t-il ?",
     "skipToContent": "Aller au contenu principal",
     "dataUnavailable": "Vos données n'ont pas pu être lues",
     "retry": "Réessayer",
@@ -33,7 +29,7 @@
     "invoices": "Factures",
     "audit": "Historique",
     "variance": "Écarts",
-    "reports": "Rapports",
+    "reports": "Analyses",
     "help": "Aide",
     "overview": "Vos marges",
     "skus": "Articles",
@@ -51,128 +47,76 @@
   },
   "containers": {
     "title": "Conteneurs",
-    "subtitle": "{total, plural, one {# suivi} other {# suivis}} · {active} en cours · {atRisk, plural, one {# exposé} other {# exposés}} aux surestaries",
     "th": {
       "container": "Conteneur",
-      "shipment": "Expédition",
-      "milestone": "Étape",
-      "lastFreeDay": "Dernier jour franc",
-      "risk": "Risque",
-      "purchaseOrders": "Commandes",
-      "fob": "FOB",
-      "allocated": "Ventilé",
-      "costs": "Coûts saisis"
+      "status": "Où il en est",
+      "orders": "Commandes",
+      "fob": "Achats",
+      "allocated": "Frais"
     },
-    "none": "aucune",
+    "search": "Chercher un conteneur ou une commande",
+    "noInvoice": "sans facture",
     "empty": {
       "title": "Aucun conteneur pour l'instant",
-      "hint": "Importez des commandes ou ajoutez un conteneur ci-dessus.",
-      "importLink": "Importer des commandes",
-      "sampleHint": "Un dossier : une expédition et deux conteneurs, pour apprendre les écrans. Six mois : vingt conteneurs, trois fournisseurs, des factures et des surestaries, pour voir les tendances. Des données fictives, calculées par le produit, que vous effacez en un clic."
-    },
-    "sample": {
-      "load": "Charger un dossier d'exemple",
-      "loading": "Chargement…",
-      "loaded": "Jeu d'exemple chargé",
-      "failed": "Impossible de charger le jeu d'exemple",
-      "loadHistory": "Charger six mois d'exemple"
+      "start": "Nouvel arrivage"
     },
     "new": {
+      "open": "Conteneur seul",
       "label": "Numéro de conteneur",
-      "title": "ISO 6346 : 4 lettres puis 7 chiffres",
-      "submit": "Ajouter un conteneur",
-      "added": "Conteneur ajouté",
-      "failed": "Impossible de créer le conteneur",
-      "type": "Type",
-      "typeUnset": "Non précisé",
-      "typeHint": "Pour comparer les frais à taille égale"
+      "title": "4 lettres puis 7 chiffres, comme MSCU1234567",
+      "submit": "Ajouter",
+      "failed": "Impossible de créer le conteneur"
+    },
+    "views": {
+      "label": "Conteneurs affichés",
+      "all": "Tous",
+      "active": "En cours",
+      "closed": "Livrés",
+      "exposed": "Surestaries",
+      "nocost": "Sans facture",
+      "noMatch": "Rien ne correspond à « {q} ».",
+      "emptyView": "Aucun conteneur ici.",
+      "showAll": "Voir tous les conteneurs"
+    },
+    "sample": {
+      "load": "Charger six mois d'exemple",
+      "loading": "Chargement…",
+      "loaded": "Jeu d'exemple chargé",
+      "failed": "Impossible de charger le jeu d'exemple"
     },
     "risk": {
       "over": "{days} j de dépassement",
       "left": "J-{days}"
     },
-    "kpi": {
-      "fobActive": "FOB en cours",
-      "allocated": "Coûts ventilés",
-      "atRisk": "Exposés aux surestaries",
-      "noCost": "Sans coût saisi",
-      "nextLfd": "prochain dernier jour franc le {date}",
-      "nextLfdOver": "dernier jour franc dépassé depuis le {date}",
-      "activeCount": "{count} conteneurs en cours",
-      "ofActive": "sur {count} en cours",
-      "noneAtRisk": "aucun dernier jour franc sous 3 jours"
-    },
-    "todo": {
-      "title": "À traiter cette semaine",
-      "empty": "Rien d'urgent : aucun dernier jour franc sous 7 jours, tous les conteneurs en cours ont des lignes et des coûts.",
-      "lfd": "dernier jour franc le {date}",
-      "lfdOver": "dernier jour franc dépassé depuis le {date}",
-      "noLoads": "aucune ligne de commande chargée",
-      "noCost": "aucun coût saisi",
-      "open": "Ouvrir"
-    },
-    "steps": {
-      "title": "Comment obtenir un premier coût rendu",
-      "one": "Importez vos commandes",
-      "oneHint": "CSV ou Excel, export Sage, EBP ou Odoo : les colonnes sont détectées, rien n'est écrit avant votre validation.",
-      "two": "Ajoutez un conteneur et chargez-y des lignes",
-      "twoHint": "Numéro ISO ci-dessus, puis dans le conteneur : quelle quantité de quelle ligne est à bord.",
-      "three": "Saisissez un coût et lisez le coût rendu",
-      "threeHint": "Fret, THC, droits : un montant, une méthode, et le coût unitaire par référence apparaît.",
-      "or": "ou"
-    },
-    "views": {
-      "label": "Filtrer les conteneurs",
-      "all": "Tous",
-      "active": "En cours",
-      "exposed": "Exposés",
-      "nocost": "Sans coût",
-      "closed": "Livrés",
-      "group": "{label} · {count}",
-      "search": "N° de conteneur, expédition, commande…",
-      "noMatch": "Aucun conteneur ne correspond à « {q} » dans cette vue.",
-      "noMatchAnywhere": "Aucun conteneur ne correspond à « {q} ».",
-      "matchElsewhere": "{count, plural, one {# conteneur correspond} other {# conteneurs correspondent}} parmi tous les conteneurs",
-      "emptyView": "Aucun conteneur dans cette vue.",
-      "showAll": "Voir tous les conteneurs"
+    "status": {
+      "late": "{days, plural, =0 {Surestaries en cours} one {Surestaries depuis # jour} other {Surestaries depuis # jours}}",
+      "left": "{days, plural, =0 {À sortir aujourd'hui} one {À sortir demain} other {À sortir sous # jours}}",
+      "detention": "Détention en cours",
+      "empty": "Vide à rendre"
     }
   },
   "container": {
     "fallbackTitle": "Conteneur",
     "breadcrumb": "Conteneurs",
-    "lastFreeDay": "Dernier jour franc {date}",
-    "shipment": "Expédition {reference}",
-    "notesTitle": "À savoir sur cette ventilation",
-    "totals": {
-      "fob": "FOB",
-      "allocated": "Ventilé",
-      "vat": "TVA import",
-      "landed": "Coût rendu",
-      "unallocated": "Non ventilé"
-    },
-    "cards": {
-      "loads": "Chargements",
-      "addCost": "Ajouter un coût"
-    },
+    "lastFreeDay": "À sortir avant le {date}",
     "sections": {
-      "tracking": "Suivi & dates",
-      "trackingHint": "ETA, dernier jour franc, risque surestaries",
-      "loads": "Chargements",
-      "loadsHint": "Quelles lignes de commande sont dans ce conteneur",
-      "addCost": "Ajouter un coût manuellement",
-      "addCostHint": "Si la facture n'est pas encore arrivée ou l'extraction a échoué",
-      "allocation": "Ventilation détaillée",
-      "allocationHint": "Simuler une autre méthode de répartition par type de coût",
-      "ledger": "Journal des coûts",
-      "ledgerHint": "Tous les coûts saisis, avec statut estimé ou réel",
-      "audit": "Historique des modifications",
+      "allocation": "Répartition des frais",
+      "tracking": "Suivi et dates",
+      "loads": "Contenu",
+      "addCost": "Ajouter un frais",
+      "estimates": "Estimations",
+      "ledger": "Tous les frais",
+      "audit": "Historique",
       "erp": "Écriture dans l'ERP"
     },
     "notFound": {
       "title": "Conteneur introuvable",
       "body": "Il appartient peut-être à une autre société, ou il a été archivé.",
       "back": "Retour aux conteneurs"
-    }
+    },
+    "whatIsInside": "Que contient ce conteneur ?",
+    "noFees": "Aucun frais pour l'instant",
+    "dropInvoice": "Déposer la facture"
   },
   "tracking": {
     "title": "Suivi",
@@ -189,7 +133,6 @@
     "saved": "Suivi mis à jour",
     "failed": "Impossible de mettre à jour le conteneur",
     "providerTitle": "Fournisseur de suivi",
-    "providerHelp": "Utilisé quand vous cliquez « Suivre ce conteneur ». Manuel : vous saisissez les événements. Terminal49 et Shipsgo : les événements arrivent seuls une fois le fournisseur activé pour votre société — contactez-nous pour l'activer.",
     "providerDefault": "Fournisseur par défaut",
     "provider": {
       "manual": "Manuel",
@@ -291,17 +234,15 @@
     }
   },
   "unitCostHighlight": {
-    "title": "Coût unitaire par référence",
-    "subtitle": "Ce que vous vendez vraiment",
-    "fobUnit": "FOB unitaire",
-    "landedUnit": "Coût rendu unitaire",
-    "quantity": "{qty} chargées",
-    "skuHistory": "Voir l'historique du coût unitaire de cette référence",
-    "noCharge": "aucun frais encore ventilé",
-    "partlyEstimated": "en partie estimé"
+    "article": "Article",
+    "quantity": "Quantité",
+    "bought": "Acheté",
+    "fees": "Frais",
+    "cost": "Coût réel",
+    "estimated": "estimé"
   },
   "allocation": {
-    "title": "Coût rendu par ligne de commande",
+    "title": "Coût réel par ligne de commande",
     "preview": "simulation, non enregistrée",
     "lineCount": "{count, plural, one {# ligne} other {# lignes}}",
     "whatIf": "Et si la ventilation était :",
@@ -324,19 +265,16 @@
   "purchaseOrders": {
     "title": "Commandes",
     "subtitle": "{count} commandes",
-    "importCta": "Importer depuis CSV / Excel",
+    "importCta": "Importer",
     "th": {
       "po": "Commande",
       "supplier": "Fournisseur",
-      "currency": "Devise",
-      "lines": "Lignes",
-      "fob": "FOB ({currency})",
-      "containers": "Conteneurs"
+      "containers": "Conteneurs",
+      "fob": "Achats"
     },
-    "notLoaded": "non chargée",
-    "empty": "Aucune commande pour l'instant.",
-    "emptyLink": "Importez un fichier",
-    "emptySuffix": "pour commencer.",
+    "notLoaded": "sans conteneur",
+    "empty": "Aucune commande.",
+    "emptyLink": "Importer un fichier",
     "views": {
       "label": "Filtrer les commandes",
       "all": "Toutes",
@@ -353,12 +291,11 @@
     "noSupplier": "Sans fournisseur",
     "ordered": "commandé le {date}",
     "linesCard": "Lignes",
-    "addCostCard": "Ajouter un coût sur cette commande",
-    "notesTitle": "À savoir sur cette ventilation",
+    "addCostCard": "Ajouter un frais",
     "sections": {
-      "addCostHint": "Coût appliqué à toute la commande, ventilé sur ses lignes chargées",
-      "ledger": "Journal des coûts",
-      "ledgerHint": "Tous les coûts saisis sur cette commande"
+      "ledger": "Tous les frais",
+      "allocation": "Répartition des frais",
+      "estimates": "Estimations"
     },
     "th": {
       "lineNo": "N°",
@@ -368,12 +305,6 @@
       "weight": "kg",
       "volume": "CBM",
       "duty": "Droit"
-    },
-    "totals": {
-      "fob": "FOB",
-      "allocated": "Ventilé",
-      "vat": "TVA import",
-      "landed": "Coût rendu"
     },
     "notFound": {
       "title": "Commande introuvable",
@@ -405,7 +336,6 @@
   },
   "imports": {
     "title": "Imports",
-    "subtitle": "Tarif, commandes, suivi des conteneurs et frais, depuis un CSV ou un Excel",
     "th": {
       "date": "Date",
       "file": "Fichier",
@@ -484,20 +414,14 @@
       "failed": "Impossible de relire ce fichier"
     },
     "stepList": {
-      "title": "Vos fichiers, dans l'ordre",
-      "intro": "Chaque fichier s'appuie sur les précédents. Déposez-le à son étape : il est lu aussitôt, et un aperçu vous dit ce que l'import fera. Rien n'est écrit avant que vous cliquiez sur Importer.",
-      "step": "Étape {n} — {title}",
       "stepOf": "Étape {n} sur {total} — {title}",
-      "now": "Prochaine étape",
       "done": "Importé :",
       "doneLine": "{file}, le {date} — {result}",
       "waiting": "{file} est déposé, pas encore importé.",
       "resume": "Reprendre",
-      "drop": "Déposez le fichier ici, ou cliquez pour le choisir",
+      "drop": "Déposer un fichier",
       "dropAgain": "Déposer un autre fichier",
-      "formats": "CSV ou Excel (.xlsx)",
       "reading": "Lecture de {file}…",
-      "hint": "Les exports Excel français (points-virgules, virgule décimale, accents) passent sans réglage.",
       "allDone": "Les quatre fichiers sont chargés.",
       "openAudit": "Ouvrir l'audit des coûts",
       "seeContainers": "Voir les conteneurs"
@@ -596,22 +520,22 @@
       "templateFor": "Télécharger le modèle CSV : {kind}",
       "PRODUCTS": {
         "title": "Tarif",
-        "brings": "Les prix de vente (sans eux, pas de marge) et les taux de droits, que les lignes de commande importées ensuite reprennent.",
+        "brings": "Prix de vente et taux de droits.",
         "where": "L'export articles de l'ERP : référence, prix de vente, code SH, taux de droits."
       },
       "PURCHASE_ORDERS": {
         "title": "Commandes",
-        "brings": "Ce qui a été acheté, ligne par ligne : le prix d'achat (FOB) de chaque conteneur.",
+        "brings": "Ce qui a été acheté, ligne par ligne.",
         "where": "L'export des commandes fournisseurs de l'ERP, avec la colonne conteneur si vous l'avez."
       },
       "CONTAINERS": {
         "title": "Suivi des conteneurs",
-        "brings": "Les dates d'arrivée (sans elles, l'audit ne voit pas les conteneurs), les ports, les tailles et les commandes de chaque conteneur.",
+        "brings": "Dates d'arrivée, ports et commandes à bord.",
         "where": "Le tableau de suivi des arrivages : une ligne par commande et par conteneur convient."
       },
       "COSTS": {
         "title": "Frais",
-        "brings": "Le fret, les droits, le dédouanement et la livraison de chaque conteneur.",
+        "brings": "Fret, droits, dédouanement, livraison.",
         "where": "Le journal d'achats (comptes de transport et de douane) ou le relevé détaillé du transitaire."
       },
       "LEGACY_PO_CONTAINER": {
@@ -732,35 +656,29 @@
         "DUPLICATE_IN_FILE": "La référence {sku} figure déjà plus haut dans le fichier : cette ligne est écartée, la première est importée.",
         "UNIT_COLUMN_AMBIGUOUS": "La colonne « {column} » ne dit pas si elle porte la valeur d'une unité ou d'un colis : elle est lue comme celle d'une unité."
       }
-    }
+    },
+    "withoutRate": "{count, plural, one {Une commande n'a pas de taux de change : ses frais attendent.} other {# commandes n'ont pas de taux de change : leurs frais attendent.}}",
+    "enterRate": "Saisir celui de {order}"
   },
   "settings": {
     "title": "Paramètres",
-    "subtitle": "Valeurs par défaut de la société, utilisées par le moteur de ventilation et les alertes de surestaries.",
     "organization": "Société",
     "name": "Nom",
     "baseCurrency": "Devise de référence",
-    "baseCurrencyHelp": "Tout coût rendu est présenté dans cette devise. La changer ne recalcule pas les taux déjà enregistrés.",
+    "baseCurrencyHelp": "La changer ne recalcule pas les taux déjà enregistrés.",
     "locale": "Langue des e-mails",
     "locale_fr": "Français",
     "locale_en": "English",
-    "localeHelp": "Langue du résumé d'alertes envoyé à la société. L'écran suit la langue choisie dans l'en-tête.",
     "allocation": "Ventilation",
     "defaultMethod": "Méthode par défaut des nouveaux coûts",
-    "methodHelp": "Le fret se ventile en général au volume en conteneur complet et au poids en aérien ou en groupage ; l'assurance et les droits à la valeur. Les droits de douane utilisent toujours la base CIF.",
     "freeTime": "Jours francs",
     "demurrageDays": "Jours francs de surestaries",
     "detentionDays": "Jours francs de détention",
-    "freeTimeHelp": "Jours calendaires à compter du déchargement. À redéfinir conteneur par conteneur quand la compagnie ou le terminal diffère.",
     "sections": {
-      "organization": "Société & ventilation",
-      "organizationHint": "Devise de référence, méthode par défaut, jours francs surestaries",
+      "organization": "Société",
       "rateCards": "Barèmes d'estimation",
-      "rateCardsHint": "Estimer le fret et les frais avant l'arrivée des factures",
       "erp": "Connexion ERP",
-      "erpHint": "Synchroniser les commandes Odoo et pousser les coûts de réception",
-      "service": "État du service",
-      "serviceHint": "Ce qui est activé sur votre compte : e-mails d'alerte, suivi automatique, lecture des factures, tâches de fond, sauvegardes."
+      "service": "État du service"
     },
     "save": "Enregistrer",
     "saved": "Paramètres enregistrés",
@@ -1187,8 +1105,7 @@
   },
   "alerts": {
     "title": "Alertes",
-    "subtitle": "{unread, plural, one {# non lue} other {# non lues}} · {total} au total",
-    "empty": "Aucune alerte. Elles apparaîtront ici quand un conteneur change de niveau de risque, quand une ETA bouge de plus de 12 h ou quand un jalon attendu n'arrive pas.",
+    "empty": "Aucune alerte.",
     "markRead": "Marquer comme lue",
     "markAllRead": "Tout marquer comme lu",
     "marked": "Alerte marquée comme lue",
@@ -1253,13 +1170,11 @@
     "upload": {
       "title": "Déposer une facture",
       "hint": "PDF, PNG ou JPEG, {max} au plus par fichier, plusieurs à la fois si besoin. Chaque facture est lue, puis chaque ligne est proposée : rien n'entre dans les coûts sans votre validation.",
-      "fileLabel": "Fichier facture",
       "choose": "Choisir un fichier",
       "submit": "Déposer et lire",
       "done": "Facture déposée, lecture en cours",
       "failed": "Impossible de déposer la facture",
       "duplicate": "Cette facture a déjà été déposée",
-      "chooseMany": "Choisissez les factures ou déposez-les ici, une ou plusieurs à la fois",
       "listLabel": "Factures à déposer",
       "status": {
         "ready": "Prête",
@@ -1274,7 +1189,8 @@
       "progress": "Envoi {done} sur {total}…",
       "summary": "{created, plural, =0 {Aucune facture déposée} one {# facture déposée} other {# factures déposées}}{duplicate, plural, =0 {} one {, # déjà reçue} other {, # déjà reçues}}{failed, plural, =0 {} one {, # refusée} other {, # refusées}}.",
       "reviewFirst": "Relire la première",
-      "duplicateOpened": "Cette facture était déjà déposée : la voici."
+      "duplicateOpened": "Cette facture était déjà déposée : la voici.",
+      "drop": "Déposez vos factures ici"
     },
     "th": {
       "vendor": "Émetteur",
@@ -1296,8 +1212,7 @@
       "document": "Document",
       "lines": "Lignes proposées",
       "noLines": "Aucune ligne n'a pu être lue. Corrigez le fichier ou saisissez les coûts à la main.",
-      "reading": "Lecture en cours…",
-      "readingHint": "La page se rafraîchit toute seule.",
+      "reading": "Lecture de la facture…",
       "failedTitle": "Lecture impossible",
       "retry": "Relancer la lecture",
       "reject": "Rejeter",
@@ -1307,28 +1222,18 @@
       "rejected": "{kind, select, credit {Avoir rejeté} other {Facture rejetée}}",
       "retried": "Lecture relancée",
       "failed": "Action impossible",
-      "confirmedBanner": "{count, plural, =0 {Facture confirmée le {date}, sans coût créé.} one {Facture confirmée : # coût créé le {date}.} other {Facture confirmée : # coûts créés le {date}.}}",
-      "continueTitle": "Étape suivante",
-      "continueHint": "Les coûts sont ventilés. Ouvrez le conteneur pour voir le coût unitaire par référence.",
-      "continueToContainer": "Voir le conteneur {container}",
       "rejectedBanner": "{kind, select, credit {Avoir rejeté : aucun coût n'a été réduit.} other {Facture rejetée : aucun coût n'a été créé.}}",
       "rejectedHint": "Rouvrez-la pour la relire, sans redéposer le PDF.",
       "reopenAction": "Rouvrir pour relecture",
       "reopened": "Facture rouverte : vous pouvez accepter les lignes et confirmer.",
       "notes": "Contrôles",
-      "extractedBy": "Lue par {extractor}",
       "vendor": "Émetteur",
       "number": "N° de facture",
       "date": "Date de facture",
       "total": "TTC",
-      "subtotal": "HT",
-      "subtotalMissing": "non imprimé",
       "vat": "TVA",
-      "lowConfidenceTitle": "Lecture peu sûre :",
-      "lowConfidenceBody": "vérifiez chaque ligne avant de confirmer.",
       "confirmAnyway": "Confirmer quand même",
       "duplicateBlocked": "Au moins un coût du même type est déjà enregistré sur ce fret (voir les lignes en rouge). Confirmez à nouveau pour l'enregistrer quand même.",
-      "creditNoteBanner": "Avoir confirmé le {date} : {count, plural, =0 {aucun coût réduit.} one {# coût réduit.} other {# coûts réduits.}}",
       "reopenConfirmedAction": "Rouvrir pour correction",
       "reopenConfirmedTitle": "{kind, select, credit {Rouvrir cet avoir confirmé ?} other {Rouvrir cette facture confirmée ?}}",
       "reopenConfirmedBody": "{count, plural, one {Le coût créé par cette confirmation sera supprimé.} other {Les # coûts créés par cette confirmation seront supprimés.}} La facture revient en relecture ; rien d'autre ne change.",
@@ -1357,10 +1262,18 @@
       "reopenMixedBody": "{created, plural, one {Le coût créé par cette confirmation sera supprimé} other {Les # coûts créés par cette confirmation seront supprimés}}, et {credited, plural, one {le coût qu'elle a réduit retrouve son montant.} other {les # coûts qu'elle a réduits retrouvent leur montant.}} La facture revient en relecture ; rien d'autre ne change.",
       "reopenedMixed": "Facture rouverte : {created, plural, one {# coût supprimé} other {# coûts supprimés}}, {credited, plural, one {# coût a retrouvé son montant} other {# coûts ont retrouvé leur montant}}.",
       "pageTitle": "{kind, select, credit {Avoir} other {Facture}} {number}",
-      "acceptAndConfirm": "{count, plural, one {Valider la ligne} other {Valider les # lignes}}",
-      "wholeFound": "Le total de la facture est retrouvé : {amount} HT.",
-      "unknownContainer": "Cette facture concerne un conteneur que vous n'avez pas encore enregistré.",
-      "createArrival": "Créer l'arrivage"
+      "wholeFound": "Total de la facture retrouvé",
+      "createArrival": "Créer l'arrivage",
+      "approve": "Valider",
+      "correct": "Corriger",
+      "sum": "Total HT",
+      "next": "{count, plural, one {Facture suivante} other {Facture suivante ({count})}}",
+      "seeContainer": "Voir le conteneur",
+      "seeMargins": "Voir vos marges",
+      "openDocument": "Ouvrir le PDF",
+      "leftOut": "Non retenues",
+      "unsure": "Lecture peu sûre : comparez chaque montant au PDF.",
+      "attach": "Rattacher à un conteneur"
     },
     "lineNotes": {
       "singleContainer": "Facturé sur {container}, seul conteneur mentionné sur la facture.",
@@ -1395,7 +1308,6 @@
       "save": "Enregistrer",
       "saved": "Ligne mise à jour",
       "failed": "Impossible de mettre à jour la ligne",
-      "needsTarget": "Une ligne acceptée doit avoir une cible",
       "notes": "Notes",
       "chooseType": "Choisir le type…",
       "missingType": "type",
@@ -1414,7 +1326,7 @@
       "done": "{count, plural, one {# ligne rattachée} other {# lignes rattachées}}"
     },
     "header": {
-      "open": "Corriger l'en-tête lu (prestataire, n°, date)",
+      "open": "Corriger l'en-tête",
       "vendor": "Prestataire",
       "number": "N° de facture",
       "date": "Date de facture",
@@ -1422,12 +1334,12 @@
       "saved": "En-tête corrigé",
       "failed": "Impossible de corriger l'en-tête",
       "hint": "Le numéro et le prestataire servent à reconnaître une facture déjà enregistrée : corrigez-les d'après le PDF avant de confirmer. Un champ vidé est effacé."
-    }
+    },
+    "all": "Voir les {count} factures"
   },
   "audit": {
     "title": "Historique",
     "nav": "Historique",
-    "subtitle": "Journal en ajout seul : ce qui a été fait, par qui, quand. Rien n'y est modifiable.",
     "empty": "Aucune entrée pour l'instant.",
     "cardTitle": "Historique",
     "seeAll": "Tout l'historique",
@@ -1594,14 +1506,6 @@
     "pair": "{name} : {value}",
     "creditCount": "{count, plural, one {# avoir} other {# avoirs}}"
   },
-  "confidence": {
-    "high": "Lecture fiable",
-    "medium": "Lecture automatique · à relire",
-    "low": "Lecture incertaine · à relire",
-    "reviewFlag": "à relire",
-    "confirmedFlag": "validée",
-    "scoreTitle": "Confiance de lecture : {value}"
-  },
   "estimates": {
     "title": "Estimé → réel",
     "estimated": "Encore estimé",
@@ -1681,14 +1585,10 @@
   "variance": {
     "title": "Écarts du mois",
     "nav": "Écarts",
-    "subtitle": "Réel moins estimé, sur les coûts réels datés du mois, par type et par commande. Pour la clôture.",
     "period": "Mois",
-    "pairs": "{count} coûts réels appariés à un estimé",
-    "basis": "Ces trois totaux ne portent que sur les postes où une facture a remplacé un estimé. Une facture qu'aucun estimé n'attendait n'y figure pas, et la TVA à l'import non plus : c'est la règle appliquée à l'écart d'un conteneur.",
     "byType": "Par type de coût",
     "byPo": "Par commande",
     "empty": "Aucun coût réel apparié à un estimé sur ce mois.",
-    "emptyHint": "Les écarts apparaissent quand un estimé (barème) est remplacé par une facture réelle. Utilisez « Estimer avec les barèmes » sur un conteneur, puis confirmez une facture.",
     "backContainers": "Voir les conteneurs",
     "depositInvoice": "Déposer une facture",
     "th": {
@@ -1796,17 +1696,17 @@
       "cancel": "Annuler",
       "forgotten_ok": "Push oublié : l'aperçu montre ce qu'il reste à écrire dans l'ERP.",
       "forgetFailed": "Impossible d'oublier ce push",
-      "stillThere": "{name} est encore dans Odoo ({state}). Supprimez-le là-bas d'abord, ou gardez-le : on ne désynchronise pas ce qui existe."
+      "stillThere": "{name} est encore dans Odoo ({state}). Supprimez-le là-bas d'abord, ou gardez-le : on ne désynchronise pas ce qui existe.",
+      "reasonRequired": "Indiquez pourquoi, pour l'historique."
     },
     "unreachable": "{count, plural, one {# synchronisation automatique en échec d'affilée} other {# synchronisations automatiques en échec d'affilée}}",
     "retryAfter": "prochaine tentative automatique le {date}",
     "retryNowHint": "le bouton « Synchroniser maintenant » n'attend pas"
   },
   "reports": {
-    "title": "Rapports",
+    "title": "Analyses",
     "nav": "Rapports",
-    "subtitle": "Coût rendu par fournisseur, route ou mois ; surestaries payées et évitées ; exports pour Excel et la compta. L'axe temporel est l'arrivée de la marchandise, pas la date de facture.",
-    "landed": "Coût rendu",
+    "landed": "Coût réel",
     "groupBy": "Regrouper par",
     "group": {
       "supplier": "Fournisseur",
@@ -1821,9 +1721,9 @@
       "label": "Libellé",
       "loads": "Lignes",
       "quantity": "Qté",
-      "fob": "FOB",
+      "fob": "Achats",
       "allocated": "Frais",
-      "landed": "Coût rendu",
+      "landed": "Coût réel",
       "freightShare": "% fret / FOB",
       "sku": "Référence",
       "unit": "Coût unitaire moyen",
@@ -1835,14 +1735,10 @@
     },
     "unknownRoute": "route inconnue",
     "empty": "Aucune marchandise arrivée sur la période. Un conteneur sans date de déchargement, d'arrivée ni d'ETA n'est pas compté.",
-    "skus": "Coût unitaire par référence",
     "dnd": "Surestaries et détention",
-    "dndHint": "« Payé » = coûts réels de surestaries et détention. « Évité » = jours entre la première alerte et l'enlèvement, au tarif journalier du barème {demurrage} de vos réglages. Sans barème, pas de chiffre.",
     "dndEmpty": "Aucune surestarie payée ou évitée sur la période.",
     "atRiskTitle": "À risque maintenant (encore au terminal)",
-    "skuAverageHint": "Moyenne pondérée sur tous les conteneurs — le coût unitaire peut varier selon le conteneur.",
     "skuLeftOutQty": "+ {quantity} non comptées",
-    "skuLeftOutFob": "+ {amount} non comptés",
     "notEstimable": "non estimable",
     "dndRule": {
       "noAlert": "Aucune alerte de risque ni date d'enlèvement enregistrées : rien à estimer.",
@@ -1854,19 +1750,17 @@
       "unknown": "Détail indisponible."
     },
     "exports": "Exports CSV",
-    "exportsHint": "Séparateur et décimales adaptés à Excel français (point-virgule, virgule), UTF-8 avec BOM. Dates en ISO.",
     "export": {
-      "landed-costs": "Coût rendu par ligne chargée",
+      "landed-costs": "Coût réel par ligne chargée",
       "costs": "Coûts",
       "purchase-orders": "Commandes",
       "containers": "Conteneurs"
     },
-    "variance": "Voir les écarts estimé → réel du mois",
-    "since": "Historique enregistré depuis le 9 septembre 2026, à chaque recalcul.",
+    "variance": "Écarts du mois",
     "chart": {
       "total": "Total des frais",
       "fob": "Prix d'achat (FOB)",
-      "ofFob": "du FOB",
+      "ofFob": "des achats",
       "loads": "{count, plural, one {# ligne chargée} other {# lignes chargées}}",
       "month": {
         "title": "Frais d'approche par mois",
@@ -1881,143 +1775,14 @@
         "subtitle": "Frais rapportés aux achats passés par la route, la plus lourde d'abord ; à droite, son coefficient d'approche. Survolez une ligne pour le détail."
       },
       "cost_type": {
-        "title": "Du prix d'achat au coût rendu",
+        "title": "Du prix d'achat au coût réel",
         "subtitle": "Ce que chaque famille de frais ajoute au prix payé aux fournisseurs."
       }
     },
     "estimated": "estimé",
     "heldFees": "en attente",
-    "leftOutFob": "{missing, plural, =0 {+ {amount} non comptés} one {+ {amount} connus non comptés, et # ligne sans valeur} other {+ {amount} connus non comptés, et # lignes sans valeur}}"
-  },
-  "workflow": {
-    "nextStep": "Prochaine étape",
-    "container": {
-      "noLoads": "Aucune ligne de commande n'est chargée dans ce conteneur. Sans chargement, aucun coût ne peut être ventilé.",
-      "loadAction": "Charger des lignes",
-      "viewPos": "Voir les commandes",
-      "invoicesWaiting": "{count, plural, one {# facture attend votre relecture} other {# factures attendent votre relecture}}",
-      "reviewInvoices": "Relire les factures",
-      "seeUnitCosts": "Voir les coûts unitaires",
-      "noCosts": "Aucun coût réel n'est encore saisi. Déposez la facture transitaire ou ajoutez un coût manuellement.",
-      "depositInvoice": "Déposer une facture",
-      "addCostManual": "Ajouter un coût",
-      "unallocated": "Une partie des coûts n'est pas encore ventilée sur les lignes de commande.",
-      "fixAllocation": "Voir la ventilation",
-      "dndRisk": "Le conteneur {container} est exposé aux surestaries — vérifiez les dates de sortie.",
-      "checkTracking": "Vérifier le suivi",
-      "viewReports": "Voir les rapports",
-      "unitCostsReady": "Les coûts sont ventilés. Comparez le prix FOB au coût rendu par référence.",
-      "detailBreakdown": "Détail de la ventilation",
-      "default": "Explorez la ventilation et les coûts unitaires du conteneur {container}.",
-      "heldByRate": "{all, select, yes {Tous les frais de ce conteneur attendent d'être ventilés} other {Une partie des frais de ce conteneur attend d'être ventilée}} : la commande {order} n'a pas de taux de change. Saisissez son taux, ils seront répartis aussitôt.",
-      "setRate": "Saisir le taux de {order}"
-    },
-    "hub": {
-      "invoicesWaiting": "{count, plural, one {# facture à relire avant de continuer} other {# factures à relire avant de continuer}}",
-      "reviewInvoices": "Relire les factures",
-      "lfd": "Le conteneur {container} approche de son dernier jour franc.",
-      "dndRisk": "Le conteneur {container} est exposé aux surestaries — vérifiez les dates de sortie.",
-      "checkTracking": "Vérifier le suivi · {container}",
-      "todo": "Le conteneur {container} nécessite votre attention.",
-      "openContainer": "Ouvrir {container}",
-      "depositInvoice": "Déposer une facture",
-      "explore": "Les coûts sont ventilés — montrez le coût unitaire réel à votre prospect.",
-      "seeUnitCosts": "Coûts unitaires · {container}"
-    },
-    "invoices": {
-      "reviewWaiting": "{count, plural, one {# facture à relire} other {# factures à relire}}",
-      "openNext": "Ouvrir la prochaine facture",
-      "backContainers": "Retour aux conteneurs"
-    },
-    "invoiceDetail": {
-      "backList": "Retour à la liste",
-      "confirmed": "Facture confirmée — les coûts sont ventilés. {count, plural, one {Ouvrez le conteneur pour voir le coût unitaire par référence.} other {Elle porte sur # conteneurs : ouvrez chacun pour voir le coût unitaire par référence.}}",
-      "seeUnitCosts": "Coûts unitaires · {container}",
-      "openContainer": "Fiche {container}",
-      "extracting": "La facture est en cours de lecture. La page se rafraîchit automatiquement.",
-      "waitLines": "Voir les lignes",
-      "failed": "La lecture a échoué. Relancez l'extraction ou saisissez les coûts à la main sur le conteneur.",
-      "retryAction": "Voir les options",
-      "confirmedNext": "Facture confirmée — les coûts sont ventilés. {count, plural, one {Une autre facture attend votre relecture.} other {# autres factures attendent votre relecture.}}",
-      "rejectedNext": "Facture rejetée : rien n'a été créé. {count, plural, one {Une autre facture attend votre relecture.} other {# autres factures attendent votre relecture.}}",
-      "nextReview": "Relire la facture suivante",
-      "skip": "Passer à la suivante"
-    },
-    "reports": {
-      "explore": "Les coûts unitaires sont calculés : ouvrez un conteneur pour voir celui de chaque référence en détail.",
-      "openContainer": "Coûts unitaires · {container}",
-      "viewVariance": "Écarts estimé → réel",
-      "default": "Consultez les rapports agrégés ou les écarts mensuels.",
-      "backContainers": "Retour aux conteneurs"
-    },
-    "variance": {
-      "empty": "Aucun écart ce mois : normal si vous n'avez pas encore remplacé des estimés par des factures réelles.",
-      "backContainers": "Voir les coûts unitaires",
-      "depositInvoice": "Déposer une facture",
-      "hasData": "Les écarts sont calculés — revenez aux rapports pour la vue agrégée.",
-      "backReports": "Retour aux rapports"
-    },
-    "imports": {
-      "sampleData": "Voir les conteneurs",
-      "goContainers": "Aller aux conteneurs"
-    },
-    "importNew": {
-      "doneWithoutRate": "{count, plural, one {La commande {po} n'a pas de taux de change : sa valeur reste manquante tant qu'un taux n'est pas saisi.} other {# commandes n'ont pas de taux de change, listées ci-dessous : leur valeur reste manquante tant qu'un taux n'est pas saisi sur chacune.}}",
-      "openOrder": "Ouvrir la commande {po}"
-    },
-    "pos": {
-      "empty": "Aucune commande pour l'instant. Importez un fichier ou chargez le jeu d'exemple.",
-      "import": "Importer des commandes",
-      "notLoaded": "La commande {po} n'est pas encore chargée dans un conteneur.",
-      "openPo": "Ouvrir {po}",
-      "goContainers": "Aller aux conteneurs",
-      "ready": "Vos commandes sont prêtes — déposez les factures transitaire pour ventiler les coûts."
-    },
-    "poDetail": {
-      "notLoaded": "Les lignes de cette commande ne sont pas encore dans un conteneur.",
-      "loadInContainer": "Charger dans un conteneur",
-      "backList": "Retour aux commandes",
-      "noCosts": "Aucun coût réel sur cette commande. Déposez la facture transitaire.",
-      "openContainer": "Fiche {container}",
-      "unitCosts": "Les coûts sont ventilés — voyez le coût unitaire par référence sur le conteneur.",
-      "seeUnitCosts": "Coûts unitaires · {container}",
-      "ready": "Ventilation à jour sur cette commande.",
-      "noRate": "{held, select, yes {Les frais déjà saisis sur le conteneur de cette commande attendent son taux de change pour être ventilés. Saisissez le taux ci-dessus : ils seront répartis aussitôt.} other {Cette commande n'a pas de taux de change : sa valeur est inconnue, et son coût de revient avec. Saisissez le taux ci-dessus.}}",
-      "setRate": "Saisir le taux",
-      "heldByOther": "Les frais du conteneur de cette commande sont saisis, mais attendent d'être ventilés{orderCount, plural, one { : la commande {orders} n'a pas de taux de change. Saisissez son taux, ils seront répartis aussitôt.} other { : les commandes {orders} n'ont pas de taux de change. Saisissez leur taux, ils seront répartis aussitôt.}}",
-      "openHolder": "Ouvrir la commande {order}"
-    },
-    "settings": {
-      "noRateCards": "Ajoutez des barèmes pour estimer fret et frais avant les factures réelles.",
-      "addRateCards": "Configurer les barèmes",
-      "backContainers": "Retour aux conteneurs",
-      "ready": "La société est configurée. Connectez Odoo si vous synchronisez vos commandes.",
-      "connectErp": "Connecter l'ERP"
-    }
-  },
-  "glossary": {
-    "fob": "Valeur marchandise à l'embarquement, hors fret et frais locaux.",
-    "allocated": "Frais logistiques ventilés sur les lignes de commande.",
-    "vat": "TVA à l'import calculée sur la base douanière.",
-    "landed": "Coût rendu entrepôt : FOB + tous les frais ventilés.",
-    "unallocated": "Frais saisis mais pas encore répartis sur les lignes.",
-    "atRisk": "Conteneurs proches ou après le dernier jour franc — risque de surestaries.",
-    "noCost": "Conteneurs avec chargements mais sans facture ni coût saisi.",
-    "lastFreeDay": "Dernière date de sortie gratuite du terminal avant facturation des surestaries."
-  },
-  "onboarding": {
-    "title": "Premiers pas",
-    "subtitle": "{done} sur {total} étapes — suivez le fil pour votre premier coût rendu.",
-    "continue": "Étape suivante",
-    "steps": {
-      "import": "Avoir des commandes (import ou jeu d'exemple)",
-      "loads": "Charger des lignes dans un conteneur",
-      "costs": "Saisir des coûts (facture ou manuel)",
-      "invoice": "Confirmer une facture transitaire",
-      "unitCosts": "Voir le coût unitaire par référence"
-    },
-    "stepDone": "(fait)",
-    "stepTodo": "(à faire)"
+    "leftOutFob": "{missing, plural, =0 {+ {amount} non comptés} one {+ {amount} connus non comptés, et # ligne sans valeur} other {+ {amount} connus non comptés, et # lignes sans valeur}}",
+    "unknownSupplier": "fournisseur non renseigné"
   },
   "costFamily": {
     "freight": "Fret et assurance",
@@ -2029,107 +1794,67 @@
   },
   "overview": {
     "title": "Vos marges",
-    "window": "Période affichée",
-    "windowMonths": "{months} mois",
-    "versus": "vs {months} mois précédents",
-    "seeTable": "Voir le tableau",
-    "unknownSupplier": "Fournisseur non renseigné",
-    "monthNote": "{loads, plural, one {# ligne chargée} other {# lignes chargées}} · coefficient {coef}",
-    "monthEmpty": "Aucune arrivée ce mois-ci",
-    "supplierSub": "{fees} de frais pour {fob} achetés",
+    "first": "Nouvel arrivage",
+    "prices": {
+      "recover": "de marge à retrouver sur vos derniers arrivages",
+      "margin": "de marge sur vos derniers arrivages",
+      "noPrice": "Donnez un prix de vente à vos articles pour voir ce qu'ils rapportent.",
+      "coefficient": "Votre coefficient",
+      "askCoefficient": "Par combien multipliez-vous vos prix d'achat ?",
+      "search": "Chercher un article",
+      "article": "Article",
+      "bought": "Acheté",
+      "cost": "Coût réel",
+      "price": "Votre prix HT",
+      "margin_column": "Marge",
+      "advised": "Prix à appliquer",
+      "addPrice": "Prix",
+      "priceOf": "Prix de vente HT de {article}, en {currency}",
+      "apply": "Passer {article} à {price}",
+      "keep": "Garder {price}",
+      "keepFor": "Garder {price} pour {article}",
+      "applied": "{article} passe à {price}",
+      "undo": "Annuler",
+      "estimated": "estimé",
+      "waiting": {
+        "charges": "en attente de facture",
+        "rate": "taux de change manquant"
+      },
+      "nothing": "Aucun article à ce nom.",
+      "all": "Voir les {count} articles",
+      "download": "Télécharger les prix",
+      "file": "prix.csv",
+      "sku": "Référence",
+      "setTo": "Passer à",
+      "lastArrival": "Dernier arrivage",
+      "kept": "{article} reste à {price}",
+      "removed": "Prix retiré : {article}",
+      "currency": "Devise du prix"
+    },
     "todo": {
-      "title": "À traiter",
-      "open": "Ouvrir",
-      "exposedLate": "a dépassé son dernier jour franc ({date}) de {days, plural, one {# jour} other {# jours}} : les surestaries courent.",
-      "exposedLeft": "{days, plural, =0 {sort de franchise aujourd'hui ({date}).} one {sort de franchise dans # jour ({date}).} other {sort de franchise dans # jours ({date}).}}",
-      "exposedNoDate": "est exposé aux surestaries, sans dernier jour franc renseigné.",
-      "review": "{count, plural, one {# facture lue attend votre relecture avant d'entrer dans les coûts.} other {# factures lues attendent votre relecture avant d'entrer dans les coûts.}}",
-      "reviewAction": "Relire",
-      "uncosted": "{count, plural, one {# conteneur chargé n'a encore aucun frais, ni estimé ni facturé : il n'est compté dans aucun coût rendu.} other {# conteneurs chargés n'ont encore aucun frais, ni estimé ni facturé : ils ne sont comptés dans aucun coût rendu.}}",
-      "soFar": "{amount} à ce jour",
-      "failed": "{count, plural, one {# facture n'a pas pu être lue.} other {# factures n'ont pas pu être lues.}}",
-      "failedAction": "Voir",
-      "estimates": "{count, plural, one {# coût estimé attend toujours sa facture, sur un conteneur déjà arrivé.} other {# coûts estimés attendent toujours leur facture, sur des conteneurs déjà arrivés.}}",
-      "estimatesAction": "Voir les écarts",
-      "uncostedAction": "Voir",
-      "unloaded": "{count, plural, one {# conteneur ne porte aucune ligne de commande.} other {# conteneurs ne portent aucune ligne de commande.}}",
-      "unloadedAction": "Voir",
-      "held": "{count, plural, one {Le conteneur {containers} a des frais saisis qui attendent d'être ventilés} other {# conteneurs ({containers}) ont des frais saisis qui attendent d'être ventilés}}{orderCount, plural, =0 { : une donnée manque pour les répartir, voyez la ventilation.} one { : la commande {orders} n'a pas de taux de change. Saisissez-le, ils seront répartis aussitôt.} other { : les commandes {orders} n'ont pas de taux de change. Saisissez-les, ils seront répartis aussitôt.}}",
-      "heldAction": "Voir",
-      "heldRateAction": "Saisir le taux"
-    },
-    "empty": {
-      "title": "Pas encore de chiffres à montrer",
-      "noContainers": "La vue d'ensemble se remplit dès qu'un conteneur porte des lignes de commande et des coûts. Commencez par un conteneur, ou chargez le jeu d'exemple.",
-      "noArrivals": "Aucune marchandise n'est arrivée sur les {months} derniers mois. Élargissez la période, ou renseignez la date d'arrivée de vos conteneurs.",
-      "goContainers": "Aller aux conteneurs",
-      "widen": "Voir 12 mois"
-    },
-    "kpi": {
-      "coef": "Coefficient d'approche",
-      "coefHint": "Coût rendu divisé par le prix d'achat (FOB) : ce que vous coûte chaque euro acheté, une fois la marchandise chez vous. TVA import exclue.",
-      "coefSub": "soit {pct} de frais sur le prix d'achat",
-      "fees": "Frais d'approche",
-      "feesHint": "Tout ce qui s'ajoute au prix d'achat pour amener la marchandise chez vous : fret, assurance, frais portuaires, douane, livraison, surestaries. TVA import exclue.",
-      "fob": "Achats arrivés (FOB)",
-      "fobHint": "Valeur d'achat des lignes de commande arrivées sur la période, convertie dans votre devise.",
-      "fobSub": "{loads, plural, one {# ligne chargée} other {# lignes chargées}}",
-      "dnd": "Surestaries payées",
-      "dndHint": "Surestaries et détention réellement facturées sur la période. « Évité » : ce que les conteneurs sortis à temps après une alerte auraient coûté au tarif de vos barèmes.",
-      "dndAvoided": "{amount} évités",
-      "feesSub": "sur {fob} d'achats · {containers, plural, one {# conteneur} other {# conteneurs}}",
-      "variance": "Écart estimé → réel",
-      "varianceHint": "Sur les coûts estimés à l'embarquement puis remplacés par une facture : réel moins estimé. Positif : vos factures dépassent vos barèmes.",
-      "varianceSub": "{pairs, plural, one {# coût recalé} other {# coûts recalés}}, pour {estimated} estimés",
-      "varianceNone": "Aucun estimé remplacé par une facture sur la période.",
-      "dndAtRisk": "{amount} en cours",
-      "feesEstimated": "dont {amount} estimés",
-      "feesLeftOut": "{count, plural, one {hors # conteneur sans frais ventilés} other {hors # conteneurs sans frais ventilés}} {missing, plural, =0 {({fob} d'achats)} one {({fob} d'achats connus, plus # ligne sans valeur)} other {({fob} d'achats connus, plus # lignes sans valeur)}}"
-    },
-    "structure": {
-      "title": "Frais d'approche par mois",
-      "subtitle": "Par mois d'arrivée de la marchandise, hors prix d'achat et hors TVA import.",
-      "total": "Total des frais",
-      "undated": "{amount} de frais portent sur des conteneurs sans date d'arrivée : ils ne sont dans aucun mois."
-    },
-    "breakdown": {
-      "title": "Du prix d'achat au coût rendu",
-      "subtitle": "Coût rendu de la période : {landed}",
-      "fob": "Prix d'achat (FOB)",
-      "ofFob": "du FOB"
-    },
-    "suppliers": {
-      "title": "Coefficient par fournisseur",
-      "subtitle": "Le plus lourd en frais d'abord. La barre mesure les frais rapportés au prix d'achat.",
-      "empty": "Aucun fournisseur sur la période."
+      "title": "À faire",
+      "more": "{count} de plus",
+      "late": "{container} : {amount} de surestaries",
+      "lateDays": "{container} : {days, plural, one {# jour} other {# jours}} de surestaries",
+      "left": "{container} : {days, plural, =0 {à sortir aujourd'hui} one {# jour pour le sortir} other {# jours pour le sortir}}",
+      "exposed": "{container} : date limite à renseigner",
+      "review": "{count, plural, one {# facture à valider} other {# factures à valider}}",
+      "failed": "{count, plural, one {# facture à saisir} other {# factures à saisir}}",
+      "held": "{count, plural, one {# taux de change à saisir} other {# taux de change à saisir}}",
+      "uncosted": "{count, plural, one {# conteneur sans facture} other {# conteneurs sans facture}}",
+      "unloaded": "{count, plural, one {# conteneur vide} other {# conteneurs vides}}",
+      "estimates": "{count, plural, one {# frais encore estimé} other {# frais encore estimés}}"
     },
     "orgChanged": {
       "title": "Votre dernière action n'a pas été enregistrée",
       "body": "Vous avez changé de société dans un autre onglet pendant que cette page était ouverte. Rien n'a été écrit. Vérifiez la société affichée en haut à droite, puis recommencez.",
       "dismiss": "Compris"
     },
-    "fees": {
-      "title": "Vos frais",
-      "summary": "{fees} sur {months} mois",
-      "none": "Aucun arrivage sur {months} mois"
-    },
-    "margins": {
-      "article": "Article",
-      "bought": "Acheté",
-      "costs": "Coût réel",
-      "sold": "Vendu HT",
-      "margin": "Marge",
-      "noPrice": "Ajouter un prix",
-      "all": "Voir les {count} articles",
-      "empty": "Vos articles apparaîtront ici avec leur vraie marge.",
-      "first": "Ajouter un arrivage",
-      "unknown": "en attente de frais",
-      "estimated": "estimé",
-      "otherCurrency": "Prix pas en {currency}"
-    }
+    "nameless": "Vos lignes de commande n'ont pas de référence article. Il en faut une pour calculer une marge.",
+    "importOrders": "Importer les commandes"
   },
   "palette": {
-    "trigger": "Rechercher un conteneur, une commande, une référence…",
+    "trigger": "Rechercher",
     "title": "Recherche et commandes",
     "placeholder": "N° de conteneur, commande, référence, facture, fournisseur…",
     "close": "Fermer la recherche",
@@ -2160,101 +1885,38 @@
     }
   },
   "costBreakdown": {
-    "title": "Du prix d'achat au coût rendu",
-    "subtitle": "Coût rendu : {landed}, TVA import exclue.",
-    "coef": "Coefficient d'approche",
-    "fob": "Prix d'achat (FOB)",
-    "ofFob": "du FOB",
-    "subtitleEstimated": "Coût rendu : {landed}, TVA import exclue, dont {estimated} encore estimés.",
-    "coefEstimated": "en partie estimé"
+    "title": "D'où vient le coût",
+    "coef": "Coefficient réel",
+    "fob": "Achats",
+    "total": "Coût réel total",
+    "estimated": "dont {amount} estimés"
   },
   "skus": {
     "title": "Articles",
-    "subtitle": "Le coût de revient rendu de chaque référence, arrivage après arrivage, et la marge qu'il vous laisse vraiment.",
-    "searchPlaceholder": "Référence ou désignation…",
-    "sortBy": "Trier par",
-    "sort": {
-      "landed": "poids",
-      "change": "hausse",
-      "margin": "marge",
-      "sku": "référence"
-    },
     "estimated": "estimé",
-    "lastArrival": "dernière arrivée le {date}",
-    "setPrice": "Renseigner",
     "th": {
       "sku": "Référence",
       "arrivals": "Arrivages",
       "quantity": "Qté",
-      "unitFob": "Achat unitaire",
-      "unitLanded": "Rendu unitaire",
+      "unitFob": "Acheté",
+      "unitLanded": "Coût réel",
       "last": "Dernier arrivage",
       "change": "Évolution",
       "salePrice": "Prix de vente HT",
       "margin": "Marge"
     },
-    "kpi": {
-      "count": "Références suivies",
-      "countSub": "{priced, plural, =0 {aucune avec un prix de vente} one {# avec un prix de vente} other {# avec un prix de vente}}",
-      "rising": "Plus forte hausse",
-      "falling": "Plus forte baisse",
-      "changeHint": "Coût unitaire rendu du dernier conteneur arrivé, comparé à celui d'avant. Un conteneur encore en mer ne compte pas.",
-      "noChange": "Il faut deux arrivages pour mesurer une évolution.",
-      "thinnest": "Marge la plus fine",
-      "thinnestSub": "{margin} de marge au coût rendu",
-      "marginHint": "Marge sur le prix de vente HT, calculée au coût rendu moyen : (prix − coût rendu) ÷ prix.",
-      "noPrice": "Renseignez un prix de vente pour la voir."
-    },
-    "empty": {
-      "title": "Aucune référence pour l'instant",
-      "body": "Une référence apparaît ici dès qu'une ligne de commande portant ce SKU est chargée dans un conteneur.",
-      "import": "Importer des commandes",
-      "noMatchTitle": "Rien ne correspond à « {q} »",
-      "noMatch": "La recherche porte sur la référence et la désignation.",
-      "clear": "Voir toutes les références"
-    },
-    "sheets": {
-      "create": "Créer les fiches produit",
-      "pending": "Création…",
-      "hint": "Une fiche par référence déjà vue sur une commande, remplie avec la dernière désignation, le code SH, le taux de droits, le poids et le volume connus.",
-      "created": "{count, plural, one {# fiche produit créée} other {# fiches produit créées}}",
-      "none": "Toutes les références ont déjà leur fiche."
-    },
-    "detail": {
-      "arrivals": "{count, plural, one {# arrivage} other {# arrivages}}",
-      "unitLanded": "Rendu unitaire moyen",
-      "unitLandedHint": "Coût rendu total de la référence divisé par la quantité reçue dans les conteneurs qui portent des frais. TVA import exclue.",
-      "coef": "coefficient d'approche {coef}",
-      "last": "Dernier arrivage",
-      "vsPrevious": "vs arrivage précédent",
-      "oneArrival": "Un seul arrivage pour l'instant.",
-      "unitFob": "Achat unitaire moyen",
-      "quantity": "{qty} unités reçues",
-      "margin": "Marge au coût rendu moyen",
-      "marginSub": "{unit} par unité, vendu {price} HT",
-      "marginOtherCurrency": "Prix de vente dans une autre devise : pas de marge calculée.",
-      "marginLast": "{margin} sur le dernier arrivage",
-      "withEstimates": "dont {count, plural, one {# conteneur encore estimé} other {# conteneurs encore estimés}}",
-      "withEstimatesUncounted": "dont des coûts encore estimés",
-      "onTheWay": "{qty} en route",
-      "counted": "prix moyen sur les {qty} unités comptées"
-    },
     "trend": {
-      "title": "Coût unitaire, arrivage après arrivage",
-      "subtitle": "Un point par conteneur ayant porté la référence. L'écart entre les deux courbes, ce sont vos frais d'approche par unité.",
-      "landed": "Rendu unitaire",
-      "fob": "Achat unitaire (FOB)",
+      "title": "Coût réel, arrivage après arrivage",
+      "landed": "Coût réel",
+      "fob": "Acheté",
       "approach": "Frais d'approche par unité",
       "qty": "{qty} unités",
-      "eta": "arrivée prévue",
-      "empty": "Aucun arrivage daté pour cette référence."
+      "eta": "arrivée prévue"
     },
     "shift": {
-      "title": "Pourquoi le dernier arrivage a bougé",
-      "subtitle": "Par unité, de {from} à {to}.",
+      "title": "Ce qui a changé",
       "fob": "Prix d'achat",
-      "total": "Écart sur le rendu unitaire",
-      "empty": "Il faut deux conteneurs arrivés pour expliquer un écart."
+      "total": "Écart sur le coût réel"
     },
     "arrivalsTable": {
       "title": "Arrivages",
@@ -2263,27 +1925,9 @@
       "order": "Commande",
       "coef": "Coef."
     },
-    "margin": {
-      "title": "Votre marge, au vrai coût",
-      "subtitle": "Calculée sur le dernier arrivage.",
-      "onFob": "Marge lue sur le prix d'achat",
-      "onFobHint": "celle d'un tarif fixé sur le FOB",
-      "onLanded": "Marge réelle, au coût rendu",
-      "onLandedHint": "{points} points de moins qu'au FOB",
-      "noPrice": "Renseignez le prix de vente HT dans la fiche produit ci-dessous pour comparer la marge lue sur le prix d'achat à la marge réelle.",
-      "target": "Marge visée",
-      "needed": "Prix de vente HT à tenir",
-      "priceHolds": "Votre prix actuel ({price}) tient cette marge.",
-      "priceShort": "Votre prix actuel ({price}) est {gap} en dessous.",
-      "subtitleAverage": "Calculée sur la moyenne des arrivages comptés."
-    },
     "product": {
       "title": "Fiche produit",
-      "subtitleExisting": "Ce que vos prochaines lignes de commande reprendront par défaut, et le prix de vente qui sert au calcul de marge.",
-      "subtitleNew": "Pas encore de fiche pour cette référence : enregistrez-la pour suivre sa marge et ne plus ressaisir son taux de droits.",
       "description": "Désignation",
-      "salePrice": "Prix de vente HT ({currency})",
-      "salePriceHint": "Par unité, dans la devise de votre société.",
       "hsCode": "Code SH (nomenclature douanière)",
       "dutyRate": "Taux de droits de douane (%)",
       "unitWeight": "Poids unitaire (kg)",
@@ -2292,14 +1936,11 @@
       "saving": "Enregistrement…",
       "saved": "Fiche produit enregistrée",
       "failed": "Impossible d'enregistrer la fiche produit",
-      "numberInvalid": "Un des nombres n'est pas lisible. Utilisez des chiffres, avec une virgule pour les décimales.",
-      "scopeHint": "Modifier la fiche ne change aucun coût de revient déjà calculé : les valeurs sont reprises sur les nouvelles lignes de commande uniquement."
+      "numberInvalid": "Un des nombres n'est pas lisible. Utilisez des chiffres, avec une virgule pour les décimales."
     },
-    "leftOut": "+ {quantity} non comptées"
+    "back": "Vos marges"
   },
   "sample": {
-    "banner": "Données d'un importateur fictif.",
-    "delete": "Effacer les données d'exemple",
     "confirmTitle": "Effacer les données d'exemple ?",
     "confirmBody": "Les conteneurs, commandes, factures, coûts, fournisseurs et barèmes créés par le jeu d'exemple seront supprimés. Vos propres données, vos fiches produit et l'historique restent. L'opération est définitive.",
     "confirm": "Effacer",
@@ -2318,8 +1959,7 @@
   },
   "periods": {
     "title": "Clôtures",
-    "subtitle": "Figez le coût de revient d'un mois tel qu'il part en comptabilité, et suivez ce qui bouge ensuite.",
-    "principle": "Clôturer un mois fige le coût de revient des conteneurs arrivés ce mois-là. Rien n'est bloqué après : une facture de transitaire qui arrive six semaines plus tard s'enregistre normalement, mais le chiffre clos ne change plus jamais et l'écart est affiché à part, prêt à passer en ajustement sur le mois suivant.",
+    "subtitle": "Figez le coût d'un mois parti en comptabilité.",
     "empty": "Aucun mois à clôturer : un mois apparaît ici dès qu'un conteneur y est arrivé.",
     "open": "Ouvert",
     "closedOn": "Clos le {date}",
@@ -2331,8 +1971,8 @@
       "month": "Mois d'arrivée",
       "status": "État",
       "containers": "Conteneurs",
-      "fob": "FOB",
-      "landed": "Coût rendu",
+      "fob": "Achats",
+      "landed": "Coût réel",
       "coef": "Coef.",
       "drift": "Depuis la clôture"
     },
@@ -2356,26 +1996,26 @@
     "detail": {
       "closedSubtitle": "Clos le {date} par {by}. Les chiffres ci-dessous sont ceux de la clôture.",
       "openSubtitle": "{count, plural, one {# conteneur arrivé ce mois-là} other {# conteneurs arrivés ce mois-là}}. Chiffres vivants : ils bougent avec chaque coût enregistré.",
-      "frozenLanded": "Coût rendu figé",
+      "frozenLanded": "Coût réel figé",
       "frozenHint": "Le coût de revient rendu du mois tel qu'il est passé en comptabilité à la clôture, un conteneur sans frais compté à son FOB. Il ne change plus : ce qui arrive ensuite forme l'écart.",
-      "liveLanded": "Coût rendu à ce jour",
+      "liveLanded": "Coût réel à ce jour",
       "onFob": "sur {fob} d'achats",
       "coef": "Coefficient d'approche",
       "containers": "{count, plural, one {# conteneur} other {# conteneurs}}",
       "drift": "Écart depuis la clôture",
-      "driftHint": "Coût rendu d'aujourd'hui moins coût rendu figé : factures tardives, coûts corrigés, dates d'arrivée modifiées. À passer en ajustement sur le mois en cours.",
+      "driftHint": "Coût réel d'aujourd'hui moins coût réel figé : factures tardives, coûts corrigés, dates d'arrivée modifiées. À passer en ajustement sur le mois en cours.",
       "driftNone": "Rien n'a bougé depuis la clôture.",
-      "liveNow": "Coût rendu aujourd'hui",
+      "liveNow": "Coût réel aujourd'hui",
       "liveNowSub": "chiffre vivant, pour mémoire",
       "estimated": "Encore estimé",
-      "estimatedHint": "Part du coût rendu de ce mois qui repose sur vos barèmes, en attendant la facture. C'est le chiffre qui dit s'il vaut mieux clôturer ou attendre.",
+      "estimatedHint": "Part du coût réel de ce mois qui repose sur vos barèmes, en attendant la facture. C'est le chiffre qui dit s'il vaut mieux clôturer ou attendre.",
       "estimatedSub": "{count, plural, one {sur # conteneur} other {sur # conteneurs}}",
       "estimatedNone": "Tout le mois repose sur des factures.",
       "loose": "Points en suspens",
       "looseSub": "à régler de préférence avant de clôturer",
       "looseNone": "Rien en suspens.",
-      "breakdownFrozen": "Du prix d'achat au coût rendu, à la clôture",
-      "breakdownLive": "Du prix d'achat au coût rendu, à ce jour",
+      "breakdownFrozen": "Du prix d'achat au coût réel, à la clôture",
+      "breakdownLive": "Du prix d'achat au coût réel, à ce jour",
       "fob": "Prix d'achat (FOB)",
       "ofFob": "du FOB",
       "driftPosted": "Tout l'écart est comptabilisé.",
@@ -2411,7 +2051,7 @@
     "driftTable": {
       "title": "Ce qui a bougé depuis la clôture",
       "subtitle": "Un conteneur par ligne, avec les coûts en cause.",
-      "none": "Rien n'a bougé : le coût rendu d'aujourd'hui est celui de la clôture.",
+      "none": "Rien n'a bougé : le coût réel d'aujourd'hui est celui de la clôture.",
       "changedAt": "le {when}",
       "deleted": "{count, plural, one {# coût supprimé depuis la clôture} other {# coûts supprimés depuis la clôture}}",
       "reason": {
@@ -2422,7 +2062,7 @@
     },
     "container": {
       "lock": "Clos en {month}",
-      "frozen": "Mois clos : {month}. Coût rendu figé à {frozen}.",
+      "frozen": "Mois clos : {month}. Coût réel figé à {frozen}.",
       "drift": "{drift} depuis la clôture.",
       "noDrift": "Rien n'a bougé depuis.",
       "see": "Voir la clôture"
@@ -2566,7 +2206,6 @@
   },
   "costAudit": {
     "title": "Audit des coûts",
-    "subtitle": "Ce que vos importations ont réellement coûté sur une période, ce qui est à faire justifier par vos prestataires, et jusqu'où les chiffres sont complets. Imprimable et partageable.",
     "export": "Constats (CSV)",
     "print": "Imprimer ou enregistrer en PDF",
     "shareLabel": "du {from} au {to}",
@@ -2583,13 +2222,11 @@
     "assumed": {
       "title": "Le coefficient que vous appliquez",
       "subtitle": "C'est contre lui que l'audit mesure votre coefficient réel. Modifiable à tout moment.",
-      "subtitleMissing": "Par combien multipliez-vous le prix d'achat pour couvrir le transport et la douane ? Sans ce chiffre, l'audit ne peut pas dire si vos prix couvrent vos frais.",
       "label": "Coefficient appliqué",
       "hint": "Un rapport entre 1 et 3 : 1,15 veut dire que vous comptez 15 % de frais sur le prix d'achat. Laissez vide pour ne pas comparer.",
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "saved": "Coefficient enregistré.",
-      "cleared": "Coefficient retiré.",
       "invalid": "Un coefficient s'écrit comme 1,15 : un chiffre, une virgule, jusqu'à quatre décimales.",
       "failed": "Impossible d'enregistrer le coefficient"
     },
@@ -2728,7 +2365,6 @@
   },
   "preparation": {
     "title": "Préparer l'audit",
-    "subtitle": "Ce qui manque encore pour que l'audit de la période dise juste.",
     "blocking": "Ce qui fausserait l'audit",
     "limits": "Ce que l'audit ne pourra pas dire",
     "clear": "Rien ne fausse l'audit de cette période.",
@@ -2788,14 +2424,7 @@
       "setOrderRate": "Saisir le taux de change",
       "checkOrderRate": "Vérifier le taux de la commande"
     },
-    "period": "Dernier trimestre, du {from} au {to}",
-    "summary": "{blocking, plural, =0 {Rien ne fausse l'audit} one {# point fausserait l'audit} other {# points fausseraient l'audit}}{limits, plural, =0 {} one { · # point qu'il ne pourra pas mesurer} other { · # points qu'il ne pourra pas mesurer}}",
-    "otherPeriod": "Choisir une autre période"
-  },
-  "reportTotals": {
-    "estimated": "estimé",
-    "landedNone": "Aucun frais encore ventilé : ce ne serait que le FOB.",
-    "landedEstimated": "dont {amount} estimés, pas encore facturés"
+    "summary": "{blocking, plural, =0 {Rien ne fausse l'audit} one {# point fausserait l'audit} other {# points fausseraient l'audit}}{limits, plural, =0 {} one { · # point qu'il ne pourra pas mesurer} other { · # points qu'il ne pourra pas mesurer}}"
   },
   "fobMissing": {
     "total": "{count, plural, one {Une ligne de commande n'a pas de taux de change : la valeur de ses marchandises est inconnue.} other {# lignes de commande n'ont pas de taux de change : la valeur de leurs marchandises est inconnue.}} Le FOB, le coût de revient et ce qui en découle (coefficient, coût unitaire, marge) ne sont pas calculés tant que le taux n'est pas saisi sur la commande.",
@@ -2803,11 +2432,11 @@
     "setRate": "Saisir le taux sur la commande"
   },
   "withoutCharge": {
-    "total": "{count, plural, one {Un conteneur n'a encore aucun frais, ni estimé ni facturé : son coût rendu ne serait que son FOB. Il est donc laissé hors du coût rendu, du coefficient, des coûts unitaires et des marges, et ses marchandises hors du prix d'achat auquel ces chiffres sont rapportés.} other {# conteneurs n'ont encore aucun frais, ni estimé ni facturé : leur coût rendu ne serait que leur FOB. Ils sont donc laissés hors du coût rendu, du coefficient, des coûts unitaires et des marges, et leurs marchandises hors du prix d'achat auquel ces chiffres sont rapportés.}}",
+    "total": "{count, plural, one {Un conteneur n'a encore aucun frais, ni estimé ni facturé : son coût réel ne serait que son FOB. Il est donc laissé hors du coût réel, du coefficient, des coûts unitaires et des marges, et ses marchandises hors du prix d'achat auquel ces chiffres sont rapportés.} other {# conteneurs n'ont encore aucun frais, ni estimé ni facturé : leur coût réel ne serait que leur FOB. Ils sont donc laissés hors du coût réel, du coefficient, des coûts unitaires et des marges, et leurs marchandises hors du prix d'achat auquel ces chiffres sont rapportés.}}",
     "count": "{count, plural, one {# conteneur sans aucun frais, non compté} other {# conteneurs sans aucun frais, non comptés}}",
     "box": "Aucun frais, ni estimé ni facturé : ce ne serait que le FOB",
     "see": "Voir les conteneurs",
-    "held": "{count, plural, one {Un conteneur a des frais saisis qui attendent d'être ventilés} other {# conteneurs ont des frais saisis qui attendent d'être ventilés}}{orderCount, plural, =0 {.} one { : la commande {orders} n'a pas de taux de change.} other { : les commandes {orders} n'ont pas de taux de change.}} {count, plural, one {Tant qu'ils ne le sont pas, ce conteneur est laissé hors du coût rendu, du coefficient, des coûts unitaires et des marges, et ses marchandises hors du prix d'achat auquel ces chiffres sont rapportés.} other {Tant qu'ils ne le sont pas, ces conteneurs sont laissés hors du coût rendu, du coefficient, des coûts unitaires et des marges, et leurs marchandises hors du prix d'achat auquel ces chiffres sont rapportés.}}",
+    "held": "{count, plural, one {Un conteneur a des frais saisis qui attendent d'être ventilés} other {# conteneurs ont des frais saisis qui attendent d'être ventilés}}{orderCount, plural, =0 {.} one { : la commande {orders} n'a pas de taux de change.} other { : les commandes {orders} n'ont pas de taux de change.}} {count, plural, one {Tant qu'ils ne le sont pas, ce conteneur est laissé hors du coût réel, du coefficient, des coûts unitaires et des marges, et ses marchandises hors du prix d'achat auquel ces chiffres sont rapportés.} other {Tant qu'ils ne le sont pas, ces conteneurs sont laissés hors du coût réel, du coefficient, des coûts unitaires et des marges, et leurs marchandises hors du prix d'achat auquel ces chiffres sont rapportés.}}",
     "heldCount": "{count, plural, one {# conteneur aux frais en attente de ventilation, non compté} other {# conteneurs aux frais en attente de ventilation, non comptés}}",
     "heldBox": "Frais saisis, en attente de ventilation{orderCount, plural, =0 {} one { : la commande {orders} n'a pas de taux de change} other { : les commandes {orders} n'ont pas de taux de change}}",
     "goods": "{missing, plural, =0 {Marchandises laissées hors de ces chiffres : {fob} d'achats.} one {Marchandises laissées hors de ces chiffres : {fob} d'achats connus, plus # ligne de commande sans valeur connue.} other {Marchandises laissées hors de ces chiffres : {fob} d'achats connus, plus # lignes de commande sans valeur connue.}}",

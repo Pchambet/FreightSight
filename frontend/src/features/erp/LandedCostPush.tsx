@@ -219,7 +219,7 @@ export default function LandedCostPush({ containerId, currency, embedded = false
 
           {pushes.length > 0 ? (
             <div className="pt-3 border-t border-slate-100">
-              <div className="flex items-center text-xs text-slate-500 uppercase tracking-wider mb-2"><History className="w-3.5 h-3.5 mr-1.5" />{tp("title")}</div>
+              <div className="flex items-center text-xs text-slate-500 mb-2"><History className="w-3.5 h-3.5 mr-1.5" />{tp("title")}</div>
               <ul className="space-y-2">
                 {pushes.map((p) => (
                   <li key={p.id} className={`text-sm ${p.forgotten_at ? "text-slate-500" : "text-slate-700"}`}>

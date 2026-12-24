@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getTranslations } from "next-intl/server";
 import { Card, PageHeader, btnSecondary, input, label } from "@/components/layout/AppShell";
 import { AuditEntries } from "@/features/audit/AuditTrail";
@@ -41,7 +41,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} />
       {/* Some thirty actions are a list to pick from, not a row of chips; the form works without script. */}
       <Form action="/audit" className="mb-3 flex flex-wrap items-end gap-2">
         {sp.entity_type ? <input type="hidden" name="entity_type" value={sp.entity_type} /> : null}

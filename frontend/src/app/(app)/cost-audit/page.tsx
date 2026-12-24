@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import { PageHeader, btnSecondary, input, label } from "@/components/layout/AppShell";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
-import Panel from "@/components/ui/Panel";
-import AssumedCoefficientForm from "@/features/report/AssumedCoefficientForm";
 import AuditPreparation from "@/features/report/AuditPreparation";
 import AuditSheet from "@/features/report/AuditSheet";
 import PrintButton from "@/features/report/PrintButton";
@@ -57,7 +55,7 @@ export default async function CostAuditPage({ searchParams }: { searchParams: Pr
   if (audit.error || !audit.data) {
     return (
       <>
-        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <PageHeader title={t("title")} />
         {periodPicker}
         <ApiErrorNotice error={audit.error} retryHref={here} />
       </>
@@ -70,7 +68,6 @@ export default async function CostAuditPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title={t("title")}
-        subtitle={t("subtitle")}
         actions={
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             <a href={`/api/exports/audit-findings?period_from=${from}&period_to=${to}&locale=${locale}`} className={btnSecondary}><Download className="w-4 h-4 mr-1.5" aria-hidden />{t("export")}</a>
@@ -81,9 +78,6 @@ export default async function CostAuditPage({ searchParams }: { searchParams: Pr
       />
       {periodPicker}
       <AuditPreparation periodFrom={from} periodTo={to} />
-      <Panel title={t("assumed.title")} subtitle={a.assumed_coefficient === null ? t("assumed.subtitleMissing") : t("assumed.subtitle")} className="mb-6 print:hidden">
-        <AssumedCoefficientForm current={a.assumed_coefficient ?? null} revalidate="/cost-audit" />
-      </Panel>
       <AuditSheet
         audit={a}
         locale={locale === "en" ? "en" : "fr"}

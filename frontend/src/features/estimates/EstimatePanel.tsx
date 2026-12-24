@@ -73,22 +73,22 @@ export default function EstimatePanel({ report, currency, containerId }: { repor
   return (
     <div className="bg-white rounded-lg border border-slate-200 px-4 py-3 flex flex-wrap items-start gap-x-8 gap-y-3">
       <div title={t("estimatedHint")}>
-        <div className="text-xs text-slate-500 uppercase tracking-wider">{t("estimated")}</div>
+        <div className="text-xs text-slate-500">{t("estimated")}</div>
         <div className="text-base font-semibold tabular-nums text-violet-800"><Money amount={totals.estimated ?? "0.00"} currency={currency} /></div>
       </div>
       <div>
-        <div className="text-xs text-slate-500 uppercase tracking-wider">{t("actual")}</div>
+        <div className="text-xs text-slate-500">{t("actual")}</div>
         <div className="text-base font-semibold tabular-nums"><Money amount={totals.invoiced ?? totals.actual ?? "0.00"} currency={currency} /></div>
         {notPlaced > 0 ? <div className="text-[11px] font-medium text-amber-800 mt-0.5">{t("notAllocatedNote", { amount: money(totals.unallocated_actual, currency, locale) })}</div> : null}
         {unforecast > 0 ? <div className="text-[11px] text-slate-500 mt-0.5">{t("unforecastNote", { amount: money(totals.unforecast_actual, currency, locale) })}</div> : null}
       </div>
       <div title={t("allocatedHint")} className="border-l border-slate-200 pl-8">
-        <div className="text-xs text-slate-500 uppercase tracking-wider">{t("allocated")}</div>
+        <div className="text-xs text-slate-500">{t("allocated")}</div>
         <div className="text-base font-semibold tabular-nums"><Money amount={totals.allocated ?? "0.00"} currency={currency} /></div>
         <div className="text-[11px] text-slate-500 mt-0.5">{t("allocatedHint")}</div>
       </div>
       <div title={t("varianceHint")} className="border-l border-slate-200 pl-8">
-        <div className="text-xs text-slate-500 uppercase tracking-wider">{t("variance")}</div>
+        <div className="text-xs text-slate-500">{t("variance")}</div>
         {pairs === 0 ? (
           <>
             <div className="text-base font-semibold tabular-nums text-slate-500">—</div>
@@ -105,7 +105,7 @@ export default function EstimatePanel({ report, currency, containerId }: { repor
         )}
       </div>
       <div className="min-w-[12rem]">
-        <div className="text-xs text-slate-500 uppercase tracking-wider" title={t("completenessHint")}>{t("completeness")}</div>
+        <div className="text-xs text-slate-500" title={t("completenessHint")}>{t("completeness")}</div>
         {expected.length === 0 ? (
           <div className="text-sm text-slate-500">{t("noExpected")}</div>
         ) : (

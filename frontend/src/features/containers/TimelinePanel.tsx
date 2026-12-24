@@ -22,7 +22,7 @@ export default async function TimelinePanel({ containerId, events, etaHistory }:
                 <span className={`absolute -left-[5px] mt-1.5 w-2.5 h-2.5 rounded-full border-2 border-white ${e.is_estimate ? "bg-slate-300" : "bg-blue-600"}`} />
                 <div className="text-sm">
                   <span className={`font-medium ${e.is_estimate ? "text-slate-500" : "text-slate-900"}`}>{code(e.code)}</span>
-                  {e.is_estimate ? <span className="ml-2 text-xs text-slate-500 uppercase tracking-wider">{t("estimate")}</span> : null}
+                  {e.is_estimate ? <span className="ml-2 text-xs text-slate-500">{t("estimate")}</span> : null}
                 </div>
                 <div className="text-xs text-slate-500 tabular-nums">
                   {dateTimeShort(e.occurred_at, locale)}
@@ -37,7 +37,7 @@ export default async function TimelinePanel({ containerId, events, etaHistory }:
         )}
         <AddEventForm containerId={containerId} />
         <div className="border-t border-slate-100 pt-4">
-          <div className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">{t("etaTitle")}</div>
+          <div className="text-xs font-medium text-slate-500 mb-2">{t("etaTitle")}</div>
           {eta.length === 0 ? (
             <p className="text-xs text-slate-500">{t("etaEmpty")}</p>
           ) : (

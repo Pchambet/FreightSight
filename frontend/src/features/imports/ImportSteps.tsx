@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Download, Loader2, Upload } from "lucide-react";
@@ -83,12 +83,10 @@ export default function ImportSteps({ kinds, states, current = null }: { kinds: 
             </span>
           )}
           <div className="min-w-0">
-            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-900">
-              {n === null ? title : t("stepList.step", { n, title })}
-              {isNext && !state?.done ? <span className="rounded-md bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">{t("stepList.now")}</span> : null}
+            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium text-slate-900">
+              {title}
             </h3>
             <p className="mt-1 text-sm text-slate-700">{t(`kinds.${k.kind}.brings`)}</p>
-            <p className="mt-1 text-xs text-slate-500">{t(`kinds.${k.kind}.where`)}</p>
             {/* The bin sits on the file's own line: the wrong file is taken back where it is read. */}
             {state?.done ? (
               <div className="mt-2 flex items-center gap-1">
@@ -122,7 +120,7 @@ export default function ImportSteps({ kinds, states, current = null }: { kinds: 
           <label
             onDragEnter={() => setOver(k.kind)}
             onDragLeave={() => setOver((o) => (o === k.kind ? null : o))}
-            className={`relative flex min-h-24 flex-col items-center justify-center rounded-md border-2 border-dashed px-4 py-4 text-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
+            className={`relative flex min-h-16 flex-row gap-3 items-center justify-center rounded-md border-2 border-dashed px-4 py-4 text-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
               pending ? "cursor-progress opacity-70" : "cursor-pointer"
             } ${over === k.kind ? "border-blue-500 bg-blue-50" : isNext ? "border-blue-400 bg-white hover:bg-blue-50/60" : "border-slate-300 bg-white hover:bg-slate-50"}`}
           >
@@ -143,14 +141,13 @@ export default function ImportSteps({ kinds, states, current = null }: { kinds: 
             />
             {busy ? (
               <>
-                <Loader2 className="mb-1.5 h-5 w-5 animate-spin text-slate-500" aria-hidden />
+                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-slate-500" aria-hidden />
                 <p role="status" className="break-all text-sm text-slate-700">{t("stepList.reading", { file: reading?.name ?? "" })}</p>
               </>
             ) : (
               <>
-                <Upload className={`mb-1.5 h-5 w-5 ${isNext ? "text-blue-600" : "text-slate-400"}`} aria-hidden />
+                <Upload className={`h-5 w-5 shrink-0 ${isNext ? "text-blue-600" : "text-slate-400"}`} aria-hidden />
                 <p className="text-sm font-medium text-slate-800">{t(state?.done ? "stepList.dropAgain" : "stepList.drop")}</p>
-                <p className="mt-0.5 text-xs text-slate-500">{t("stepList.formats")}</p>
               </>
             )}
           </label>
@@ -169,8 +166,7 @@ export default function ImportSteps({ kinds, states, current = null }: { kinds: 
   };
 
   return (
-    <Card title={t("stepList.title")}>
-      <p className="border-b border-slate-200 px-5 py-3 text-sm text-slate-600">{t("stepList.intro")}</p>
+    <Card>
       <ol className="divide-y divide-slate-200">{main.map((k, i) => step(k, i + 1))}</ol>
       {allDone ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 bg-emerald-50/60 px-5 py-4">
@@ -179,7 +175,6 @@ export default function ImportSteps({ kinds, states, current = null }: { kinds: 
           <Link href="/containers" className={btnSecondary}>{t("stepList.seeContainers")}</Link>
         </div>
       ) : null}
-      <p className="border-t border-slate-200 px-5 py-3 text-xs text-slate-500">{t("stepList.hint")}</p>
       {legacy ? (
         <details className="border-t border-slate-200" open={next === LEGACY || Boolean(states[LEGACY]?.waiting) || refusal?.kind === LEGACY || undefined}>
           <summary className="cursor-pointer px-5 py-3 text-xs text-slate-600">{t("kinds.other")}</summary>

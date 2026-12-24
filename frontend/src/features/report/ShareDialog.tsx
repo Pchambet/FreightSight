@@ -137,7 +137,7 @@ export default function ShareDialog({ subject, subjectLabel, currency, estimated
             </div>
 
             <div className="border-t border-slate-200 px-5 py-4">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">{t("existing")}</h3>
+              <h3 className="text-xs font-medium text-slate-500">{t("existing")}</h3>
               {shares === null ? (
                 <p className="mt-2 text-sm text-slate-500">{t("loading")}</p>
               ) : shares.length === 0 ? (

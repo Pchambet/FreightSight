@@ -501,10 +501,10 @@ export async function unsubscribeTracking(containerId: string): Promise<ActionRe
   return { ok: true, data: null };
 }
 
-export async function createContainer(containerNumber: string, isoType?: string): Promise<ActionResult<{ id: string }>> {
+export async function createContainer(containerNumber: string): Promise<ActionResult<{ id: string }>> {
   await protectAction();
   const { data, error } = await api.POST("/api/v1/containers", {
-    body: { container_number: containerNumber.trim().toUpperCase(), ...(isoType ? { iso_type: isoType } : {}) },
+    body: { container_number: containerNumber.trim().toUpperCase() },
   });
   if (error || !data) return await fail(error, "containers.new.failed");
   revalidatePath("/containers");
@@ -736,7 +736,20 @@ function percentToFraction(raw: string): string | null {
   return out === "" ? "0" : out;
 }
 
-export type ProductInput = { sku: string; description: string; hs_code: string; duty_rate_pct: string; unit_weight_kg: string; unit_volume_cbm: string; sale_price: string };
+export type ProductInput = { sku: string; description: string; hs_code: string; duty_rate_pct: string; unit_weight_kg: string; unit_volume_cbm: string };
+
+/**
+ * `cost` is the real cost the price was decided on, null while none is known: from then on, the margin
+ * between the two is the one meant. `meant`, to undo: what was meant before, put back as it was.
+ */
+export async function savePrice({ sku, price, currency, ...why }: { sku: string; price: string | null; currency: string | null } & ({ cost: string | null } | { meant: { price?: string | null; cost?: string | null } })): Promise<ActionResult<null>> {
+  await protectAction();
+  const { error } = await api.POST("/api/v1/products", { body: { sku, sale_price: price, sale_currency: currency, ...("meant" in why ? { meant: why.meant } : { decided_on_cost: why.cost }) } });
+  if (error) return await fail(error, "skus.product.failed");
+  revalidatePath("/overview");
+  revalidatePath("/skus/[...sku]", "page");
+  return { ok: true, data: null };
+}
 
 /**
  * Create the product sheet of a SKU, or update it (the API upserts on the SKU). A blank field is
@@ -749,8 +762,7 @@ export async function saveProduct(input: ProductInput, revalidate: string): Prom
   const duty = input.duty_rate_pct.trim() === "" ? null : (percentToFraction(input.duty_rate_pct) ?? undefined);
   const weight = amount(input.unit_weight_kg);
   const volume = amount(input.unit_volume_cbm);
-  const price = amount(input.sale_price);
-  if (duty === undefined || weight === undefined || volume === undefined || price === undefined) return { ok: false, error: t("numberInvalid") };
+  if (duty === undefined || weight === undefined || volume === undefined) return { ok: false, error: t("numberInvalid") };
   const { error } = await api.POST("/api/v1/products", {
     body: {
       sku: input.sku,
@@ -759,22 +771,12 @@ export async function saveProduct(input: ProductInput, revalidate: string): Prom
       duty_rate: duty,
       unit_weight_kg: weight,
       unit_volume_cbm: volume,
-      sale_price: price,
     },
   });
   if (error) return await fail(error, "skus.product.failed");
   revalidatePath(revalidate);
-  revalidatePath("/skus");
+  revalidatePath("/overview");
   return { ok: true, data: null };
-}
-
-/** One sheet per SKU already seen on an order line, filled with what the orders last said about it. */
-export async function createProductsFromOrders(): Promise<ActionResult<{ created: number; skipped: number }>> {
-  await protectAction();
-  const { data, error } = await api.POST("/api/v1/products/from-orders", {});
-  if (error || !data) return await fail(error, "skus.product.failed");
-  revalidatePath("/skus");
-  return { ok: true, data: { created: data.created, skipped: data.skipped } };
 }
 
 export type SampleBlocker = { field: string; code: string };
@@ -793,7 +795,7 @@ export async function deleteSampleData(): Promise<{ ok: true; deleted: number } 
     const t = await getTranslations();
     return { ok: false, error: await problemMessage(blockers.length ? { code: problem?.code } : error, t("sample.deleteFailed")), blockers };
   }
-  for (const path of ["/overview", "/containers", "/purchase-orders", "/invoices", "/reports", "/skus", "/alerts", "/settings"]) revalidatePath(path);
+  for (const path of ["/overview", "/containers", "/purchase-orders", "/invoices", "/reports", "/alerts", "/settings"]) revalidatePath(path);
   return { ok: true, deleted: Object.values(data.deleted ?? {}).reduce((sum: number, n) => sum + (typeof n === "number" ? n : 0), 0) };
 }
 
@@ -963,7 +965,7 @@ export async function forgetErpPush(containerId: string, pushId: string, reason:
     }
     if (p?.code === "ERP_FORGET_REASON_REQUIRED") {
       const t = await getTranslations("erp.pushes");
-      return { ok: false, error: t("reasonRequired", { name: p.document?.name ?? "?", state: p.document?.state ?? "" }) };
+      return { ok: false, error: t("reasonRequired") };
     }
     return await fail(error, "erp.pushes.forgetFailed");
   }

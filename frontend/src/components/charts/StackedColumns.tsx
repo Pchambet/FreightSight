@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useState } from "react";
 import { COST_FAMILIES, FAMILY_BG, familyTotal, type CostFamily, type FamilyAmounts } from "@/components/charts/families";
 import { compactMoney, niceScale } from "@/components/charts/scale";

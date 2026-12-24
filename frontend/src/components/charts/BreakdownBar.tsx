@@ -26,8 +26,8 @@ export default function BreakdownBar({
   locale: string;
   fobLabel: string;
   familyLabels: Record<CostFamily, string>;
-  /** "du FOB" — appended to each family's percentage. */
-  ofFobLabel: string;
+  /** "du FOB", after each percentage: for a document read away from this screen. */
+  ofFobLabel?: string;
   dense?: boolean;
 }) {
   const [active, setActive] = useState<CostFamily | "fob" | null>(null);
@@ -63,7 +63,7 @@ export default function BreakdownBar({
         ))}
       </div>
 
-      <ul className={`mt-3 grid gap-x-6 gap-y-1 text-sm ${dense ? "" : "sm:grid-cols-2"}`}>
+      <ul className={`mt-3 grid gap-x-6 gap-y-1.5 text-base ${dense ? "" : "sm:grid-cols-2"}`}>
         <li
           className={`flex min-w-0 items-center gap-2 rounded px-1 -mx-1 transition-colors ${active === "fob" ? "bg-slate-100" : ""}`}
           onPointerEnter={() => setActive("fob")}
@@ -84,7 +84,7 @@ export default function BreakdownBar({
             <span className={`text-slate-600 flex-1 min-w-0 ${labelFit}`}>{familyLabels[f]}</span>
             {fob > 0 ? (
               <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
-                {pct((families[f] / fob) * 100, locale)} {ofFobLabel}
+                {pct((families[f] / fob) * 100, locale, 1)} {ofFobLabel}
               </span>
             ) : null}
             <span className="font-medium text-slate-900 tabular-nums whitespace-nowrap">{money(families[f], currency, locale)}</span>

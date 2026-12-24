@@ -1,15 +1,16 @@
 "use client";
 
 import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Bell, LifeBuoy, Menu, Ship, X } from "lucide-react";
+import { Bell, Languages, LifeBuoy, Menu, Ship, X } from "lucide-react";
 import AppNav from "@/components/layout/AppNav";
 import CommandPalette from "@/components/layout/CommandPalette";
-import LocaleSwitcher from "@/components/layout/LocaleSwitcher";
+import SampleData from "@/components/layout/SampleData";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { setLocale } from "@/i18n/actions";
 import { site } from "@/lib/site";
 
 /** mailto: for the header's "Aide" entry — organisation and current page prefilled, never guessed (item 9). */
@@ -17,8 +18,9 @@ function helpMailto(subject: string, body: string): string {
   return `mailto:${site.contactEmail}?${[`subject=${encodeURIComponent(subject)}`, `body=${encodeURIComponent(body)}`].join("&")}`;
 }
 
-export default function AppHeader({ unreadAlerts = 0, orgName }: { unreadAlerts?: number; orgName?: string }) {
+export default function AppHeader({ unreadAlerts = 0, orgName, hasSampleData = false }: { unreadAlerts?: number; orgName?: string; hasSampleData?: boolean }) {
   const t = useTranslations();
+  const other = useLocale() === "fr" ? "en" : "fr";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -79,7 +81,7 @@ export default function AppHeader({ unreadAlerts = 0, orgName }: { unreadAlerts?
       {/* A desk gets the sidebar; anything narrower gets the same navigation in a drawer. */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-60 flex-col gap-6 bg-navy-900 px-3 pt-4 pb-3 print:hidden">
         <div className="px-1.5">{brand(true)}</div>
-        <AppNav unreadAlerts={unreadAlerts} onHelp={openHelp} />
+        <AppNav onHelp={openHelp} />
       </aside>
 
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 print:hidden">
@@ -104,7 +106,7 @@ export default function AppHeader({ unreadAlerts = 0, orgName }: { unreadAlerts?
           {/* min-w-0 lets this group shrink below its content's natural width instead of forcing the header to
               scroll sideways at 390 px; the org switcher itself is the part that used to overflow. */}
           <div className="ml-auto flex items-center gap-1 sm:gap-2 text-xs text-slate-500 shrink-0 min-w-0">
-            <div className="hidden sm:block"><LocaleSwitcher /></div>
+            {hasSampleData ? <SampleData /> : null}
             <Link
               href="/alerts"
               aria-label={t("alerts.bell", { count: unreadAlerts })}
@@ -128,6 +130,7 @@ export default function AppHeader({ unreadAlerts = 0, orgName }: { unreadAlerts?
             <div className="shrink-0">
               <UserButton>
                 <UserButton.MenuItems>
+                  <UserButton.Action label={other === "en" ? t("common.english") : t("common.french")} onClick={() => void setLocale(other)} labelIcon={<Languages className="w-4 h-4" />} />
                   <UserButton.Action label={t("nav.help")} onClick={openHelp} labelIcon={<LifeBuoy className="w-4 h-4" />} />
                 </UserButton.MenuItems>
               </UserButton>
@@ -160,10 +163,7 @@ export default function AppHeader({ unreadAlerts = 0, orgName }: { unreadAlerts?
                 <span className="sr-only">{t("nav.closeMenu")}</span>
               </button>
             </div>
-            <AppNav unreadAlerts={unreadAlerts} onNavigate={() => setOpen(false)} onHelp={openHelp} />
-            <div className="sm:hidden border-t border-white/10 pt-3 px-1.5 [&_label]:text-slate-300 [&_select]:text-slate-200">
-              <LocaleSwitcher />
-            </div>
+            <AppNav onNavigate={() => setOpen(false)} onHelp={openHelp} />
           </div>
         </div>
       ) : null}

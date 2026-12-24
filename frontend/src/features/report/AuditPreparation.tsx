@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CheckCircle2 } from "lucide-react";
 import CollapsibleSection from "@/components/shared/CollapsibleSection";
 import { skuHref } from "@/features/skus/href";
 import { api, type Schemas } from "@/lib/api/client";
-import { dateShort, money } from "@/lib/format";
+import { money } from "@/lib/format";
 
 type Item = Schemas["PreparationItem"];
 type Example = Schemas["PreparationExample"];
@@ -75,7 +75,7 @@ function remedy(item: Item): { key: string; href: string } | null {
     case "NO_SALE_PRICE":
       return { key: "importPrices", href: "/imports/new?kind=PRODUCTS" };
     case "NO_ASSUMED_COEFFICIENT":
-      return { key: "setCoefficient", href: "/cost-audit#assumed-coefficient" };
+      return { key: "setCoefficient", href: "/overview" };
     default:
       return null;
   }
@@ -87,7 +87,7 @@ function remedy(item: Item): { key: string; href: string } | null {
  * comes first, then what it will not be able to say; each line says how many, how much money when
  * that means something, a few of the objects concerned, and what fixes it.
  */
-export default async function AuditPreparation({ periodFrom, periodTo, showPeriod = false }: { periodFrom: string; periodTo: string; showPeriod?: boolean }) {
+export default async function AuditPreparation({ periodFrom, periodTo }: { periodFrom: string; periodTo: string }) {
   const [res, t, terr, locale] = await Promise.all([
     api.GET("/api/v1/reports/audit/preparation", { params: { query: { period_from: periodFrom, period_to: periodTo } } }),
     getTranslations("preparation"),
@@ -127,33 +127,22 @@ export default async function AuditPreparation({ periodFrom, periodTo, showPerio
     );
   };
 
-  const period = showPeriod ? `${t("period", { from: dateShort(periodFrom, locale), to: dateShort(periodTo, locale) })} · ` : "";
   return (
-    // Open while something would make the audit wrong; folded once only its limits remain.
     <div className="mb-6 print:hidden">
-      <CollapsibleSection id="preparation" title={t("title")} hint={`${period}${t("summary", { blocking: blocking.length, limits: limits.length })}`} defaultOpen={blocking.length > 0}>
+      <CollapsibleSection id="preparation" title={t("title")} hint={t("summary", { blocking: blocking.length, limits: limits.length })}>
         <div className="px-5 py-4 space-y-5">
-          <p className="text-xs text-slate-500">
-            {t("subtitle")}
-            {showPeriod ? (
-              <>
-                {" "}
-                <Link href="/cost-audit" className="text-blue-700 underline underline-offset-2 hover:no-underline">{t("otherPeriod")}</Link>
-              </>
-            ) : null}
-          </p>
           {items.length === 0 ? (
             <p className="flex items-center gap-2 text-sm text-emerald-800"><CheckCircle2 className="w-4 h-4" aria-hidden />{t("clear")}</p>
           ) : null}
           {blocking.length ? (
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-red-700">{t("blocking")}</h2>
+              <h2 className="text-sm font-medium text-red-700">{t("blocking")}</h2>
               <ul className="mt-2 divide-y divide-slate-100">{blocking.map(row)}</ul>
             </div>
           ) : null}
           {limits.length ? (
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-600">{t("limits")}</h2>
+              <h2 className="text-sm font-medium text-slate-600">{t("limits")}</h2>
               <ul className="mt-2 divide-y divide-slate-100">{limits.map(row)}</ul>
             </div>
           ) : null}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarCheck, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { PageHeader } from "@/components/layout/AppShell";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
 import Panel from "@/components/ui/Panel";
@@ -34,19 +34,14 @@ export default async function PeriodsPage() {
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-card px-5 py-4 mb-6 flex items-start gap-3 text-sm text-slate-700">
-        <CalendarCheck className="w-5 h-5 mt-0.5 shrink-0 text-blue-700" aria-hidden />
-        <p className="max-w-3xl">{t("principle")}</p>
-      </div>
-
       <Panel className="[&>div]:p-0">
         {periods.length === 0 ? (
           <p className="px-5 py-12 text-center text-sm text-slate-500">{t("empty")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="w-full text-base">
               <thead>
-                <tr className="text-xs text-slate-500 border-b border-slate-200 bg-slate-50/60">
+                <tr className="text-sm text-slate-600 border-b border-slate-200">
                   <th className="px-5 py-2.5 text-left font-medium">{t("th.month")}</th>
                   <th className="px-3 py-2.5 text-left font-medium">{t("th.status")}</th>
                   <th className="px-3 py-2.5 text-right font-medium">{t("th.containers")}</th>
@@ -62,12 +57,12 @@ export default async function PeriodsPage() {
                   const drift = Number(p.drift ?? 0);
                   return (
                     <tr key={p.period} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 whitespace-nowrap"><Link href={`/periods/${p.period}`} className="font-medium text-blue-700 hover:underline">{periodTitle(p.period, locale)}</Link></td>
+                      <td className="px-5 py-3 whitespace-nowrap"><Link href={`/periods/${p.period}`} className="font-medium text-slate-900 hover:text-blue-700">{periodTitle(p.period, locale)}</Link></td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         {closed ? (
                           <span className="inline-flex items-center gap-1.5 text-slate-700"><LockKeyhole className="w-3.5 h-3.5 text-slate-500" aria-hidden />{t("closedOn", { date: dateShort(p.closed_at, locale) })}{p.closed_by_name ? <span className="text-xs text-slate-500">· {p.closed_by_name}</span> : null}</span>
                         ) : (
-                          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800 ring-1 ring-inset ring-blue-600/20">{t("open")}</span>
+                          <span className="text-slate-600">{t("open")}</span>
                         )}
                       </td>
                       <td className="px-3 py-3 text-right tabular-nums text-slate-600">{p.containers}</td>

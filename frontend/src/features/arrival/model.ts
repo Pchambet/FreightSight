@@ -30,7 +30,7 @@ export type GoodColumn = (typeof GOOD_COLUMNS)[number];
 const key = () => crypto.randomUUID();
 export const blankGood = (from: Partial<Omit<Good, "key">> = {}): Good => ({ label: "", quantity: "", unit_price: "", sale_price: "", volume_m3: "", ...from, key: key() });
 export const blankCharge = (from: Partial<Omit<Charge, "key">> = {}): Charge => ({ description: "", amount: "", currency: "EUR", cost_type: "OTHER", ...from, key: key() });
-export const emptyDraft = (): Draft => ({ invoices: [], goods: [blankGood()], currency: "EUR", coefficient: "" });
+export const emptyDraft = (coefficient = ""): Draft => ({ invoices: [], goods: [blankGood()], currency: "EUR", coefficient });
 
 const bare = (typed: string) => typed.replace(/[\s\u00a0\u202f€$£]/g, "").replace(/^\u2212/, "-");
 /** "1,200" or "1.200": twelve hundred to some, one and a fifth to others. "0,125" leaves no doubt. */

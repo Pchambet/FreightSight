@@ -1,47 +1,19 @@
 import { useTranslations } from "next-intl";
-import type { ContainerMilestone, DndRisk } from "@/lib/domain";
+import { demurrageRelevant, type ContainerMilestone, type DndRisk } from "@/lib/domain";
+import { daysUntil } from "@/lib/format";
 
-const MILESTONE_STYLE: Partial<Record<ContainerMilestone, string>> = {
-  BOOKED: "bg-slate-100 text-slate-700 ring-slate-500/20",
-  GATE_IN_FULL_ORIGIN: "bg-slate-100 text-slate-700 ring-slate-500/20",
-  LOADED: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  VESSEL_DEPARTED: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  VESSEL_ARRIVED: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
-  DISCHARGED: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  AVAILABLE_FOR_PICKUP: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  GATE_OUT_FULL: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  DELIVERED: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  GATE_IN_EMPTY_RETURN: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-};
-
-const RISK_STYLE: Record<DndRisk, string> = {
-  NONE: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  LOW: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  MEDIUM: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  HIGH: "bg-orange-50 text-orange-700 ring-orange-600/20",
-  INCURRING: "bg-red-50 text-red-700 ring-red-600/20",
-};
-
-const base = "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap";
-
-export function MilestoneBadge({ milestone }: { milestone: ContainerMilestone }) {
-  const t = useTranslations("domain.milestone");
-  return <span className={`${base} ${MILESTONE_STYLE[milestone] ?? MILESTONE_STYLE.BOOKED}`}>{t(milestone)}</span>;
-}
-
-export function RiskBadge({ risk, days }: { risk: DndRisk; days?: number | null }) {
-  const t = useTranslations();
-  if (risk === "NONE") return <span className="text-xs text-slate-500">—</span>;
-  const suffix =
-    days === null || days === undefined
-      ? ""
-      : days < 0
-        ? ` · ${t("containers.risk.over", { days: -days })}`
-        : ` · ${t("containers.risk.left", { days })}`;
-  return (
-    <span className={`${base} ${RISK_STYLE[risk]}`}>
-      {t(`domain.risk.${risk}`)}
-      {suffix}
-    </span>
-  );
+/** Where the box is, or what it is costing by staying there. Only what presses takes a colour. */
+export function ContainerStatus({ container }: { container: { milestone: ContainerMilestone; ata?: string | null; gate_out_at?: string | null; dnd_risk: DndRisk; last_free_day: string | null } }) {
+  const t = useTranslations("containers.status");
+  const tm = useTranslations("domain.milestone");
+  // Recorded from its invoice: it has arrived, though nobody said where it is.
+  const milestone = container.ata && ["BOOKED", "GATE_IN_FULL_ORIGIN", "LOADED", "VESSEL_DEPARTED"].includes(container.milestone) ? "VESSEL_ARRIVED" : container.milestone;
+  const chip = (late: boolean, text: string) => <span className={`rounded px-2 py-0.5 text-sm font-medium ${late ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{text}</span>;
+  const pressing = ["MEDIUM", "HIGH", "INCURRING"].includes(container.dnd_risk);
+  // Out of the terminal, the clock is the carrier's, until the empty box is back.
+  if (pressing && container.gate_out_at) return chip(container.dnd_risk === "INCURRING", t(container.dnd_risk === "INCURRING" ? "detention" : "empty"));
+  if (!pressing || !demurrageRelevant(container)) return <span className="text-slate-600">{tm(milestone)}</span>;
+  const days = daysUntil(container.last_free_day);
+  const late = container.dnd_risk === "INCURRING" || (days !== null && days < 0);
+  return chip(late, late ? t("late", { days: Math.max(-(days ?? 0), 0) }) : t("left", { days: days ?? 0 }));
 }

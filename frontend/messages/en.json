@@ -1,8 +1,6 @@
 {
   "common": {
     "appDescription": "Landed cost allocation and container tracking for SMB importers. Pre-alpha.",
-    "preAlpha": "Pre-alpha",
-    "language": "Language",
     "french": "Français",
     "english": "English",
     "empty": "—",
@@ -10,8 +8,6 @@
     "select": "Select…",
     "loading": "Loading…",
     "total": "Total",
-    "apiError": "The API returned an error.",
-    "apiUnreachable": "Cannot reach the API. Is the backend running?",
     "skipToContent": "Skip to main content",
     "dataUnavailable": "Your data could not be read",
     "retry": "Try again",
@@ -33,7 +29,7 @@
     "invoices": "Invoices",
     "audit": "History",
     "variance": "Variance",
-    "reports": "Reports",
+    "reports": "Analyses",
     "help": "Help",
     "overview": "Your margins",
     "skus": "Items",
@@ -51,128 +47,76 @@
   },
   "containers": {
     "title": "Containers",
-    "subtitle": "{total} tracked · {active} active · {atRisk} at demurrage risk",
     "th": {
       "container": "Container",
-      "shipment": "Shipment",
-      "milestone": "Milestone",
-      "lastFreeDay": "Last free day",
-      "risk": "Risk",
-      "purchaseOrders": "Purchase orders",
-      "fob": "FOB",
-      "allocated": "Allocated",
-      "costs": "Costs recorded"
+      "status": "Where it is",
+      "orders": "Orders",
+      "fob": "Purchases",
+      "allocated": "Charges"
     },
-    "none": "none",
+    "search": "Find a container or an order",
+    "noInvoice": "no invoice",
     "empty": {
-      "title": "No containers yet",
-      "hint": "Import purchase orders or add a container above.",
-      "importLink": "Import purchase orders",
-      "sampleHint": "One file: a shipment and two containers, to learn the screens. Six months: twenty containers, three suppliers, invoices and demurrage, to see the trends. Fictional data, computed by the product, that you delete in one click."
-    },
-    "sample": {
-      "load": "Load one sample file",
-      "loading": "Loading…",
-      "loaded": "Sample data loaded",
-      "failed": "Could not load the sample data",
-      "loadHistory": "Load six months of sample data"
+      "title": "No container yet",
+      "start": "New arrival"
     },
     "new": {
+      "open": "Container only",
       "label": "Container number",
-      "title": "ISO 6346: 4 letters + 7 digits",
-      "submit": "Add container",
-      "added": "Container added",
-      "failed": "Could not create the container",
-      "type": "Type",
-      "typeUnset": "Not specified",
-      "typeHint": "To compare charges at equal size"
+      "title": "4 letters then 7 digits, such as MSCU1234567",
+      "submit": "Add",
+      "failed": "The container could not be created"
+    },
+    "views": {
+      "label": "Containers shown",
+      "all": "All",
+      "active": "Moving",
+      "closed": "Delivered",
+      "exposed": "Demurrage",
+      "nocost": "No invoice",
+      "noMatch": "Nothing matches “{q}”.",
+      "emptyView": "No container here.",
+      "showAll": "See all containers"
+    },
+    "sample": {
+      "load": "Load six months of sample data",
+      "loading": "Loading…",
+      "loaded": "Sample data loaded",
+      "failed": "Could not load the sample data"
     },
     "risk": {
       "over": "{days} d over",
       "left": "D-{days}"
     },
-    "kpi": {
-      "fobActive": "FOB in transit",
-      "allocated": "Allocated costs",
-      "atRisk": "At demurrage risk",
-      "noCost": "No cost recorded",
-      "nextLfd": "next last free day on {date}",
-      "nextLfdOver": "last free day passed on {date}",
-      "activeCount": "{count} active containers",
-      "ofActive": "of {count} active",
-      "noneAtRisk": "no last free day within 3 days"
-    },
-    "todo": {
-      "title": "To handle this week",
-      "empty": "Nothing urgent: no last free day within 7 days, every active container has loads and costs.",
-      "lfd": "last free day on {date}",
-      "lfdOver": "last free day passed on {date}",
-      "noLoads": "no purchase-order line loaded",
-      "noCost": "no cost recorded",
-      "open": "Open"
-    },
-    "steps": {
-      "title": "How to get a first landed cost",
-      "one": "Import your purchase orders",
-      "oneHint": "CSV or Excel, Sage, EBP or Odoo export: columns are detected, nothing is written before you confirm.",
-      "two": "Add a container and load lines into it",
-      "twoHint": "ISO number above, then inside the container: which quantity of which line is on board.",
-      "three": "Record a cost and read the landed cost",
-      "threeHint": "Ocean freight, THC, duty: one amount, one method, and the unit cost per SKU appears.",
-      "or": "or"
-    },
-    "views": {
-      "label": "Filter containers",
-      "all": "All",
-      "active": "In progress",
-      "exposed": "Exposed",
-      "nocost": "No cost",
-      "closed": "Delivered",
-      "group": "{label} · {count}",
-      "search": "Container no., shipment, order…",
-      "noMatch": "No container matches “{q}” in this view.",
-      "noMatchAnywhere": "No container matches “{q}”.",
-      "matchElsewhere": "{count, plural, one {# container matches} other {# containers match}} among all containers",
-      "emptyView": "No container in this view.",
-      "showAll": "See all containers"
+    "status": {
+      "late": "{days, plural, =0 {Demurrage running} one {Demurrage for # day} other {Demurrage for # days}}",
+      "left": "{days, plural, =0 {To collect today} one {To collect tomorrow} other {To collect within # days}}",
+      "detention": "Detention running",
+      "empty": "Empty to return"
     }
   },
   "container": {
     "fallbackTitle": "Container",
     "breadcrumb": "Containers",
-    "lastFreeDay": "Last free day {date}",
-    "shipment": "Shipment {reference}",
-    "notesTitle": "Worth knowing about this allocation",
-    "totals": {
-      "fob": "FOB",
-      "allocated": "Allocated",
-      "vat": "Import VAT",
-      "landed": "Landed",
-      "unallocated": "Unallocated"
-    },
-    "cards": {
-      "loads": "Loads",
-      "addCost": "Add a cost"
-    },
+    "lastFreeDay": "Collect before {date}",
     "sections": {
-      "tracking": "Tracking & dates",
-      "trackingHint": "ETA, last free day, demurrage risk",
-      "loads": "Loads",
-      "loadsHint": "Which purchase-order lines are in this container",
-      "addCost": "Add a cost manually",
-      "addCostHint": "If the invoice has not arrived yet or extraction failed",
-      "allocation": "Allocation breakdown",
-      "allocationHint": "Simulate a different allocation method per cost type",
-      "ledger": "Cost ledger",
-      "ledgerHint": "All recorded costs, estimated or actual",
-      "audit": "Change history",
-      "erp": "ERP entry"
+      "allocation": "How charges are split",
+      "tracking": "Tracking and dates",
+      "loads": "Contents",
+      "addCost": "Add a charge",
+      "estimates": "Estimates",
+      "ledger": "All charges",
+      "audit": "History",
+      "erp": "Write to the ERP"
     },
     "notFound": {
       "title": "Container not found",
       "body": "It may belong to another organization or have been archived.",
       "back": "Back to containers"
-    }
+    },
+    "whatIsInside": "What is in this container?",
+    "noFees": "No charges yet",
+    "dropInvoice": "Drop the invoice"
   },
   "tracking": {
     "title": "Tracking",
@@ -189,7 +133,6 @@
     "saved": "Tracking updated",
     "failed": "Could not update the container",
     "providerTitle": "Tracking provider",
-    "providerHelp": "Used when you click \"Track this container\". Manual: you enter the events. Terminal49 and Shipsgo: events arrive by themselves once the provider is enabled for your organization — contact us to enable it.",
     "providerDefault": "Default provider",
     "provider": {
       "manual": "Manual",
@@ -291,14 +234,12 @@
     }
   },
   "unitCostHighlight": {
-    "title": "Unit cost per SKU",
-    "subtitle": "What you really sell at",
-    "fobUnit": "FOB unit",
-    "landedUnit": "Landed unit cost",
-    "quantity": "{qty} loaded",
-    "skuHistory": "See this SKU's unit cost history",
-    "noCharge": "no charges allocated yet",
-    "partlyEstimated": "partly estimated"
+    "article": "Article",
+    "quantity": "Quantity",
+    "bought": "Bought",
+    "fees": "Charges",
+    "cost": "Real cost",
+    "estimated": "estimated"
   },
   "allocation": {
     "title": "Landed cost per purchase-order line",
@@ -324,19 +265,16 @@
   "purchaseOrders": {
     "title": "Purchase orders",
     "subtitle": "{count} orders",
-    "importCta": "Import from CSV / Excel",
+    "importCta": "Import",
     "th": {
-      "po": "PO",
+      "po": "Order",
       "supplier": "Supplier",
-      "currency": "Currency",
-      "lines": "Lines",
-      "fob": "FOB ({currency})",
-      "containers": "Containers"
+      "containers": "Containers",
+      "fob": "Purchases"
     },
-    "notLoaded": "not loaded",
-    "empty": "No purchase order yet.",
+    "notLoaded": "no container",
+    "empty": "No orders.",
     "emptyLink": "Import a file",
-    "emptySuffix": "to get started.",
     "views": {
       "label": "Filter orders",
       "all": "All",
@@ -354,11 +292,10 @@
     "ordered": "ordered {date}",
     "linesCard": "Lines",
     "addCostCard": "Add a cost on this order",
-    "notesTitle": "Worth knowing about this allocation",
     "sections": {
-      "addCostHint": "Cost applied to the whole PO, allocated across loaded lines",
-      "ledger": "Cost ledger",
-      "ledgerHint": "All costs recorded on this purchase order"
+      "ledger": "All charges",
+      "allocation": "How charges are split",
+      "estimates": "Estimates"
     },
     "th": {
       "lineNo": "#",
@@ -368,12 +305,6 @@
       "weight": "kg",
       "volume": "CBM",
       "duty": "Duty"
-    },
-    "totals": {
-      "fob": "FOB",
-      "allocated": "Allocated",
-      "vat": "Import VAT",
-      "landed": "Landed"
     },
     "notFound": {
       "title": "Purchase order not found",
@@ -405,7 +336,6 @@
   },
   "imports": {
     "title": "Imports",
-    "subtitle": "Price list, orders, container tracking and costs, from a CSV or an Excel file",
     "th": {
       "date": "Date",
       "file": "File",
@@ -484,20 +414,14 @@
       "failed": "Could not read this file again"
     },
     "stepList": {
-      "title": "Your files, in order",
-      "intro": "Each file builds on the previous ones. Drop it on its step: it is read at once, and a preview tells you what the import will do. Nothing is written before you click Import.",
-      "step": "Step {n} — {title}",
       "stepOf": "Step {n} of {total} — {title}",
-      "now": "Next step",
       "done": "Imported:",
       "doneLine": "{file}, on {date} — {result}",
       "waiting": "{file} is uploaded, not imported yet.",
       "resume": "Continue",
-      "drop": "Drop the file here, or click to choose it",
+      "drop": "Drop a file",
       "dropAgain": "Drop another file",
-      "formats": "CSV or Excel (.xlsx)",
       "reading": "Reading {file}…",
-      "hint": "French Excel exports (semicolons, decimal commas, accents) need no setting.",
       "allDone": "The four files are loaded.",
       "openAudit": "Open the cost audit",
       "seeContainers": "See the containers"
@@ -596,22 +520,22 @@
       "templateFor": "Download the CSV template: {kind}",
       "PRODUCTS": {
         "title": "Price list",
-        "brings": "Sale prices (without them, no margin) and duty rates, which order lines imported afterwards take on.",
+        "brings": "Selling prices and duty rates.",
         "where": "The ERP's item export: SKU, sale price, HS code, duty rate."
       },
       "PURCHASE_ORDERS": {
         "title": "Orders",
-        "brings": "What was bought, line by line: the purchase price (FOB) of each container.",
+        "brings": "What was bought, line by line.",
         "where": "The ERP's purchase order export, with the container column if you have it."
       },
       "CONTAINERS": {
         "title": "Container tracking",
-        "brings": "Arrival dates (without them, the audit does not see the containers), ports, sizes and each container's orders.",
+        "brings": "Arrival dates, ports and orders on board.",
         "where": "The arrivals tracking sheet: one row per order and container is fine."
       },
       "COSTS": {
         "title": "Costs",
-        "brings": "Freight, duty, customs brokerage and delivery for each container.",
+        "brings": "Freight, duty, clearance, delivery.",
         "where": "The purchase journal (transport and customs accounts) or the forwarder's detailed statement."
       },
       "LEGACY_PO_CONTAINER": {
@@ -732,35 +656,29 @@
         "DUPLICATE_IN_FILE": "SKU {sku} already appears higher in the file: this row is left out, the first one is imported.",
         "UNIT_COLUMN_AMBIGUOUS": "Column \"{column}\" does not say whether it holds the value of one unit or of a carton: it is read as one unit's."
       }
-    }
+    },
+    "withoutRate": "{count, plural, one {One order has no exchange rate: its charges are waiting.} other {# orders have no exchange rate: their charges are waiting.}}",
+    "enterRate": "Enter it for {order}"
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Organization defaults used by the allocation engine and the demurrage alerts.",
     "organization": "Organization",
     "name": "Name",
     "baseCurrency": "Base currency",
-    "baseCurrencyHelp": "Every landed cost is reported in this currency. Changing it does not restate existing rates.",
+    "baseCurrencyHelp": "Changing it does not recalculate the rates already recorded.",
     "locale": "E-mail language",
     "locale_fr": "Français",
     "locale_en": "English",
-    "localeHelp": "Language of the alert digest sent to the company. The screen follows the language picked in the header.",
     "allocation": "Allocation",
     "defaultMethod": "Default method for new costs",
-    "methodHelp": "Freight is usually allocated by volume for FCL and by weight for air or LCL; insurance and duty by value. Customs duty always uses the CIF basis.",
     "freeTime": "Free time",
     "demurrageDays": "Demurrage free days",
     "detentionDays": "Detention free days",
-    "freeTimeHelp": "Calendar days from discharge. Override per container when the carrier or terminal differs.",
     "sections": {
-      "organization": "Organization & allocation",
-      "organizationHint": "Base currency, default method, demurrage free days",
+      "organization": "Company",
       "rateCards": "Estimate rate cards",
-      "rateCardsHint": "Estimate freight and fees before invoices arrive",
       "erp": "ERP connection",
-      "erpHint": "Sync Odoo purchase orders and push landed costs",
-      "service": "Service status",
-      "serviceHint": "What is switched on for your account: alert e-mails, automatic tracking, invoice reading, background jobs, backups."
+      "service": "Service status"
     },
     "save": "Save settings",
     "saved": "Settings saved",
@@ -1187,8 +1105,7 @@
   },
   "alerts": {
     "title": "Alerts",
-    "subtitle": "{unread} unread · {total} in total",
-    "empty": "No alert. They show up here when a container changes risk level, when an ETA moves by more than 12 h, or when an expected milestone does not arrive.",
+    "empty": "No alerts.",
     "markRead": "Mark as read",
     "markAllRead": "Mark all as read",
     "marked": "Alert marked as read",
@@ -1253,13 +1170,11 @@
     "upload": {
       "title": "Upload an invoice",
       "hint": "PDF, PNG or JPEG, {max} max per file, several at once if needed. Each invoice is read, then each line is proposed: nothing enters the costs without your confirmation.",
-      "fileLabel": "Invoice file",
       "choose": "Choose a file",
       "submit": "Upload and read",
       "done": "Invoice uploaded, reading in progress",
       "failed": "Could not upload the invoice",
       "duplicate": "This invoice was already uploaded",
-      "chooseMany": "Choose the invoices or drop them here, one or several at once",
       "listLabel": "Invoices to upload",
       "status": {
         "ready": "Ready",
@@ -1274,7 +1189,8 @@
       "progress": "Sending {done} of {total}…",
       "summary": "{created, plural, =0 {No invoice uploaded} one {# invoice uploaded} other {# invoices uploaded}}{duplicate, plural, =0 {} other {, # already received}}{failed, plural, =0 {} other {, # refused}}.",
       "reviewFirst": "Review the first one",
-      "duplicateOpened": "This invoice had already been uploaded: here it is."
+      "duplicateOpened": "This invoice had already been uploaded: here it is.",
+      "drop": "Drop your invoices here"
     },
     "th": {
       "vendor": "Vendor",
@@ -1296,8 +1212,7 @@
       "document": "Document",
       "lines": "Proposed lines",
       "noLines": "No line could be read. Fix the file or record the costs by hand.",
-      "reading": "Reading…",
-      "readingHint": "This page refreshes by itself.",
+      "reading": "Reading the invoice…",
       "failedTitle": "Reading failed",
       "retry": "Read again",
       "reject": "Reject",
@@ -1307,28 +1222,18 @@
       "rejected": "{kind, select, credit {Credit note rejected} other {Invoice rejected}}",
       "retried": "Reading restarted",
       "failed": "Action failed",
-      "confirmedBanner": "{count, plural, =0 {Invoice confirmed on {date}, no cost created.} one {Invoice confirmed: # cost created on {date}.} other {Invoice confirmed: # costs created on {date}.}}",
-      "continueTitle": "Next step",
-      "continueHint": "Costs are allocated. Open the container to see the unit cost per SKU.",
-      "continueToContainer": "View container {container}",
       "rejectedBanner": "{kind, select, credit {Credit note rejected: no cost was reduced.} other {Invoice rejected: no costs were created.}}",
       "rejectedHint": "Reopen it to review it, without uploading the PDF again.",
       "reopenAction": "Reopen for review",
       "reopened": "Invoice reopened: you can accept lines and confirm.",
       "notes": "Checks",
-      "extractedBy": "Read by {extractor}",
       "vendor": "Vendor",
       "number": "Invoice no.",
       "date": "Invoice date",
-      "total": "Total incl. VAT",
-      "subtotal": "Pre-tax",
-      "subtotalMissing": "not printed",
+      "total": "incl. VAT",
       "vat": "VAT",
-      "lowConfidenceTitle": "Uncertain reading:",
-      "lowConfidenceBody": "check every line before confirming.",
       "confirmAnyway": "Confirm anyway",
       "duplicateBlocked": "At least one cost of the same type is already recorded on this freight (see the lines in red). Confirm again to record it anyway.",
-      "creditNoteBanner": "Credit note confirmed on {date}: {count, plural, =0 {no cost reduced.} one {# cost reduced.} other {# costs reduced.}}",
       "reopenConfirmedAction": "Reopen for correction",
       "reopenConfirmedTitle": "{kind, select, credit {Reopen this confirmed credit note?} other {Reopen this confirmed invoice?}}",
       "reopenConfirmedBody": "{count, plural, one {The cost this confirmation created will be deleted.} other {The # costs this confirmation created will be deleted.}} The invoice goes back to review; nothing else changes.",
@@ -1357,10 +1262,18 @@
       "reopenMixedBody": "{created, plural, one {The cost this confirmation created will be deleted} other {The # costs this confirmation created will be deleted}}, and {credited, plural, one {the cost it reduced gets its amount back.} other {the # costs it reduced get their amounts back.}} The invoice goes back to review; nothing else changes.",
       "reopenedMixed": "Invoice reopened: {created, plural, one {# cost deleted} other {# costs deleted}}, {credited, plural, one {# cost got its amount back} other {# costs got their amounts back}}.",
       "pageTitle": "{kind, select, credit {Credit note} other {Invoice}} {number}",
-      "acceptAndConfirm": "{count, plural, one {Confirm the line} other {Confirm the # lines}}",
-      "wholeFound": "The invoice total is matched: {amount} before tax.",
-      "unknownContainer": "This invoice is about a container you have not recorded yet.",
-      "createArrival": "Create the arrival"
+      "wholeFound": "Matches the invoice total",
+      "createArrival": "Create the arrival",
+      "approve": "Approve",
+      "correct": "Correct",
+      "sum": "Total excl. VAT",
+      "next": "{count, plural, one {Next invoice} other {Next invoice ({count})}}",
+      "seeContainer": "See the container",
+      "seeMargins": "See your margins",
+      "openDocument": "Open the PDF",
+      "leftOut": "Left out",
+      "unsure": "Uncertain reading: compare each amount with the PDF.",
+      "attach": "Attach to a container"
     },
     "lineNotes": {
       "singleContainer": "Charged to {container}, the only container named on the invoice.",
@@ -1395,7 +1308,6 @@
       "save": "Save",
       "saved": "Line updated",
       "failed": "Could not update the line",
-      "needsTarget": "An accepted line needs a target",
       "notes": "Notes",
       "chooseType": "Choose the type…",
       "missingType": "type",
@@ -1414,7 +1326,7 @@
       "done": "{count, plural, one {# line attached} other {# lines attached}}"
     },
     "header": {
-      "open": "Correct the header read (provider, number, date)",
+      "open": "Correct the header",
       "vendor": "Provider",
       "number": "Invoice number",
       "date": "Invoice date",
@@ -1422,12 +1334,12 @@
       "saved": "Header corrected",
       "failed": "Could not correct the header",
       "hint": "The number and the provider are how an invoice already recorded is recognised: correct them from the PDF before confirming. An emptied field is cleared."
-    }
+    },
+    "all": "See all {count} invoices"
   },
   "audit": {
     "title": "History",
     "nav": "History",
-    "subtitle": "Append-only log: what was done, by whom, when. Nothing here can be edited.",
     "empty": "No entry yet.",
     "cardTitle": "History",
     "seeAll": "Full history",
@@ -1594,14 +1506,6 @@
     "pair": "{name}: {value}",
     "creditCount": "{count, plural, one {# credit} other {# credits}}"
   },
-  "confidence": {
-    "high": "Reliable read",
-    "medium": "Automatic read · needs review",
-    "low": "Uncertain read · needs review",
-    "reviewFlag": "needs review",
-    "confirmedFlag": "confirmed",
-    "scoreTitle": "Extraction confidence: {value}"
-  },
   "estimates": {
     "title": "Estimated → actual",
     "estimated": "Still estimated",
@@ -1681,14 +1585,10 @@
   "variance": {
     "title": "Month variance",
     "nav": "Variance",
-    "subtitle": "Actual minus estimated, on actual costs dated in the month, by type and by purchase order. For month-end close.",
     "period": "Month",
-    "pairs": "{count} actual costs paired with an estimate",
-    "basis": "These three totals cover only the charges where an invoice has replaced an estimate. An invoice no estimate was waiting for is not in them, and neither is import VAT: the same rule as a container's variance.",
     "byType": "By cost type",
     "byPo": "By purchase order",
     "empty": "No actual cost paired with an estimate this month.",
-    "emptyHint": "Variance appears when an estimate (rate card) is replaced by a real invoice. Use “Estimate from rate cards” on a container, then confirm an invoice.",
     "backContainers": "View containers",
     "depositInvoice": "Upload an invoice",
     "th": {
@@ -1796,16 +1696,16 @@
       "cancel": "Cancel",
       "forgotten_ok": "Push forgotten: the preview shows what is left to write to the ERP.",
       "forgetFailed": "Could not forget this push",
-      "stillThere": "{name} is still in Odoo ({state}). Delete it there first, or keep it: we do not desynchronise what exists."
+      "stillThere": "{name} is still in Odoo ({state}). Delete it there first, or keep it: we do not desynchronise what exists.",
+      "reasonRequired": "Say why, for the history."
     },
     "unreachable": "{count, plural, one {# automatic sync failed in a row} other {# automatic syncs failed in a row}}",
     "retryAfter": "next automatic attempt on {date}",
     "retryNowHint": "the “Sync now” button does not wait"
   },
   "reports": {
-    "title": "Reports",
+    "title": "Analyses",
     "nav": "Reports",
-    "subtitle": "Landed cost by supplier, route or month; demurrage paid and avoided; exports for Excel and accounting. The time axis is the arrival of the goods, not the invoice date.",
     "landed": "Landed cost",
     "groupBy": "Group by",
     "group": {
@@ -1821,7 +1721,7 @@
       "label": "Label",
       "loads": "Lines",
       "quantity": "Qty",
-      "fob": "FOB",
+      "fob": "Purchases",
       "allocated": "Charges",
       "landed": "Landed",
       "freightShare": "% freight / FOB",
@@ -1835,14 +1735,10 @@
     },
     "unknownRoute": "unknown route",
     "empty": "No goods arrived in the period. A container with no discharge, arrival or ETA date is not counted.",
-    "skus": "Unit cost per SKU",
     "dnd": "Demurrage and detention",
-    "dndHint": "\"Paid\" = actual demurrage and detention costs. \"Avoided\" = days between the first risk alert and pickup, at the daily rate of your {demurrage} rate card. No rate card, no figure.",
     "dndEmpty": "No demurrage paid or avoided in the period.",
     "atRiskTitle": "At risk now (still at terminal)",
-    "skuAverageHint": "Weighted average across containers — unit cost may differ per container.",
     "skuLeftOutQty": "+ {quantity} not counted",
-    "skuLeftOutFob": "+ {amount} not counted",
     "notEstimable": "not estimable",
     "dndRule": {
       "noAlert": "No risk alert and no pickup date recorded: nothing to estimate.",
@@ -1854,7 +1750,6 @@
       "unknown": "Detail unavailable."
     },
     "exports": "CSV exports",
-    "exportsHint": "Separator and decimals suited to French Excel (semicolon, comma), UTF-8 with BOM. Dates in ISO.",
     "export": {
       "landed-costs": "Landed cost per loaded line",
       "costs": "Costs",
@@ -1862,11 +1757,10 @@
       "containers": "Containers"
     },
     "variance": "See the month's estimated → actual variance",
-    "since": "History recorded since 9 September 2026, at each recomputation.",
     "chart": {
       "total": "Total charges",
       "fob": "Purchase price (FOB)",
-      "ofFob": "of FOB",
+      "ofFob": "of purchases",
       "loads": "{count, plural, one {# loaded line} other {# loaded lines}}",
       "month": {
         "title": "Landing charges per month",
@@ -1887,137 +1781,8 @@
     },
     "estimated": "estimated",
     "heldFees": "on hold",
-    "leftOutFob": "{missing, plural, =0 {+ {amount} not counted} one {+ {amount} known, not counted, and # line with no value} other {+ {amount} known, not counted, and # lines with no value}}"
-  },
-  "workflow": {
-    "nextStep": "Next step",
-    "container": {
-      "noLoads": "No purchase-order lines are loaded in this container. Without loads, no cost can be allocated.",
-      "loadAction": "Load lines",
-      "viewPos": "View purchase orders",
-      "invoicesWaiting": "{count, plural, one {# invoice needs your review} other {# invoices need your review}}",
-      "reviewInvoices": "Review invoices",
-      "seeUnitCosts": "View unit costs",
-      "noCosts": "No actual costs recorded yet. Upload the forwarder invoice or add a cost manually.",
-      "depositInvoice": "Upload an invoice",
-      "addCostManual": "Add a cost",
-      "unallocated": "Some costs are not yet allocated to purchase-order lines.",
-      "fixAllocation": "View allocation",
-      "dndRisk": "Container {container} is at demurrage risk — check gate-out dates.",
-      "checkTracking": "Check tracking",
-      "viewReports": "View reports",
-      "unitCostsReady": "Costs are allocated. Compare FOB price to landed cost per SKU.",
-      "detailBreakdown": "Allocation breakdown",
-      "default": "Explore allocation and unit costs for container {container}.",
-      "heldByRate": "{all, select, yes {All of this container's charges are waiting to be allocated} other {Part of this container's charges is waiting to be allocated}}: order {order} has no exchange rate. Enter its rate and they will be spread at once.",
-      "setRate": "Enter the rate of {order}"
-    },
-    "hub": {
-      "invoicesWaiting": "{count, plural, one {# invoice to review before continuing} other {# invoices to review before continuing}}",
-      "reviewInvoices": "Review invoices",
-      "lfd": "Container {container} is approaching its last free day.",
-      "dndRisk": "Container {container} is exposed to demurrage — check gate-out dates.",
-      "checkTracking": "Check tracking · {container}",
-      "todo": "Container {container} needs your attention.",
-      "openContainer": "Open {container}",
-      "depositInvoice": "Upload an invoice",
-      "explore": "Costs are allocated — show the real unit cost to your prospect.",
-      "seeUnitCosts": "Unit costs · {container}"
-    },
-    "invoices": {
-      "reviewWaiting": "{count, plural, one {# invoice to review} other {# invoices to review}}",
-      "openNext": "Open next invoice",
-      "backContainers": "Back to containers"
-    },
-    "invoiceDetail": {
-      "backList": "Back to list",
-      "confirmed": "Invoice confirmed — costs are allocated. {count, plural, one {Open the container to see unit cost per SKU.} other {It covers # containers: open each one to see unit cost per SKU.}}",
-      "seeUnitCosts": "Unit costs · {container}",
-      "openContainer": "Container {container}",
-      "extracting": "The invoice is being read. This page refreshes automatically.",
-      "waitLines": "View lines",
-      "failed": "Reading failed. Retry extraction or enter costs manually on the container.",
-      "retryAction": "View options",
-      "confirmedNext": "Invoice confirmed — the costs are allocated. {count, plural, one {One more invoice is waiting for your review.} other {# more invoices are waiting for your review.}}",
-      "rejectedNext": "Invoice rejected: nothing was created. {count, plural, one {One more invoice is waiting for your review.} other {# more invoices are waiting for your review.}}",
-      "nextReview": "Review the next invoice",
-      "skip": "Skip to the next one"
-    },
-    "reports": {
-      "explore": "Unit costs are computed: open a container to see each item's in detail.",
-      "openContainer": "Unit costs · {container}",
-      "viewVariance": "Estimated → actual variance",
-      "default": "Browse aggregated reports or monthly variance.",
-      "backContainers": "Back to containers"
-    },
-    "variance": {
-      "empty": "No variance this month: normal if you have not replaced estimates with actual invoices yet.",
-      "backContainers": "View unit costs",
-      "depositInvoice": "Upload an invoice",
-      "hasData": "Variance is computed — return to reports for the aggregated view.",
-      "backReports": "Back to reports"
-    },
-    "imports": {
-      "sampleData": "View containers",
-      "goContainers": "Go to containers"
-    },
-    "importNew": {
-      "doneWithoutRate": "{count, plural, one {Order {po} has no exchange rate: its value stays missing until a rate is entered.} other {# orders have no exchange rate, listed below: their value stays missing until a rate is entered on each.}}",
-      "openOrder": "Open order {po}"
-    },
-    "pos": {
-      "empty": "No purchase orders yet. Import a file or load the sample data.",
-      "import": "Import purchase orders",
-      "notLoaded": "Purchase order {po} is not loaded into a container yet.",
-      "openPo": "Open {po}",
-      "goContainers": "Go to containers",
-      "ready": "Purchase orders are ready — upload forwarder invoices to allocate costs."
-    },
-    "poDetail": {
-      "notLoaded": "This order's lines are not loaded into a container yet.",
-      "loadInContainer": "Load into a container",
-      "backList": "Back to purchase orders",
-      "noCosts": "No actual costs on this order. Upload the forwarder invoice.",
-      "openContainer": "Container {container}",
-      "unitCosts": "Costs are allocated — see unit cost per SKU on the container.",
-      "seeUnitCosts": "Unit costs · {container}",
-      "ready": "Allocation is up to date on this order.",
-      "noRate": "{held, select, yes {The charges already entered on this order's container are waiting for its exchange rate to be allocated. Enter the rate above and they will be spread at once.} other {This order has no exchange rate: its value is unknown, and so is its landed cost. Enter the rate above.}}",
-      "setRate": "Enter the rate",
-      "heldByOther": "The charges of this order's container are on file, but waiting to be allocated{orderCount, plural, one {: order {orders} has no exchange rate. Enter its rate and they will be spread at once.} other {: orders {orders} have no exchange rate. Enter their rates and they will be spread at once.}}",
-      "openHolder": "Open order {order}"
-    },
-    "settings": {
-      "noRateCards": "Add rate cards to estimate freight and fees before actual invoices.",
-      "addRateCards": "Configure rate cards",
-      "backContainers": "Back to containers",
-      "ready": "Organization is configured. Connect Odoo if you sync purchase orders.",
-      "connectErp": "Connect ERP"
-    }
-  },
-  "glossary": {
-    "fob": "Merchandise value at shipment, excluding freight and local charges.",
-    "allocated": "Logistics costs spread across purchase-order lines.",
-    "vat": "Import VAT calculated on the customs value.",
-    "landed": "Warehouse landed cost: FOB plus all allocated charges.",
-    "unallocated": "Costs recorded but not yet spread across lines.",
-    "atRisk": "Containers near or past last free day — demurrage risk.",
-    "noCost": "Containers with loads but no invoice or cost recorded yet.",
-    "lastFreeDay": "Last free day to pick up from the terminal before demurrage charges."
-  },
-  "onboarding": {
-    "title": "Getting started",
-    "subtitle": "{done} of {total} steps — follow the path to your first landed cost.",
-    "continue": "Next step",
-    "steps": {
-      "import": "Have purchase orders (import or sample data)",
-      "loads": "Load lines into a container",
-      "costs": "Enter costs (invoice or manual)",
-      "invoice": "Confirm a forwarder invoice",
-      "unitCosts": "View unit cost per SKU"
-    },
-    "stepDone": "(done)",
-    "stepTodo": "(to do)"
+    "leftOutFob": "{missing, plural, =0 {+ {amount} not counted} one {+ {amount} known, not counted, and # line with no value} other {+ {amount} known, not counted, and # lines with no value}}",
+    "unknownSupplier": "supplier not given"
   },
   "costFamily": {
     "freight": "Freight and insurance",
@@ -2029,107 +1794,67 @@
   },
   "overview": {
     "title": "Your margins",
-    "window": "Period shown",
-    "windowMonths": "{months} months",
-    "versus": "vs previous {months} months",
-    "seeTable": "See the table",
-    "unknownSupplier": "Supplier not set",
-    "monthNote": "{loads, plural, one {# loaded line} other {# loaded lines}} · ratio {coef}",
-    "monthEmpty": "No arrival this month",
-    "supplierSub": "{fees} of charges on {fob} purchased",
+    "first": "New arrival",
+    "prices": {
+      "recover": "of margin to win back on your latest arrivals",
+      "margin": "of margin on your latest arrivals",
+      "noPrice": "Give your articles a selling price to see what they earn.",
+      "coefficient": "Your multiplier",
+      "askCoefficient": "What do you multiply your purchase prices by?",
+      "search": "Find an article",
+      "article": "Article",
+      "bought": "Bought",
+      "cost": "Real cost",
+      "price": "Your price, excl. VAT",
+      "margin_column": "Margin",
+      "advised": "Price to apply",
+      "addPrice": "Price",
+      "priceOf": "Selling price of {article}, excl. VAT, in {currency}",
+      "apply": "Set {article} to {price}",
+      "keep": "Keep {price}",
+      "keepFor": "Keep {price} for {article}",
+      "applied": "{article} is now {price}",
+      "undo": "Undo",
+      "estimated": "estimated",
+      "waiting": {
+        "charges": "waiting for its invoice",
+        "rate": "exchange rate missing"
+      },
+      "nothing": "No article by that name.",
+      "all": "See all {count} articles",
+      "download": "Download the prices",
+      "file": "prices.csv",
+      "sku": "SKU",
+      "setTo": "Set to",
+      "lastArrival": "Latest arrival",
+      "kept": "{article} stays at {price}",
+      "removed": "Price removed: {article}",
+      "currency": "Price currency"
+    },
     "todo": {
       "title": "To do",
-      "open": "Open",
-      "exposedLate": "is {days, plural, one {# day} other {# days}} past its last free day ({date}): demurrage is running.",
-      "exposedLeft": "{days, plural, =0 {runs out of free time today ({date}).} one {runs out of free time in # day ({date}).} other {runs out of free time in # days ({date}).}}",
-      "exposedNoDate": "is exposed to demurrage, with no last free day on file.",
-      "review": "{count, plural, one {# read invoice is waiting for your review before it becomes a cost.} other {# read invoices are waiting for your review before they become costs.}}",
-      "reviewAction": "Review",
-      "uncosted": "{count, plural, one {# loaded container has no charge yet, estimated or invoiced: it is counted in no landed cost.} other {# loaded containers have no charge yet, estimated or invoiced: they are counted in no landed cost.}}",
-      "soFar": "{amount} so far",
-      "failed": "{count, plural, one {# invoice could not be read.} other {# invoices could not be read.}}",
-      "failedAction": "See",
-      "estimates": "{count, plural, one {# estimated cost is still waiting for its invoice, on a container that has landed.} other {# estimated costs are still waiting for their invoices, on containers that have landed.}}",
-      "estimatesAction": "See variances",
-      "uncostedAction": "See",
-      "unloaded": "{count, plural, one {# container carries no order line.} other {# containers carry no order line.}}",
-      "unloadedAction": "See",
-      "held": "{count, plural, one {Container {containers} has charges on file waiting to be allocated} other {# containers ({containers}) have charges on file waiting to be allocated}}{orderCount, plural, =0 {: a figure needed to spread them is missing, see the allocation.} one {: order {orders} has no exchange rate. Enter it and they will be spread at once.} other {: orders {orders} have no exchange rate. Enter them and they will be spread at once.}}",
-      "heldAction": "See",
-      "heldRateAction": "Enter the rate"
-    },
-    "empty": {
-      "title": "No figures to show yet",
-      "noContainers": "The overview fills in as soon as a container carries order lines and costs. Start with a container, or load the sample data.",
-      "noArrivals": "No goods landed in the last {months} months. Widen the period, or fill in your containers' arrival dates.",
-      "goContainers": "Go to containers",
-      "widen": "Show 12 months"
-    },
-    "kpi": {
-      "coef": "Landed cost ratio",
-      "coefHint": "Landed cost divided by purchase price (FOB): what each euro of goods bought costs you once the goods are at your door. Import VAT excluded.",
-      "coefSub": "i.e. {pct} of charges on the purchase price",
-      "fees": "Landing charges",
-      "feesHint": "Everything added to the purchase price to bring the goods to you: freight, insurance, port charges, customs, delivery, demurrage. Import VAT excluded.",
-      "fob": "Purchases landed (FOB)",
-      "fobHint": "Purchase value of the order lines landed in the period, converted to your currency.",
-      "fobSub": "{loads, plural, one {# loaded line} other {# loaded lines}}",
-      "dnd": "Demurrage paid",
-      "dndHint": "Demurrage and detention actually invoiced in the period. “Avoided”: what containers picked up in time after an alert would have cost at your rate cards' tariff.",
-      "dndAvoided": "{amount} avoided",
-      "feesSub": "on {fob} purchased · {containers, plural, one {# container} other {# containers}}",
-      "variance": "Estimated → actual",
-      "varianceHint": "On costs estimated at shipment and later replaced by an invoice: actual minus estimated. Positive: your invoices exceed your rate cards.",
-      "varianceSub": "{pairs, plural, one {# cost trued up} other {# costs trued up}}, for {estimated} estimated",
-      "varianceNone": "No estimate replaced by an invoice in the period.",
-      "dndAtRisk": "{amount} running",
-      "feesEstimated": "of which {amount} estimated",
-      "feesLeftOut": "{count, plural, one {excluding # container with no charge allocated} other {excluding # containers with no charge allocated}} {missing, plural, =0 {({fob} of goods)} one {({fob} of known goods, plus # line with no value)} other {({fob} of known goods, plus # lines with no value)}}"
-    },
-    "structure": {
-      "title": "Landing charges per month",
-      "subtitle": "By month of arrival of the goods, excluding purchase price and import VAT.",
-      "total": "Total charges",
-      "undated": "{amount} of charges sit on containers with no arrival date: they belong to no month."
-    },
-    "breakdown": {
-      "title": "From purchase price to landed cost",
-      "subtitle": "Landed cost of the period: {landed}",
-      "fob": "Purchase price (FOB)",
-      "ofFob": "of FOB"
-    },
-    "suppliers": {
-      "title": "Ratio by supplier",
-      "subtitle": "Heaviest in charges first. The bar measures charges against purchase price.",
-      "empty": "No supplier in the period."
+      "more": "{count} more",
+      "late": "{container}: {amount} of demurrage",
+      "lateDays": "{container}: {days, plural, one {# day} other {# days}} of demurrage",
+      "left": "{container}: {days, plural, =0 {to collect today} one {# day to collect it} other {# days to collect it}}",
+      "exposed": "{container}: last free day missing",
+      "review": "{count, plural, one {# invoice to approve} other {# invoices to approve}}",
+      "failed": "{count, plural, one {# invoice to type in} other {# invoices to type in}}",
+      "held": "{count, plural, one {# exchange rate to enter} other {# exchange rates to enter}}",
+      "uncosted": "{count, plural, one {# container without an invoice} other {# containers without an invoice}}",
+      "unloaded": "{count, plural, one {# empty container} other {# empty containers}}",
+      "estimates": "{count, plural, one {# charge still estimated} other {# charges still estimated}}"
     },
     "orgChanged": {
       "title": "Your last action was not saved",
       "body": "You switched company in another tab while this page was open. Nothing was written. Check the company shown at the top right, then try again.",
       "dismiss": "Got it"
     },
-    "fees": {
-      "title": "Your charges",
-      "summary": "{fees} over {months} months",
-      "none": "No arrival over {months} months"
-    },
-    "margins": {
-      "article": "Item",
-      "bought": "Bought at",
-      "costs": "Real cost",
-      "sold": "Sold excl. VAT",
-      "margin": "Margin",
-      "noPrice": "Add a price",
-      "all": "See all {count} items",
-      "empty": "Your items will appear here with their real margin.",
-      "first": "Add an arrival",
-      "unknown": "waiting for charges",
-      "estimated": "estimated",
-      "otherCurrency": "Price not in {currency}"
-    }
+    "nameless": "Your order lines carry no article reference. A margin needs one.",
+    "importOrders": "Import orders"
   },
   "palette": {
-    "trigger": "Search a container, an order, a SKU…",
+    "trigger": "Search",
     "title": "Search and commands",
     "placeholder": "Container no., order, SKU, invoice, supplier…",
     "close": "Close search",
@@ -2160,28 +1885,15 @@
     }
   },
   "costBreakdown": {
-    "title": "From purchase price to landed cost",
-    "subtitle": "Landed cost: {landed}, import VAT excluded.",
-    "coef": "Landed cost ratio",
-    "fob": "Purchase price (FOB)",
-    "ofFob": "of FOB",
-    "subtitleEstimated": "Landed cost: {landed}, import VAT excluded, of which {estimated} still estimated.",
-    "coefEstimated": "partly estimated"
+    "title": "Where the cost comes from",
+    "coef": "Real multiplier",
+    "fob": "Purchases",
+    "total": "Total real cost",
+    "estimated": "of which {amount} estimated"
   },
   "skus": {
     "title": "Items",
-    "subtitle": "The landed cost of each SKU, arrival after arrival, and the margin it really leaves you.",
-    "searchPlaceholder": "SKU or description…",
-    "sortBy": "Sort by",
-    "sort": {
-      "landed": "weight",
-      "change": "increase",
-      "margin": "margin",
-      "sku": "SKU"
-    },
     "estimated": "estimated",
-    "lastArrival": "last arrival on {date}",
-    "setPrice": "Set",
     "th": {
       "sku": "SKU",
       "arrivals": "Arrivals",
@@ -2193,68 +1905,18 @@
       "salePrice": "Selling price excl. VAT",
       "margin": "Margin"
     },
-    "kpi": {
-      "count": "SKUs tracked",
-      "countSub": "{priced, plural, =0 {none with a selling price} one {# with a selling price} other {# with a selling price}}",
-      "rising": "Largest increase",
-      "falling": "Largest decrease",
-      "changeHint": "Unit landed cost of the last container to arrive, compared with the one before. A container still at sea does not count.",
-      "noChange": "Two arrivals are needed to measure a change.",
-      "thinnest": "Thinnest margin",
-      "thinnestSub": "{margin} margin at landed cost",
-      "marginHint": "Margin on the selling price excl. VAT, at the average landed cost: (price − landed cost) ÷ price.",
-      "noPrice": "Set a selling price to see it."
-    },
-    "empty": {
-      "title": "No SKU yet",
-      "body": "A SKU shows up here as soon as an order line carrying it is loaded into a container.",
-      "import": "Import orders",
-      "noMatchTitle": "Nothing matches “{q}”",
-      "noMatch": "The search covers the SKU and its description.",
-      "clear": "See all SKUs"
-    },
-    "sheets": {
-      "create": "Create product sheets",
-      "pending": "Creating…",
-      "hint": "One sheet per SKU already seen on an order, filled with the last known description, HS code, duty rate, weight and volume.",
-      "created": "{count, plural, one {# product sheet created} other {# product sheets created}}",
-      "none": "Every SKU already has its sheet."
-    },
-    "detail": {
-      "arrivals": "{count, plural, one {# arrival} other {# arrivals}}",
-      "unitLanded": "Average unit landed cost",
-      "unitLandedHint": "Total landed cost of the SKU divided by the quantity received in the containers that carry charges. Import VAT excluded.",
-      "coef": "landed cost ratio {coef}",
-      "last": "Last arrival",
-      "vsPrevious": "vs previous arrival",
-      "oneArrival": "Only one arrival so far.",
-      "unitFob": "Average unit purchase",
-      "quantity": "{qty} units received",
-      "margin": "Margin at average landed cost",
-      "marginSub": "{unit} per unit, sold {price} excl. VAT",
-      "marginOtherCurrency": "Selling price in another currency: no margin computed.",
-      "marginLast": "{margin} on the last arrival",
-      "withEstimates": "including {count, plural, one {# container still estimated} other {# containers still estimated}}",
-      "withEstimatesUncounted": "including costs still estimated",
-      "onTheWay": "{qty} on the way",
-      "counted": "average over the {qty} units counted"
-    },
     "trend": {
-      "title": "Unit cost, arrival after arrival",
-      "subtitle": "One point per container that carried the SKU. The gap between the two lines is your landing charges per unit.",
+      "title": "Real cost, arrival after arrival",
       "landed": "Unit landed",
       "fob": "Unit purchase (FOB)",
       "approach": "Landing charges per unit",
       "qty": "{qty} units",
-      "eta": "expected arrival",
-      "empty": "No dated arrival for this SKU."
+      "eta": "expected arrival"
     },
     "shift": {
-      "title": "Why the last arrival moved",
-      "subtitle": "Per unit, from {from} to {to}.",
+      "title": "What changed",
       "fob": "Purchase price",
-      "total": "Change in unit landed cost",
-      "empty": "Two landed containers are needed to explain a change."
+      "total": "Change in unit landed cost"
     },
     "arrivalsTable": {
       "title": "Arrivals",
@@ -2263,27 +1925,9 @@
       "order": "Order",
       "coef": "Ratio"
     },
-    "margin": {
-      "title": "Your margin, at the true cost",
-      "subtitle": "Computed on the last arrival.",
-      "onFob": "Margin read on purchase price",
-      "onFobHint": "what a price list set on FOB assumes",
-      "onLanded": "Real margin, at landed cost",
-      "onLandedHint": "{points} points less than on FOB",
-      "noPrice": "Set the selling price excl. VAT in the product sheet below to compare the margin read on the purchase price with the real one.",
-      "target": "Target margin",
-      "needed": "Selling price excl. VAT to hold",
-      "priceHolds": "Your current price ({price}) holds this margin.",
-      "priceShort": "Your current price ({price}) is {gap} short.",
-      "subtitleAverage": "Computed on the average of the counted arrivals."
-    },
     "product": {
       "title": "Product sheet",
-      "subtitleExisting": "What your next order lines will take by default, and the selling price the margin is read against.",
-      "subtitleNew": "No sheet for this SKU yet: save one to track its margin and stop re-typing its duty rate.",
       "description": "Description",
-      "salePrice": "Selling price excl. VAT ({currency})",
-      "salePriceHint": "Per unit, in your company's currency.",
       "hsCode": "HS code (customs nomenclature)",
       "dutyRate": "Customs duty rate (%)",
       "unitWeight": "Unit weight (kg)",
@@ -2292,14 +1936,11 @@
       "saving": "Saving…",
       "saved": "Product sheet saved",
       "failed": "Could not save the product sheet",
-      "numberInvalid": "One of the numbers cannot be read. Use digits, with a dot for decimals.",
-      "scopeHint": "Editing the sheet changes no landed cost already computed: values are copied onto new order lines only."
+      "numberInvalid": "One of the numbers cannot be read. Use digits, with a dot for decimals."
     },
-    "leftOut": "+ {quantity} not counted"
+    "back": "Your margins"
   },
   "sample": {
-    "banner": "A made-up importer's data.",
-    "delete": "Delete the sample data",
     "confirmTitle": "Delete the sample data?",
     "confirmBody": "The containers, orders, invoices, costs, suppliers and rate cards created by the sample set will be removed. Your own data, your product sheets and the history stay. This cannot be undone.",
     "confirm": "Delete",
@@ -2318,8 +1959,7 @@
   },
   "periods": {
     "title": "Period close",
-    "subtitle": "Freeze a month's landed cost as it goes to the books, and follow what moves afterwards.",
-    "principle": "Closing a month freezes the landed cost of the containers that arrived in it. Nothing is locked afterwards: a forwarder's invoice that turns up six weeks later is recorded as usual, but the closed figure never changes again and the gap is shown apart, ready to be posted as an adjustment in the following month.",
+    "subtitle": "Freeze the cost of a month sent to accounting.",
     "empty": "No month to close: a month shows up here as soon as a container has arrived in it.",
     "open": "Open",
     "closedOn": "Closed on {date}",
@@ -2331,7 +1971,7 @@
       "month": "Month of arrival",
       "status": "Status",
       "containers": "Containers",
-      "fob": "FOB",
+      "fob": "Purchases",
       "landed": "Landed cost",
       "coef": "Ratio",
       "drift": "Since closing"
@@ -2566,7 +2206,6 @@
   },
   "costAudit": {
     "title": "Cost audit",
-    "subtitle": "What your imports really cost over a period, what to have your providers justify, and how complete the figures are. Printable and shareable.",
     "export": "Findings (CSV)",
     "print": "Print or save as PDF",
     "shareLabel": "from {from} to {to}",
@@ -2583,13 +2222,11 @@
     "assumed": {
       "title": "The ratio you apply",
       "subtitle": "The audit measures your real ratio against it. Editable at any time.",
-      "subtitleMissing": "What do you multiply the purchase price by to cover transport and customs? Without this figure the audit cannot say whether your prices cover your charges.",
       "label": "Applied ratio",
       "hint": "A ratio between 1 and 3: 1.15 means you count 15% of charges on the purchase price. Leave blank not to compare.",
       "save": "Save",
       "saving": "Saving…",
       "saved": "Ratio saved.",
-      "cleared": "Ratio removed.",
       "invalid": "A ratio is written like 1.15: one digit, a point, up to four decimals.",
       "failed": "Could not save the ratio"
     },
@@ -2728,7 +2365,6 @@
   },
   "preparation": {
     "title": "Prepare the audit",
-    "subtitle": "What is still missing for the period's audit to be right.",
     "blocking": "What would make the audit wrong",
     "limits": "What the audit will not be able to say",
     "clear": "Nothing makes this period's audit wrong.",
@@ -2788,14 +2424,7 @@
       "setOrderRate": "Set the exchange rate",
       "checkOrderRate": "Check the order's rate"
     },
-    "period": "Last quarter, {from} to {to}",
-    "summary": "{blocking, plural, =0 {Nothing makes the audit wrong} one {# point would make the audit wrong} other {# points would make the audit wrong}}{limits, plural, =0 {} one { · # thing it will not be able to measure} other { · # things it will not be able to measure}}",
-    "otherPeriod": "Choose another period"
-  },
-  "reportTotals": {
-    "estimated": "estimated",
-    "landedNone": "No charges allocated yet: this would only be the FOB.",
-    "landedEstimated": "of which {amount} estimated, not yet invoiced"
+    "summary": "{blocking, plural, =0 {Nothing makes the audit wrong} one {# point would make the audit wrong} other {# points would make the audit wrong}}{limits, plural, =0 {} one { · # thing it will not be able to measure} other { · # things it will not be able to measure}}"
   },
   "fobMissing": {
     "total": "{count, plural, one {One order line has no exchange rate: the value of its goods is unknown.} other {# order lines have no exchange rate: the value of their goods is unknown.}} FOB, landed cost and what follows from them (coefficient, unit cost, margin) are not computed until the rate is set on the order.",

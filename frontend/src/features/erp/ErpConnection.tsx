@@ -69,7 +69,7 @@ export default function ErpConnection({ connection, runs }: { connection: Conn |
             <button type="button" onClick={disconnect} disabled={pending} className="text-sm text-slate-500 px-2 hover:underline">{t("disconnect")}</button>
           </div>
           <div>
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">{t("runs")}</div>
+            <div className="text-xs font-medium text-slate-500 mb-2">{t("runs")}</div>
             {runs.length === 0 ? <p className="text-xs text-slate-500">{t("noRuns")}</p> : (
               <table className="min-w-full text-sm divide-y divide-slate-200">
                 <thead><tr><th className={th}>{t("run.started")}</th><th className={th}>{t("run.status")}</th><th className={th}>{t("run.orders")}</th><th className={th}>{t("run.lines")}</th><th className={th}>{t("run.error")}</th></tr></thead>

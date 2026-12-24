@@ -1,13 +1,12 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, btnPrimary, btnSecondary, input, label } from "@/components/layout/AppShell";
-import NextStepCard from "@/components/shared/NextStepCard";
 import { commitImport, readImportAs, validateImport } from "@/features/actions";
 import { unreadColumns } from "@/features/imports/columns";
 import CostsPreview from "@/features/imports/CostsPreview";
@@ -15,7 +14,6 @@ import ImportDone from "@/features/imports/ImportDone";
 import ImportSteps from "@/features/imports/ImportSteps";
 import IssueGroups, { useIssueSentence } from "@/features/imports/IssueGroups";
 import type { ImportStepState } from "@/features/imports/stepStates";
-import { ordersWithoutRateStep } from "@/features/workflow/steps";
 import type { ImportJobResponse, Schemas } from "@/lib/api/client";
 import { COST_TYPES, type CostType, type ImportKind } from "@/lib/domain";
 import { money } from "@/lib/format";
@@ -65,8 +63,6 @@ export default function ImportWizard({
 }) {
   const t = useTranslations("importWizard");
   const costTypeLabel = useTranslations("domain.costType");
-  const wt = useTranslations("workflow");
-  const wLabel = (key: string, params?: Record<string, string | number>) => wt(key as never, params as never);
   const router = useRouter();
   const locale = useLocale();
   const [opened] = useState(() => opening(initialJob));
@@ -214,7 +210,7 @@ export default function ImportWizard({
 
   // An order left without a rate has no value, and every charge split by value on its boxes waits for
   // it: that comes before the next file.
-  const withoutRate = step === "done" && job.kind === "PURCHASE_ORDERS" ? ordersWithoutRateStep(job.report.orders_without_rate ?? []) : null;
+  const withoutRate = step === "done" && job.kind === "PURCHASE_ORDERS" ? (job.report.orders_without_rate ?? []) : [];
 
   const mappingField = (f: Field) => {
     const warning = unitColumnWarning(f.field);
@@ -236,14 +232,12 @@ export default function ImportWizard({
 
   return (
     <div className="space-y-6">
-      {withoutRate ? (
-        <NextStepCard
-          title={wt("nextStep")}
-          description={wLabel(withoutRate.descriptionKey, withoutRate.descriptionParams)}
-          variant={withoutRate.variant}
-          primary={withoutRate.primary && { href: withoutRate.primary.href, label: wLabel(withoutRate.primary.labelKey, withoutRate.primary.labelParams) }}
-          secondary={withoutRate.secondary.map((s) => ({ href: s.href, label: wLabel(s.labelKey, s.labelParams) }))}
-        />
+      {/* An order without a rate has no value, and every charge split by value on its boxes waits for it. */}
+      {withoutRate.length ? (
+        <p role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-amber-100 px-5 py-4 text-base text-amber-950">
+          {t("withoutRate", { count: withoutRate.length })}
+          <Link href={`/purchase-orders?q=${encodeURIComponent(withoutRate[0])}`} className="font-medium underline underline-offset-4 hover:no-underline">{t("enterRate", { order: withoutRate[0] })}</Link>
+        </p>
       ) : null}
       {readsLike ? (
         <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">

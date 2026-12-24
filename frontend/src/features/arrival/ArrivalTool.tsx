@@ -19,16 +19,18 @@ const TYPE_INSTEAD = new Set(["NO_TEXT_LAYER", "UNREADABLE_PDF", "TOO_MANY_PAGES
 /** The API's own limit for one arrival. */
 const MAX_INVOICES = 10;
 
-/** The example leaves with its invoice; articles the person has put in its place are theirs. */
-function withoutExample(draft: Draft): Draft {
+/** The example leaves with its invoice and its coefficient; articles the person has put in its place are theirs. */
+function withoutExample(draft: Draft, usual: string): Draft {
   const untouched = JSON.stringify(draft.goods.map((g) => ({ ...g, key: "" }))) === JSON.stringify(example.goods.map((g) => ({ ...blankGood(g), key: "" })));
-  return untouched ? emptyDraft() : { ...draft, invoices: [] };
+  return untouched ? emptyDraft(usual) : { ...draft, invoices: [], coefficient: draft.coefficient === example.coefficient ? usual : draft.coefficient };
 }
 
 type Props = {
   /** What the person can do with the result: keep it (public page) or record it (application). */
   end: (props: { draft: Draft; result: Preview | null }) => React.ReactNode;
   initial?: Draft;
+  /** The company's own coefficient, when it has already said it. */
+  usual?: string;
   title: React.ReactNode;
   /** True where nothing is kept: said beside the drop zone, and only there. */
   forgets?: boolean;
@@ -42,9 +44,9 @@ type Props = {
  * the box, read the answer beside it: no step to complete, nothing to configure, and the figure moves as
  * one types. The same component serves the visitor without an account and the customer.
  */
-export default function ArrivalTool({ end, initial, title, forgets = false, open, children }: Props) {
+export default function ArrivalTool({ end, initial, usual = "", title, forgets = false, open, children }: Props) {
   const t = useTranslations("arrival");
-  const [draft, setDraft] = useState<Draft>(initial ?? emptyDraft);
+  const [draft, setDraft] = useState<Draft>(() => initial ?? emptyDraft(usual));
   const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   /** Files that are not in the figures, and why. Said until the next file or until it is closed: a new
@@ -91,7 +93,7 @@ export default function ArrivalTool({ end, initial, title, forgets = false, open
     if (input.current) input.current.value = "";
     if (!found.length) return;
     // One's own invoice takes the example's place: the two together would be nobody's margin.
-    setDraft((d) => { const from = sample ? withoutExample(d) : d; return { ...from, invoices: [...from.invoices, ...found] }; });
+    setDraft((d) => { const from = sample ? withoutExample(d, usual) : d; return { ...from, invoices: [...from.invoices, ...found] }; });
     setSample(false);
   };
 
@@ -120,7 +122,7 @@ export default function ArrivalTool({ end, initial, title, forgets = false, open
     setResult(null);
     setProblem(null);
     setLeftOut([]);
-    setDraft(emptyDraft());
+    setDraft(emptyDraft(usual));
   };
   // On a phone the answer sits under everything that explains it: the example is there to show the answer.
   const shown = sample && result !== null;
@@ -207,7 +209,7 @@ export default function ArrivalTool({ end, initial, title, forgets = false, open
                     // Only with the last one: taking away an invoice that was in no figure asks for no new calculation.
                     if (draft.invoices.length === 1) setResult(null);
                     setSample(false);
-                    setDraft((d) => (sample ? withoutExample(d) : { ...d, invoices: d.invoices.filter((i) => i.key !== invoice.key) }));
+                    setDraft((d) => (sample ? withoutExample(d, usual) : { ...d, invoices: d.invoices.filter((i) => i.key !== invoice.key) }));
                   }}
                 />
               ))}

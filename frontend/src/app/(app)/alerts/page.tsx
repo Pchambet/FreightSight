@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Bell } from "lucide-react";
 import { Card, PageHeader } from "@/components/layout/AppShell";
@@ -15,17 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const SEVERITY_STYLE: Record<Alert["severity"], string> = {
-  info: "bg-slate-100 text-slate-700",
-  warning: "bg-amber-100 text-amber-800",
-  critical: "bg-red-100 text-red-800",
-};
+const DOT: Record<Alert["severity"], string> = { info: "bg-slate-400", warning: "bg-amber-500", critical: "bg-red-600" };
 
 export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
-  const [{ all }, t, kind, severity, risk, locale] = await Promise.all([
+  const [{ all }, t, severity, risk, locale] = await Promise.all([
     searchParams,
     getTranslations("alerts"),
-    getTranslations("domain.alertKind"),
     getTranslations("domain.alertSeverity"),
     getTranslations("domain.risk"),
     getLocale(),
@@ -59,7 +54,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
     <>
       <PageHeader
         title={t("title")}
-        subtitle={t("subtitle", { unread, total: alerts.length })}
+       
         actions={
           <div className="flex items-center gap-3">
             <Link href={unreadOnly ? "/alerts?all=1" : "/alerts"} className="text-sm text-blue-600 hover:underline">{unreadOnly ? t("showAll") : t("unreadOnly")}</Link>
@@ -78,20 +73,14 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
             {alerts.map((a) => {
               const superseded = supersededIds.has(a.id);
               return (
-                <li key={a.id} className={`px-5 py-3.5 flex gap-4 ${a.read_at || superseded ? "opacity-60" : ""}`}>
-                  <span className={`mt-0.5 shrink-0 inline-flex px-2 py-0.5 rounded text-[11px] font-medium uppercase tracking-wider ${SEVERITY_STYLE[a.severity]}`}>{severity(a.severity)}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-slate-900">
-                      {text(a).title}
-                      {superseded ? <span className="ml-2 text-xs font-normal text-slate-500">· {t("superseded")}</span> : null}
-                    </div>
-                    <div className="text-sm text-slate-600">{text(a).body}</div>
-                    <div className="text-xs text-slate-500 mt-1 tabular-nums">{kind(a.kind)} · {dateTimeShort(a.created_at, locale)}</div>
+                <li key={a.id} className={`flex items-start gap-4 px-5 py-4 ${a.read_at || superseded ? "opacity-60" : ""}`}>
+                  <span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${DOT[a.severity]}`}><span className="sr-only">{severity(a.severity)}</span></span>
+                  <div className="min-w-0 flex-1 text-base">
+                    {a.container_id ? <Link href={`/container/${a.container_id}#suivi`} className="font-medium text-slate-900 hover:text-blue-700">{text(a).title}</Link> : <p className="font-medium text-slate-900">{text(a).title}</p>}
+                    <p className="text-slate-600">{text(a).body}</p>
+                    <p className="mt-1 text-sm tabular-nums text-slate-500">{dateTimeShort(a.created_at, locale)}{superseded ? `, ${t("superseded")}` : ""}</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    {a.container_id ? <Link href={`/container/${a.container_id}`} className="text-xs text-blue-600 hover:underline whitespace-nowrap">{t("openContainer")}</Link> : null}
-                    {!a.read_at ? <MarkReadButton alertId={a.id} /> : null}
-                  </div>
+                  {!a.read_at ? <MarkReadButton alertId={a.id} /> : null}
                 </li>
               );
             })}

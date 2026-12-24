@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Trash2, Undo2 } from "lucide-react";
@@ -138,7 +138,7 @@ export default function CostLedger({ report, currency, revalidate }: { report: L
     <Card title={t("title")} right={<span className="text-xs text-slate-500">{t("recorded", { count: report.costs.length })}</span>}>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50">
+          <thead className="border-b border-slate-200">
             <tr>
               <th className={th}>{t("th.date")}</th>
               <th className={th}>{t("th.type")}</th>
@@ -160,8 +160,8 @@ export default function CostLedger({ report, currency, revalidate }: { report: L
                   <td className={`${td} text-slate-600`}>{dateShort(c.cost_date, locale)}</td>
                   <td className={td}>
                     {costTypeLabel(c.cost_type)}
-                    {c.status === "ESTIMATE" ? <span className={`ml-2 inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider ${c.closed_at ? "bg-slate-100 text-slate-600" : "bg-violet-100 text-violet-800"}`}>{c.closed_at ? te("closed") : te("statusEstimate")}</span> : null}
-                    {c.supersedes_cost_id ? <span className="ml-2 text-[10px] text-slate-500 uppercase tracking-wider">↩ {te("statusEstimate").toLowerCase()}</span> : null}
+                    {c.status === "ESTIMATE" ? <span className={`ml-2 inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium ${c.closed_at ? "bg-slate-100 text-slate-600" : "bg-violet-100 text-violet-800"}`}>{c.closed_at ? te("closed") : te("statusEstimate")}</span> : null}
+                    {c.supersedes_cost_id ? <span className="ml-2 text-[10px] text-slate-500">↩ {te("statusEstimate").toLowerCase()}</span> : null}
                   </td>
                   <td className={`${td} text-slate-600`}>{scopeLabel(c.scope)}</td>
                   <td className={tdRight}>

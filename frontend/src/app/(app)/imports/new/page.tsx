@@ -46,7 +46,7 @@ export default async function NewImportPage({ searchParams }: { searchParams: Pr
     return (
       <>
         <Breadcrumb backHref="/imports" backLabel={ti("title")} />
-        <PageHeader title={t("title")} subtitle={ti("subtitle")} />
+        <PageHeader title={t("title")} />
         <ImportSteps kinds={kinds} states={states} current={current} />
       </>
     );

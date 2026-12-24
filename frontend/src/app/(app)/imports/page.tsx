@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card, PageHeader, td, tdRight, th, thRight } from "@/components/layout/AppShell";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
@@ -8,8 +8,6 @@ import ImportSteps from "@/features/imports/ImportSteps";
 import DeleteImportButton from "@/features/imports/DeleteImportButton";
 import { deleteTarget } from "@/features/imports/deleteTarget";
 import { importResultLine, importStepStates } from "@/features/imports/stepStates";
-import AuditPreparation from "@/features/report/AuditPreparation";
-import { presetRange } from "@/features/report/auditPeriods";
 import { api } from "@/lib/api/client";
 import { dateShort } from "@/lib/format";
 
@@ -38,22 +36,18 @@ export default async function ImportsPage() {
   const kinds = kindsRes.data ?? [];
   const base = org.data?.base_currency ?? "EUR";
   const states = await importStepStates(jobs, base);
-  const quarter = presetRange("lastQuarter");
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} />
       {/* The page is the steps: each file is dropped on its own, in order, and says where it stands. */}
       {kinds.length ? <div className="mb-6"><ImportSteps kinds={kinds} states={states} /></div> : <ApiErrorNotice error={kindsRes.error} retryHref="/imports" />}
-      <AuditPreparation periodFrom={quarter.from} periodTo={quarter.to} showPeriod />
+      {jobs.length ? (
       <Card title={t("history")}>
         <ScrollRegion label={t("history")}>
           <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50"><tr><th className={th}>{t("th.date")}</th><th className={th}>{t("th.file")}</th><th className={th}>{t("th.kind")}</th><th className={th}>{t("th.status")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.errors")}</th><th className={th}>{t("th.result")}</th><th className="sticky right-0 w-px bg-slate-50 px-2"><span className="sr-only">{t("th.actions")}</span></th></tr></thead>
+            <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.date")}</th><th className={th}>{t("th.file")}</th><th className={th}>{t("th.kind")}</th><th className={th}>{t("th.status")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.errors")}</th><th className={th}>{t("th.result")}</th><th className="sticky right-0 w-px bg-slate-50 px-2"><span className="sr-only">{t("th.actions")}</span></th></tr></thead>
             <tbody className="divide-y divide-slate-200">
-              {jobs.length === 0 ? (
-                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-slate-500">{t("empty")}</td></tr>
-              ) : (
-                jobs.map((j) => {
+              {jobs.map((j) => {
                   const target = deleteTarget(j);
                   return (
                   // The anchor a « file already imported » refusal leads to.
@@ -82,12 +76,12 @@ export default async function ImportsPage() {
                     <td className="sticky right-0 w-px bg-white px-2 py-1 text-right">{target ? <DeleteImportButton target={target} /> : null}</td>
                   </tr>
                   );
-                })
-              )}
+              })}
             </tbody>
           </table>
         </ScrollRegion>
       </Card>
+      ) : null}
     </>
   );
 }

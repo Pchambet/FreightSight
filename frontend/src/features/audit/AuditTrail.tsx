@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card } from "@/components/layout/AppShell";
 import { auditDiff, auditEntityRef, type Formatters } from "@/features/audit/format";

@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Card, btnPrimary, input, label } from "@/components/layout/AppShell";
+import { btnPrimary, input, label } from "@/components/layout/AppShell";
 import { updateOrganization } from "@/features/actions";
 import type { OrganizationResponse } from "@/lib/api/client";
 import { USER_METHODS } from "@/lib/domain";
@@ -36,9 +36,10 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6 max-w-2xl">
-      <Card title={t("organization")}>
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form onSubmit={submit} className="max-w-2xl space-y-8">
+      <fieldset>
+        <legend className="sr-only">{t("organization")}</legend>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className={label} htmlFor="name">{t("name")}</label>
             <input id="name" name="name" defaultValue={org.name} required className={input} />
@@ -54,23 +55,23 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
               <option value="fr">{t("locale_fr")}</option>
               <option value="en">{t("locale_en")}</option>
             </select>
-            <p className="text-xs text-slate-500 mt-1">{t("localeHelp")}</p>
           </div>
         </div>
-      </Card>
-      <Card title={t("allocation")}>
-        <div className="p-5 space-y-3">
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 text-base font-medium">{t("allocation")}</legend>
+        <div className="space-y-3">
           <div>
             <label className={label} htmlFor="default_allocation_method">{t("defaultMethod")}</label>
             <select id="default_allocation_method" name="default_allocation_method" defaultValue={org.default_allocation_method} className={input}>
               {USER_METHODS.map((m) => <option key={m} value={m}>{methodLabel(m)}</option>)}
             </select>
           </div>
-          <p className="text-xs text-slate-500">{t("methodHelp")}</p>
         </div>
-      </Card>
-      <Card title={t("freeTime")}>
-        <div className="p-5 grid grid-cols-2 gap-4">
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 text-base font-medium">{t("freeTime")}</legend>
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={label} htmlFor="free_days_demurrage">{t("demurrageDays")}</label>
             <input id="free_days_demurrage" name="free_days_demurrage" type="number" min={0} max={60} defaultValue={org.free_days_demurrage} className={input} />
@@ -79,18 +80,17 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
             <label className={label} htmlFor="free_days_detention">{t("detentionDays")}</label>
             <input id="free_days_detention" name="free_days_detention" type="number" min={0} max={60} defaultValue={org.free_days_detention} className={input} />
           </div>
-          <p className="col-span-2 text-xs text-slate-500">{t("freeTimeHelp")}</p>
         </div>
-      </Card>
-      <Card title={tt("providerTitle")}>
-        <div className="p-5 space-y-2">
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 text-base font-medium">{tt("providerTitle")}</legend>
+        <div className="space-y-2">
           <label className={label} htmlFor="tracking_provider_default">{tt("providerDefault")}</label>
           <select id="tracking_provider_default" name="tracking_provider_default" defaultValue={String((org.settings as Record<string, unknown> | undefined)?.tracking_provider_default ?? "manual")} className={input}>
             {(["manual", "terminal49", "shipsgo"] as const).map((p) => <option key={p} value={p}>{tt(`provider.${p}`)}</option>)}
           </select>
-          <p className="text-xs text-slate-500">{tt("providerHelp")}</p>
         </div>
-      </Card>
+      </fieldset>
       <button type="submit" disabled={pending} className={btnPrimary}>{t("save")}</button>
     </form>
   );

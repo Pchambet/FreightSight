@@ -1,6 +1,7 @@
 import type { InvoiceLineResponse } from "@/lib/api/client";
-import type { ContainerLink } from "@/features/invoices/InvoiceContinueLinks";
 import type { Targets } from "@/features/invoices/ReviewPanel";
+
+export type ContainerLink = { id: string; container_number: string };
 
 export function containerLinksFromLines(lines: InvoiceLineResponse[], targets: Targets): ContainerLink[] {
   const seen = new Set<string>();
