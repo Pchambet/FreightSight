@@ -72,6 +72,30 @@ Ce qui a changé dans le lecteur :
    tombe juste » ne peut pas se dire d'une lecture qui n'avait rien à quoi se comparer. C'était la
    cause des deux erreurs silencieuses des pièges.
 
+## Un jeu à l'aveugle, 24 décembre 2026
+
+24 factures de sociétés inventées, dessinées par quelqu'un qui n'avait pas vu le lecteur :
+transitaires, armateurs, commissionnaires en douane, transporteurs, un entrepôt, chacun avec son
+modèle (`backend/tests/fixtures/invoices_blind/`).
+
+| | Lecteur du 23 décembre | Après les corrections qu'il a suggérées |
+|---|---|---|
+| Factures lues sans aucune erreur | 0 / 24 | 5 / 24 |
+| Lignes lues | 145 / 204 (71 %) | 174 / 204 (85 %) |
+| Lignes inventées | 49 | 20 |
+| Fausses sans avertissement | 0 | 0 |
+
+Le chiffre à retenir est celui de la première colonne : c'est ce que rencontre une facture inconnue. Le
+second a été obtenu en regardant les réponses. Une facture simple réécrite de 32 façons
+(`bench_invoices_habits.py`) avait montré pourquoi un peu plus tôt : un montant de mille euros ou plus
+imprimé sans espace, « 2983,19 », n'était pas vu du tout, et un fret cité en dollars mais facturé en
+euros était lu en dollars.
+
+Les mêmes 24 factures ont été lues par un petit modèle de langage, une fois en PDF, une fois en scans
+gris et de travers : toutes les lignes justes, 204 sur 204, les deux fois. C'était un essai à la main,
+hors du dépôt, pas une mesure de `llm_extractor.py`, qui reste éteint : l'allumer envoie les factures à
+un fournisseur.
+
 ## Ce que ces chiffres ne disent pas
 
 - **Ce ne sont pas des factures de clients.** Ce sont les structures que j'en connais, et j'ai écrit

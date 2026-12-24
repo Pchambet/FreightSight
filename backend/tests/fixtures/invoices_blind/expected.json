@@ -1,0 +1,1368 @@
+[
+ {
+  "file": "01.pdf",
+  "issuer_kind": "large forwarder",
+  "invoice_number": "LEH0126-0048812",
+  "invoice_date": "2026-02-17",
+  "currency": "EUR",
+  "subtotal": "3693.64",
+  "total": "3958.94",
+  "containers": [
+   "KVNU4829139"
+  ],
+  "lines": [
+   {
+    "amount": "2034.19",
+    "label": "Fret maritime / Ocean freight FCL 40'HC",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "264.96",
+    "label": "Surcharge combustible LSS-BAF / Bunker surcharge",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "68.00",
+    "label": "Surcharge ETS / EU emissions surcharge",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "265.00",
+    "label": "Manutention portuaire destination / THC",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "14.50",
+    "label": "Sûreté portuaire / ISPS",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "65.00",
+    "label": "Frais de documentation / Documentation fee",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "55.00",
+    "label": "Échange de connaissement / Delivery order",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "89.00",
+    "label": "Dédouanement import / Customs clearance",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "25.50",
+    "label": "Articles supplémentaires / Extra HS lines (3 x 8,50)",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "742.00",
+    "label": "Post-acheminement / On-carriage LE HAVRE – ST OUEN L'AUMÔNE",
+    "kind": "haulage"
+   },
+   {
+    "amount": "70.49",
+    "label": "Surcharge carburant transport / Fuel surcharge 9,50 %",
+    "kind": "haulage"
+   }
+  ]
+ },
+ {
+  "file": "02.pdf",
+  "issuer_kind": "small forwarder",
+  "invoice_number": "FA00018734",
+  "invoice_date": "2026-03-09",
+  "currency": "EUR",
+  "subtotal": "3144.27",
+  "total": "3342.88",
+  "containers": [
+   "PXRU6102841"
+  ],
+  "lines": [
+   {
+    "amount": "1980.00",
+    "label": "Fret maritime Shanghai / Montoir",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "171.20",
+    "label": "Surcharge haute saison (PSS)",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "238.00",
+    "label": "Manutention portuaire THC",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "13.80",
+    "label": "Taxe sureté ISPS",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "58.00",
+    "label": "Frais de dossier import",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "78.00",
+    "label": "Déclaration en douane IMA",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "28.00",
+    "label": "Ligne tarifaire supplémentaire",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "536.00",
+    "label": "Livraison FCL Montoir / Cholet",
+    "kind": "haulage"
+   },
+   {
+    "amount": "41.27",
+    "label": "Indexation gazole",
+    "kind": "haulage"
+   }
+  ]
+ },
+ {
+  "file": "03.pdf",
+  "issuer_kind": "small forwarder",
+  "invoice_number": "FC0000912",
+  "invoice_date": "2026-03-24",
+  "currency": "EUR",
+  "subtotal": "2256.57",
+  "total": "2417.88",
+  "containers": [
+   "ZOBU2177457"
+  ],
+  "lines": [
+   {
+    "amount": "1450.00",
+    "label": "Fret maritime Shanghai – Fos (20' Dry)",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "195.00",
+    "label": "Manutention portuaire Fos (THC)",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "12.50",
+    "label": "Taxe ISPS",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "76.50",
+    "label": "Dédouanement à l'importation",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "13.00",
+    "label": "Position tarifaire additionnelle",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "456.00",
+    "label": "Livraison Fos – Avignon MIN",
+    "kind": "haulage"
+   },
+   {
+    "amount": "35.57",
+    "label": "Participation gasoil 7,8 %",
+    "kind": "haulage"
+   },
+   {
+    "amount": "18.00",
+    "label": "Avance de fonds – commission",
+    "kind": "bank or advance fee"
+   }
+  ]
+ },
+ {
+  "file": "04.pdf",
+  "issuer_kind": "small forwarder",
+  "invoice_number": "26/IM/004127",
+  "invoice_date": "2026-04-02",
+  "currency": "EUR",
+  "subtotal": null,
+  "total": "4993.84",
+  "containers": [
+   "HGVU9033610"
+  ],
+  "lines": [
+   {
+    "amount": "2145.00",
+    "label": "FRET MARITIME HAIPHONG / DUNKERQUE",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "236.40",
+    "label": "SURCHARGES ARMEMENT (BAF, ETS)",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "1284.00",
+    "label": "DROITS DE DOUANE",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "248.00",
+    "label": "THC DUNKERQUE",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "11.90",
+    "label": "REDEVANCE SURETE",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "72.00",
+    "label": "FRAIS DE B/L ET BON A DELIVRER",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "82.00",
+    "label": "H.A.D. HONORAIRES AGREE EN DOUANE",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "48.00",
+    "label": "FRAIS DE DOSSIER",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "32.10",
+    "label": "COMMISSION AVANCE DE FONDS 2,50 %",
+    "kind": "bank or advance fee"
+   },
+   {
+    "amount": "565.00",
+    "label": "ACHEMINEMENT DUNKERQUE / LESQUIN",
+    "kind": "haulage"
+   },
+   {
+    "amount": "48.03",
+    "label": "TAXE GASOIL",
+    "kind": "haulage"
+   }
+  ]
+ },
+ {
+  "file": "05.pdf",
+  "issuer_kind": "shipping line",
+  "invoice_number": "FRIM2600184522",
+  "invoice_date": "2026-05-12",
+  "currency": "EUR",
+  "subtotal": "502.36",
+  "total": "602.83",
+  "containers": [
+   "NVLU5581207"
+  ],
+  "lines": [
+   {
+    "amount": "255.00",
+    "label": "Destination Terminal Handling Charge Manutention terminal à destination",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "13.00",
+    "label": "Destination ISPS / Security fee Redevance sûreté",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "70.00",
+    "label": "Import documentation fee Frais documentaires import",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "45.00",
+    "label": "Delivery order issuance Émission du bon à délivrer",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "38.00",
+    "label": "Container cleaning contribution Participation nettoyage conteneur",
+    "kind": "other"
+   },
+   {
+    "amount": "29.00",
+    "label": "Equipment damage protection plan Garantie dommages conteneur",
+    "kind": "other"
+   },
+   {
+    "amount": "52.36",
+    "label": "Port dues on cargo Droits de port marchandises",
+    "kind": "terminal handling"
+   }
+  ]
+ },
+ {
+  "file": "06.pdf",
+  "issuer_kind": "shipping line",
+  "invoice_number": "DD-LEH-2026-07719",
+  "invoice_date": "2026-05-19",
+  "currency": "EUR",
+  "subtotal": "1155.00",
+  "total": "1386.00",
+  "containers": [
+   "HVNU7344062"
+  ],
+  "lines": [
+   {
+    "amount": "240.00",
+    "label": "Surestaries – 1er palier (jours 8 à 12)",
+    "kind": "demurrage"
+   },
+   {
+    "amount": "460.00",
+    "label": "Surestaries – 2e palier (jours 13 et suivants)",
+    "kind": "demurrage"
+   },
+   {
+    "amount": "175.00",
+    "label": "Détention – 1er palier (jours 6 à 10)",
+    "kind": "detention"
+   },
+   {
+    "amount": "280.00",
+    "label": "Détention – 2e palier (jours 11 et suivants)",
+    "kind": "detention"
+   }
+  ]
+ },
+ {
+  "file": "07.pdf",
+  "issuer_kind": "shipping line",
+  "invoice_number": "7300442186",
+  "invoice_date": "2026-06-22",
+  "currency": "EUR",
+  "subtotal": "1475.00",
+  "total": "1770.00",
+  "containers": [
+   "KSTU1209885",
+   "KSTU1210340"
+  ],
+  "lines": [
+   {
+    "amount": "375.00",
+    "label": "Import Demurrage Tier 1",
+    "kind": "demurrage"
+   },
+   {
+    "amount": "560.00",
+    "label": "Import Demurrage Tier 2",
+    "kind": "demurrage"
+   },
+   {
+    "amount": "300.00",
+    "label": "Import Demurrage Tier 1",
+    "kind": "demurrage"
+   },
+   {
+    "amount": "240.00",
+    "label": "Import Detention Tier 1",
+    "kind": "detention"
+   }
+  ]
+ },
+ {
+  "file": "08.pdf",
+  "issuer_kind": "customs broker",
+  "invoice_number": "2026-0613",
+  "invoice_date": "2026-06-08",
+  "currency": "EUR",
+  "subtotal": "10277.97",
+  "total": "10337.79",
+  "containers": [
+   "WQAU8452101"
+  ],
+  "lines": [
+   {
+    "amount": "1805.74",
+    "label": "Droits de douane (A00) – 4,70 % sur 38 420,00",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "8173.15",
+    "label": "TVA à l'importation (B00) – 20 % sur 40 865,74",
+    "kind": "import VAT"
+   },
+   {
+    "amount": "95.00",
+    "label": "Établissement de la déclaration d'importation H1",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "30.00",
+    "label": "Articles supplémentaires (4 x 7,50)",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "18.00",
+    "label": "Transmission électronique / EDI",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "149.68",
+    "label": "Commission sur avance de fonds 1,50 %",
+    "kind": "bank or advance fee"
+   },
+   {
+    "amount": "6.40",
+    "label": "Frais de port et de correspondance",
+    "kind": "other"
+   }
+  ]
+ },
+ {
+  "file": "09.pdf",
+  "issuer_kind": "haulier",
+  "invoice_number": "2631",
+  "invoice_date": "2026-06-03",
+  "currency": "EUR",
+  "subtotal": "636.82",
+  "total": "764.18",
+  "containers": [
+   "JTYU3005184"
+  ],
+  "lines": [
+   {
+    "amount": "485.00",
+    "label": "Transport conteneur 40' JTYU3005184 Terminal Atlantique Le Havre / Rouen, aller-retour",
+    "kind": "haulage"
+   },
+   {
+    "amount": "54.32",
+    "label": "Supplément gasoil 11,2 %",
+    "kind": "haulage"
+   },
+   {
+    "amount": "82.50",
+    "label": "Attente chez le client au-delà de 2 h : 1 h 30 à 55,00",
+    "kind": "haulage"
+   },
+   {
+    "amount": "15.00",
+    "label": "Passage au pont-bascule",
+    "kind": "other"
+   }
+  ]
+ },
+ {
+  "file": "10.pdf",
+  "issuer_kind": "haulier",
+  "invoice_number": "F26-06-2B-0077",
+  "invoice_date": "2026-06-30",
+  "currency": "EUR",
+  "subtotal": "5557.78",
+  "total": "6669.34",
+  "containers": [
+   "MQOU4401275",
+   "ZLEU7029817",
+   "MQOU4402501",
+   "FJBU1183644",
+   "ZLEU7031049",
+   "RWDU5590135",
+   "FJBU1184419"
+  ],
+  "lines": [
+   {
+    "amount": "698.00",
+    "label": "LE HAVRE TDF ST OUEN L'AUMONE (95)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "672.50",
+    "label": "LE HAVRE TPO GENNEVILLIERS (92)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "455.00",
+    "label": "LE HAVRE TDF EVREUX (27)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "731.00",
+    "label": "ROUEN QRM ORLEANS SARAN (45)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "91.88",
+    "label": "ATTENTE CHARGEMENT 1H45 (OT 318932)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "698.00",
+    "label": "LE HAVRE TPO ST OUEN L'AUMONE (95)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "1024.80",
+    "label": "LE HAVRE ATL CHARTRES (28)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "698.00",
+    "label": "LE HAVRE TDF ST OUEN L'AUMONE (95)",
+    "kind": "haulage"
+   },
+   {
+    "amount": "415.60",
+    "label": "SURCHARGE GAZOLE JUIN 8,35 % SUR 4 977,30",
+    "kind": "haulage"
+   },
+   {
+    "amount": "73.00",
+    "label": "PEAGES A13 – 5 PASSAGES X 14,60",
+    "kind": "haulage"
+   }
+  ]
+ },
+ {
+  "file": "11.pdf",
+  "issuer_kind": "warehouse",
+  "invoice_number": "26-F-1187",
+  "invoice_date": "2026-07-31",
+  "currency": "EUR",
+  "subtotal": "1838.63",
+  "total": "2206.36",
+  "containers": [
+   "RZKU4766529"
+  ],
+  "lines": [
+   {
+    "amount": "420.00",
+    "label": "Dépotage conteneur 40' vrac cartons",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "112.32",
+    "label": "Tri par référence à quai",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "379.50",
+    "label": "Fourniture palettes EUR",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "224.40",
+    "label": "Mise en palette et filmage",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "149.76",
+    "label": "Étiquetage colis",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "138.60",
+    "label": "Entrée en stock",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "311.85",
+    "label": "Stockage du 13 au 31 juillet (3 semaines)",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "67.20",
+    "label": "Préparation commande 4511 – sortie 12 palettes",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "35.00",
+    "label": "Forfait gestion administrative",
+    "kind": "other"
+   }
+  ]
+ },
+ {
+  "file": "12.pdf",
+  "issuer_kind": "large forwarder",
+  "invoice_number": "AV26-00391",
+  "invoice_date": "2026-07-15",
+  "currency": "EUR",
+  "subtotal": "-512.50",
+  "total": "-615.00",
+  "containers": [
+   "GDPU6629034"
+  ],
+  "lines": [
+   {
+    "amount": "-460.00",
+    "label": "Annulation surestaries facturées à tort (franchise 10 jours accordée par l'armateur)",
+    "kind": "demurrage"
+   },
+   {
+    "amount": "-20.00",
+    "label": "Régularisation THC : 245,00 au lieu de 265,00",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "-32.50",
+    "label": "Geste commercial sur frais de dossier",
+    "kind": "bill of lading or file fee"
+   }
+  ]
+ },
+ {
+  "file": "13.pdf",
+  "issuer_kind": "large forwarder",
+  "invoice_number": "2026/F/20871",
+  "invoice_date": "2026-08-21",
+  "currency": "EUR",
+  "subtotal": "6049.84",
+  "total": "6392.61",
+  "containers": [
+   "BXOU5188424",
+   "BXOU5193061"
+  ],
+  "lines": [
+   {
+    "amount": "1890.00",
+    "label": "Zeevracht / Ocean freight Yantian – Antwerpen",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "278.00",
+    "label": "THC Antwerpen",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "612.00",
+    "label": "Truck delivery Antwerpen – Roubaix",
+    "kind": "haulage"
+   },
+   {
+    "amount": "63.65",
+    "label": "Diesel surcharge 10,4 %",
+    "kind": "haulage"
+   },
+   {
+    "amount": "1890.00",
+    "label": "Zeevracht / Ocean freight Yantian – Antwerpen",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "278.00",
+    "label": "THC Antwerpen",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "598.00",
+    "label": "Truck delivery Antwerpen – Tourcoing",
+    "kind": "haulage"
+   },
+   {
+    "amount": "62.19",
+    "label": "Diesel surcharge 10,4 %",
+    "kind": "haulage"
+   },
+   {
+    "amount": "110.00",
+    "label": "Waiting time 2 h",
+    "kind": "haulage"
+   },
+   {
+    "amount": "85.00",
+    "label": "B/L & handling fee",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "65.00",
+    "label": "T1 transit document (Antwerpen – Lille douane)",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "118.00",
+    "label": "Import customs clearance France, 5 HS codes",
+    "kind": "customs clearance"
+   }
+  ]
+ },
+ {
+  "file": "14.pdf",
+  "issuer_kind": "origin forwarder",
+  "invoice_number": "SZX2608-1193",
+  "invoice_date": "2026-08-27",
+  "currency": "USD",
+  "subtotal": null,
+  "total": "3431.00",
+  "containers": [
+   "YHBU8044179"
+  ],
+  "lines": [
+   {
+    "amount": "2650.00",
+    "label": "OCEAN FREIGHT YANTIAN - LE HAVRE",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "110.00",
+    "label": "EMERGENCY BUNKER SURCHARGE",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "148.00",
+    "label": "ORIGIN THC",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "65.00",
+    "label": "DOCUMENT FEE",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "35.00",
+    "label": "ENS FILING (EU ICS2)",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "50.00",
+    "label": "TELEX RELEASE",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "8.00",
+    "label": "SEAL FEE",
+    "kind": "other"
+   },
+   {
+    "amount": "320.00",
+    "label": "TRUCKING DONGGUAN - YANTIAN",
+    "kind": "haulage"
+   },
+   {
+    "amount": "45.00",
+    "label": "EXPORT CUSTOMS DECLARATION",
+    "kind": "customs clearance"
+   }
+  ]
+ },
+ {
+  "file": "15.pdf",
+  "issuer_kind": "large forwarder",
+  "invoice_number": "NDV-26-3310457",
+  "invoice_date": "2026-09-04",
+  "currency": "EUR",
+  "subtotal": "15442.25",
+  "total": "16327.15",
+  "containers": [
+   "NDVU3304167",
+   "NDVU3308840",
+   "NDVU3315027"
+  ],
+  "lines": [
+   {
+    "amount": "1905.00",
+    "label": "Fret maritime QINGDAO – LE HAVRE 40HC",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "1905.00",
+    "label": "Fret maritime QINGDAO – LE HAVRE 40HC",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "1905.00",
+    "label": "Fret maritime QINGDAO – LE HAVRE 40HC",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "268.00",
+    "label": "Bunker Adjustment Factor (BAF)",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "268.00",
+    "label": "Bunker Adjustment Factor (BAF)",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "268.00",
+    "label": "Bunker Adjustment Factor (BAF)",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "184.50",
+    "label": "EU ETS / FuelEU – 3 x 61,50",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "450.00",
+    "label": "Peak Season Surcharge – 3 x 150,00",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "262.00",
+    "label": "Terminal Handling Charge destination",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "262.00",
+    "label": "Terminal Handling Charge destination",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "262.00",
+    "label": "Terminal Handling Charge destination",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "40.50",
+    "label": "ISPS destination – 3 x 13,50",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "96.30",
+    "label": "Droits de port sur la marchandise",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "68.00",
+    "label": "Frais de connaissement",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "75.00",
+    "label": "Ouverture et suivi de dossier",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "30.00",
+    "label": "Dépôt ENS / ICS2",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "3864.25",
+    "label": "Droits de douane – quittance 0098812 – débours",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "92.00",
+    "label": "Déclaration import H1",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "48.00",
+    "label": "Lignes tarifaires supplémentaires – 6 x 8,00",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "57.96",
+    "label": "Commission avance de fonds 1,50 %",
+    "kind": "bank or advance fee"
+   },
+   {
+    "amount": "285.00",
+    "label": "Contrôle scanner Sycoscan",
+    "kind": "inspection"
+   },
+   {
+    "amount": "815.00",
+    "label": "Transport routier LE HAVRE – BEAUVAIS",
+    "kind": "haulage"
+   },
+   {
+    "amount": "815.00",
+    "label": "Transport routier LE HAVRE – BEAUVAIS",
+    "kind": "haulage"
+   },
+   {
+    "amount": "815.00",
+    "label": "Transport routier LE HAVRE – BEAUVAIS",
+    "kind": "haulage"
+   },
+   {
+    "amount": "224.94",
+    "label": "Clause gazole 9,20 % sur 2 445,00",
+    "kind": "haulage"
+   },
+   {
+    "amount": "55.80",
+    "label": "Péages – 3 x 18,60",
+    "kind": "haulage"
+   },
+   {
+    "amount": "120.00",
+    "label": "Attente déchargement 2 h",
+    "kind": "haulage"
+   }
+  ]
+ },
+ {
+  "file": "16.pdf",
+  "issuer_kind": "large forwarder",
+  "invoice_number": "LEH0326-0051377",
+  "invoice_date": "2026-03-26",
+  "currency": "EUR",
+  "subtotal": "483.00",
+  "total": "579.60",
+  "containers": [
+   "KVNU4829139"
+  ],
+  "lines": [
+   {
+    "amount": "312.00",
+    "label": "Contrôle douane par scanner / Customs X-ray inspection",
+    "kind": "inspection"
+   },
+   {
+    "amount": "126.00",
+    "label": "Stationnement terminal / Terminal storage (3 j x 42,00)",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "45.00",
+    "label": "Frais d'intervention / Handling of customs visit",
+    "kind": "inspection"
+   }
+  ]
+ },
+ {
+  "file": "17.pdf",
+  "issuer_kind": "small forwarder",
+  "invoice_number": "G-260912-045",
+  "invoice_date": "2026-09-12",
+  "currency": "EUR",
+  "subtotal": "1136.48",
+  "total": "1266.50",
+  "containers": [
+   "QLEU2900752"
+  ],
+  "lines": [
+   {
+    "amount": "486.39",
+    "label": "Fret maritime groupage CFS/CFS Xiamen – Le Havre",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "270.65",
+    "label": "Manutention magasin de dégroupage",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "11.77",
+    "label": "Sûreté ISPS",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "60.00",
+    "label": "Frais de connaissement groupage",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "78.00",
+    "label": "Dédouanement import",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "59.62",
+    "label": "Magasinage du 08/09 au 09/09 (2 jours)",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "145.05",
+    "label": "Livraison messagerie 3 palettes dépt 72",
+    "kind": "haulage"
+   },
+   {
+    "amount": "25.00",
+    "label": "Location transpalette / hayon",
+    "kind": "haulage"
+   }
+  ]
+ },
+ {
+  "file": "18.pdf",
+  "issuer_kind": "small forwarder",
+  "invoice_number": "626418",
+  "invoice_date": "2026-09-22",
+  "currency": "EUR",
+  "subtotal": "4431.28",
+  "total": "4626.53",
+  "containers": [
+   "TWVU7133908"
+  ],
+  "lines": [
+   {
+    "amount": "2210.00",
+    "label": "FRET MARITIME KAOHSIUNG/FOS 40HC",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "198.75",
+    "label": "SURCHARGE CARBURANT ARMEMENT",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "1046.30",
+    "label": "DROITS ACQUITTES EN DOUANE",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "241.00",
+    "label": "MANUTENTIONS PORTUAIRES",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "12.20",
+    "label": "TAXE ISPS",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "84.00",
+    "label": "DEDOUANEMENT IMPORT",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "20.93",
+    "label": "FRAIS FINANCIERS S/DROITS 2%",
+    "kind": "bank or advance fee"
+   },
+   {
+    "amount": "590.00",
+    "label": "CAMIONNAGE FOS/VALENCE",
+    "kind": "haulage"
+   },
+   {
+    "amount": "53.10",
+    "label": "SURCHARGE GO",
+    "kind": "haulage"
+   },
+   {
+    "amount": "-25.00",
+    "label": "REMISE COMMERCIALE",
+    "kind": "other"
+   }
+  ]
+ },
+ {
+  "file": "19.pdf",
+  "issuer_kind": "large forwarder",
+  "invoice_number": "INV-2026-10-00873",
+  "invoice_date": "2026-10-05",
+  "currency": "EUR",
+  "subtotal": "4432.98",
+  "total": "4694.74",
+  "containers": [
+   "FLQU6552815"
+  ],
+  "lines": [
+   {
+    "amount": "142.60",
+    "label": "Origin terminal handling",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "48.00",
+    "label": "Export documentation",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "2034.00",
+    "label": "Ocean freight, 1 × 40' HC",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "287.40",
+    "label": "Fuel & emissions surcharges",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "259.00",
+    "label": "Terminal handling (THC)",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "13.50",
+    "label": "Port security (ISPS)",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "49.00",
+    "label": "Delivery order",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "79.00",
+    "label": "Import declaration",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "612.18",
+    "label": "Customs duty (disbursement)",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "15.30",
+    "label": "Disbursement fee",
+    "kind": "bank or advance fee"
+   },
+   {
+    "amount": "868.00",
+    "label": "Truck to Orléans, incl. fuel",
+    "kind": "haulage"
+   },
+   {
+    "amount": "25.00",
+    "label": "Platform fee",
+    "kind": "other"
+   }
+  ]
+ },
+ {
+  "file": "20.pdf",
+  "issuer_kind": "customs broker",
+  "invoice_number": "F/26/10-218",
+  "invoice_date": "2026-10-14",
+  "currency": "EUR",
+  "subtotal": "4786.62",
+  "total": "4855.32",
+  "containers": [
+   "DMXU4027695"
+  ],
+  "lines": [
+   {
+    "amount": "1783.20",
+    "label": "Droits de douane A00 (12 % de 14 860,00)",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "2659.94",
+    "label": "Droit antidumping définitif A30 (17,9 % de 14 860,00)",
+    "kind": "customs duty"
+   },
+   {
+    "amount": "79.98",
+    "label": "Avance de fonds 1,8 % de 4 443,14",
+    "kind": "bank or advance fee"
+   },
+   {
+    "amount": "90.00",
+    "label": "Honoraires de déclaration en douane",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "45.00",
+    "label": "Recherche de classement tarifaire",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "120.00",
+    "label": "Vacation visite douane, 1 h 30",
+    "kind": "inspection"
+   },
+   {
+    "amount": "8.50",
+    "label": "Archivage légal du dossier",
+    "kind": "bill of lading or file fee"
+   }
+  ]
+ },
+ {
+  "file": "21.pdf",
+  "issuer_kind": "terminal operator",
+  "invoice_number": "MPG26100094",
+  "invoice_date": "2026-10-20",
+  "currency": "EUR",
+  "subtotal": "718.90",
+  "total": "850.40",
+  "containers": [
+   "RFZU9811432"
+  ],
+  "lines": [
+   {
+    "amount": "96.00",
+    "label": "Positionnement conteneur au poste de contrôle frontalier (PCF)",
+    "kind": "inspection"
+   },
+   {
+    "amount": "78.00",
+    "label": "Ouverture, fermeture et accompagnement visite SIVEP",
+    "kind": "inspection"
+   },
+   {
+    "amount": "208.00",
+    "label": "Manutention pour prélèvement – heures équipe",
+    "kind": "inspection"
+   },
+   {
+    "amount": "61.40",
+    "label": "Redevance sanitaire et phytosanitaire (reversée au Trésor)",
+    "kind": "inspection"
+   },
+   {
+    "amount": "22.00",
+    "label": "Pose d'un nouveau scellé",
+    "kind": "inspection"
+   },
+   {
+    "amount": "139.50",
+    "label": "Branchement et surveillance reefer – jours",
+    "kind": "storage or warehouse"
+   },
+   {
+    "amount": "114.00",
+    "label": "Stationnement sur parc – jours",
+    "kind": "storage or warehouse"
+   }
+  ]
+ },
+ {
+  "file": "22.pdf",
+  "issuer_kind": "small forwarder",
+  "invoice_number": "TM-448",
+  "invoice_date": "2026-11-06",
+  "currency": "EUR",
+  "subtotal": "3582.65",
+  "total": "3755.57",
+  "containers": [
+   "LKEU3375199"
+  ],
+  "lines": [
+   {
+    "amount": "2320.00",
+    "label": "Fret maritime conteneur 40' HC Nhava Sheva / Saint-Nazaire",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "215.00",
+    "label": "Peak season surcharge",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "183.05",
+    "label": "Assurance ad valorem 0,35 % sur 52 300,00 €",
+    "kind": "insurance"
+   },
+   {
+    "amount": "251.60",
+    "label": "THC + ISPS port d'arrivée",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "95.00",
+    "label": "Dossier, B/L et bon à délivrer",
+    "kind": "bill of lading or file fee"
+   },
+   {
+    "amount": "80.00",
+    "label": "Dédouanement (1 position)",
+    "kind": "customs clearance"
+   },
+   {
+    "amount": "498.00",
+    "label": "Livraison Saint-Nazaire / Vannes le 3 novembre à 14 h",
+    "kind": "haulage"
+   },
+   {
+    "amount": "-60.00",
+    "label": "Remise fidélité",
+    "kind": "other"
+   }
+  ]
+ },
+ {
+  "file": "23.pdf",
+  "issuer_kind": "shipping line",
+  "invoice_number": "4126-0093355",
+  "invoice_date": "2026-11-18",
+  "currency": "EUR",
+  "subtotal": "2589.96",
+  "total": "2657.16",
+  "containers": [
+   "MVKU7466204"
+  ],
+  "lines": [
+   {
+    "amount": "1594.89",
+    "label": "Basic Ocean Freight",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "355.19",
+    "label": "Bunker Adjustment Factor",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "215.53",
+    "label": "Peak Season Surcharge",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "78.00",
+    "label": "Emissions Trading System Surcharge",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "10.35",
+    "label": "Carrier Security Fee",
+    "kind": "ocean freight"
+   },
+   {
+    "amount": "262.00",
+    "label": "Terminal Handling Charge Destination",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "14.00",
+    "label": "Port Security Charge Destination",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "60.00",
+    "label": "Import Service / D/O Fee",
+    "kind": "bill of lading or file fee"
+   }
+  ]
+ },
+ {
+  "file": "24.pdf",
+  "issuer_kind": "haulier",
+  "invoice_number": "FLV/2026/12/0036",
+  "invoice_date": "2026-12-09",
+  "currency": "EUR",
+  "subtotal": "949.44",
+  "total": "1139.33",
+  "containers": [
+   "OUPU2688955"
+  ],
+  "lines": [
+   {
+    "amount": "365.00",
+    "label": "Transport fluvial Le Havre / Gennevilliers – plein",
+    "kind": "haulage"
+   },
+   {
+    "amount": "96.00",
+    "label": "Manutention terminal Gennevilliers (2 mouvements)",
+    "kind": "terminal handling"
+   },
+   {
+    "amount": "290.00",
+    "label": "Brouettage Gennevilliers / Trappes, livraison",
+    "kind": "haulage"
+   },
+   {
+    "amount": "125.00",
+    "label": "Retour vide Trappes / Gennevilliers",
+    "kind": "haulage"
+   },
+   {
+    "amount": "37.44",
+    "label": "Surcharge énergie 4,8 % sur 780,00",
+    "kind": "haulage"
+   },
+   {
+    "amount": "36.00",
+    "label": "Stationnement plate-forme au-delà de 5 j : 2 j x 18,00",
+    "kind": "storage or warehouse"
+   }
+  ]
+ }
+]

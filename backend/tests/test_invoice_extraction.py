@@ -29,7 +29,14 @@ from pdfs import make_pdf, make_pdf_without_text
 from sqlalchemy.orm import Session
 
 from app.adapters.extraction.llm_extractor import LlmExtractor
-from app.adapters.extraction.regex_extractor import RegexExtractor, describe, trailing_amount
+from app.adapters.extraction.regex_extractor import (
+    RegexExtractor,
+    describe,
+    document_currency,
+    left_to_pay,
+    read_row,
+    trailing_amount,
+)
 from app.domain.fx.service import FxService
 from app.domain.invoices.checks import CAPPED_CONFIDENCE, UNVERIFIED_TOTAL_NOTE, arithmetic_holds, check
 from app.domain.invoices.ports import (
@@ -865,6 +872,20 @@ def test_an_invoice_naming_one_currency_says_nothing_about_it() -> None:
         ("Frais de dossier 55,00", CostType.BL_FEE),
         ("Échange de conteneur 180,00", CostType.DRAYAGE),
         ("Visite douane scanner 145,00", CostType.INSPECTION),
+        # As the carriers' 2026 French tariffs and the hauliers' invoices word them.
+        ("Frais Fixes - BL 67,00", CostType.BL_FEE),
+        ("CRC 36,00", CostType.THC),
+        ("FET Charge 2 EVP x 50,00 100,00", CostType.OCEAN_FREIGHT),
+        ("Frais de transition énergétique 100,00", CostType.OCEAN_FREIGHT),
+        ("Mise sur aire sécurisée 230,00", CostType.INSPECTION),
+        ("Sycoscan 355,00", CostType.INSPECTION),
+        ("Déclaration en douane import 145,00", CostType.CUSTOMS_BROKERAGE),
+        ("Droit antidumping 2 400,00", CostType.CUSTOMS_DUTY),
+        ("Commission avance de fonds 3 % 20,58", CostType.BANK_FEES),
+        ("Traction conteneur 40' aller-retour 1 080,00", CostType.DRAYAGE),
+        ("Surcharge gazole 8,40 % 90,72", CostType.DRAYAGE),
+        ("Attente au déchargement 93,00", CostType.DRAYAGE),
+        ("Attente visite scanner 93,00", CostType.INSPECTION),
     ],
 )
 def test_the_words_french_forwarder_invoices_actually_use(line: str, expected: CostType) -> None:
@@ -881,6 +902,69 @@ def test_an_acronym_is_a_word_and_not_a_run_of_letters() -> None:
     assert cost_type_of("Valeur CAF déclarée 12 500,00") is None
     assert cost_type_of("Dépenses avancées pour votre compte 240,00") is None
     assert cost_type_of("Port1 quai nord 40,00") is None
+    assert cost_type_of("Ets Martin, prestation du 12 40,00") is None
+    assert cost_type_of("Extraction de données 40,00") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "day"),
+    [
+        ("Due date: 24/12/2026\nInvoice date: 24/11/2026", date(2026, 11, 24)),
+        ("24/11/2026\nShipment date: 01/10/2026", date(2026, 11, 24)),
+        ("Avoir du 24/11/2026\nAvoir sur facture FA-0400 du 12/10/2026", date(2026, 11, 24)),
+        ("12 MARSEILLE 2026\n2 déclarations 2026\n24 nov. 2026", date(2026, 11, 24)),
+        ("Arrivée 20/11/2026\nDate d'échéance : 24/12/2026\nDate : 24/11/2026", date(2026, 11, 24)),
+        ("Tél. 01.10.22.33.44\n24/11/26", date(2026, 11, 24)),
+        ("Dossier 26-09-0412", None),
+    ],
+)
+def test_the_invoice_is_dated_by_its_own_label(text: str, day: date | None) -> None:
+    from app.adapters.extraction.regex_extractor import find_date
+
+    assert find_date(text) == day
+
+
+def test_a_currency_column_makes_the_invoice_and_a_quoted_price_does_not() -> None:
+    dollars = [
+        "Description Currency Qty Unit price Amount",
+        "Ocean freight USD 1 2,450.00 2,450.00",
+        "THC USD 1 250.00 250.00",
+        "Subtotal 2,700.00",
+        "VAT 0.00",
+        "Total due 2,700.00",
+    ]
+    assert document_currency(dollars, [ln.upper() for ln in dollars])[0] == "USD"
+    euros = ["Fret maritime USD 3 337,00 / 1,1186 2 983,19", "THC 228,00", "Camionnage 1 080,00"]
+    assert document_currency(euros, [ln.upper() for ln in euros])[0] is None
+
+
+def test_what_is_left_to_pay_is_the_total_only_when_nothing_was_paid_before() -> None:
+    assert left_to_pay(["RESTE À PAYER 173,60"]) == Decimal("173.60")
+    assert left_to_pay(["ACOMPTE VERSÉ 100,00", "RESTE À PAYER 173,60"]) is None
+    assert left_to_pay(["MONTANT DU FRET 2 450,00", "THC 250,00"]) is None
+
+
+def test_a_size_beside_the_wording_is_not_a_figure() -> None:
+    row = read_row(["Camionnage Le Havre", "40'", "1 080,00", "20,00"], (1, 2))
+    assert row is not None and row.amount == Decimal("1080.00")
+
+
+@pytest.mark.parametrize(
+    ("cells", "number"),
+    [
+        (["Numéro : TB26-11-0847"], "TB26-11-0847"),
+        (["TRANSIT", "N° : FA 26"], None),  # not one number
+        (["Numéro : 24/11/2026"], None),  # a date
+        (["N° client : C00412"], None),
+        (["N° TVA : FR28451234567"], None),
+        (["N° : 0140506070"], None),  # a telephone
+    ],
+)
+def test_the_number_alone_in_its_cell_is_the_invoice_s(cells: list[str], number: str | None) -> None:
+    from app.adapters.extraction.regex_extractor import RegexExtractor
+
+    rows = ["   ".join(cells), "LIBELLÉ   MONTANT EUR", "THC LE HAVRE   228,00", "N° : 1234567"]
+    assert RegexExtractor._number_cell(rows) == number
 
 
 def test_a_reading_with_no_total_to_check_against_says_it_is_unverified(

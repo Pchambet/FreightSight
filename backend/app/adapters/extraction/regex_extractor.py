@@ -15,8 +15,9 @@ import logging
 import re
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal, InvalidOperation
+from itertools import pairwise
 
 from app.domain.invoices.ports import (
     ExtractedLine,
@@ -29,11 +30,13 @@ from app.domain.models import CostType
 
 logger = logging.getLogger(__name__)
 
-CONTAINER_RE = re.compile(r"\b([A-Z]{4})[ -]?(\d{7})\b")
+#: Four letters and seven figures, the last one often set apart: MSCU1234567, « MSCU 123456-7 ».
+CONTAINER_RE = re.compile(r"\b([A-Z]{4})[ .-]?(\d{6})[ .-]?(\d)\b")
 BL_RE = re.compile(r"\b(?:B/?L|BILL OF LADING|CONNAISSEMENT)[\s:n°#]*([A-Z0-9]{6,20})\b", re.IGNORECASE)
 PO_RE = re.compile(r"\b(?:PO|P\.O\.|COMMANDE)[\s:n°#-]*([A-Z0-9][A-Z0-9-]{3,20})\b", re.IGNORECASE)
 INVOICE_NO_RE = re.compile(
-    r"(?:FACTURE|INVOICE|AVOIR|CREDIT\s+NOTE|NOTE\s+DE\s+CR[EÉ]DIT)\s*(?P<label>N[°ºo]\.?|NO\.?|NUMBER|#)?\s*[:.]?\s*"
+    r"(?:FACTURE|INVOICE|AVOIR|CREDIT\s+NOTE|NOTE\s+DE\s+CR[EÉ]DIT)"
+    r"\s*(?P<label>N[°ºo]\.?|NUM[EÉ]RO|NO\.?|NUMBER|#)?\s*[:.]?\s*"
     # A number has a digit in it: « avoir confirmation de… » is a sentence, not a credit note.
     r"(?=[A-Z0-9/-]*\d)(?P<number>[A-Z0-9][A-Z0-9/-]{3,24})",
     re.IGNORECASE,
@@ -41,6 +44,20 @@ INVOICE_NO_RE = re.compile(
 #: « N° facture », « Numéro de la facture »: the label of a number written before the word, not after it.
 _LABEL_BEFORE_RE = re.compile(
     r"\b(?:N[°ºo]\.?|NO\.?|NUM[EÉ]RO|NUMBER)\s*(?:DE\s+(?:LA\s+)?|OF\s+)?\W*\Z", re.IGNORECASE
+)
+#: « Numéro : TB26-11-0847 », alone in its cell under the word « FACTURE »: how most billing programs
+#: draw the head of the page. Only the number: « N° de TVA : … », « N° client : … » name something else.
+_NUMBER_CELL_RE = re.compile(
+    r"^(?:NUM[EÉ]RO|N[°ºo]|NO\.?|NUMBER)\s*[:.]?\s*(?!0\d{9}$)"  # ten figures from 0: a telephone
+    r"(?=[A-Z0-9/-]*\d)(?P<number>[A-Z0-9][A-Z0-9/-]{3,24})$",
+    re.IGNORECASE,
+)
+#: « Numéro | Date | Code client », over the three values.
+_NUMBER_HEADING_RE = re.compile(
+    r"^(?:NUM[EÉ]RO|N[°ºo])\s*(?:(?:DE\s+(?:LA\s+)?)?(?:FACTURE|PI[EÈ]CE|DOCUMENT))?"
+    r"(?:\s*/\s*INVOICE NO\.?)?$"
+    r"|^INVOICE\s+(?:NO\.?|NUMBER)$",
+    re.IGNORECASE,
 )
 #: What an invoice says, on the same line, before the number of another one it cancels or replaces.
 _OTHER_INVOICE_RE = re.compile(r"\b(?:REMPLACE|ANNULE|REPLACES|CANCELS|AVOIR\s+SUR)\b", re.IGNORECASE)
@@ -68,9 +85,44 @@ def _is_a_date(text: str) -> bool:
     return _MONTH_NAME_DATE_RE.match(text) is not None
 
 
-# French invoices group thousands with a space, often a non-breaking one.
-DATE_RE = re.compile(r"\b(\d{2})[/.-](\d{2})[/.-](\d{4})\b|\b(\d{4})-(\d{2})-(\d{2})\b")
-AMOUNT_RE = re.compile(r"(?<![\d.,])\d{1,3}(?:[\u00a0 .,]\d{3})*(?:[.,]\d{1,2})?(?![\d])")
+MONTHS = {
+    name: number
+    for number, names in enumerate(
+        (
+            "JANVIER JANUARY JANV JAN", "FÉVRIER FEVRIER FEBRUARY FÉVR FEVR FÉV FEV FEB", "MARS MARCH MAR",
+            "AVRIL APRIL AVR APR", "MAI MAY", "JUIN JUNE JUN", "JUILLET JULY JUIL JUL",
+            "AOÛT AOUT AUGUST AUG",
+            "SEPTEMBRE SEPTEMBER SEPT SEP", "OCTOBRE OCTOBER OCT", "NOVEMBRE NOVEMBER NOV",
+            "DÉCEMBRE DECEMBRE DECEMBER DÉC DEC",
+        ),
+        start=1,
+    )
+    for name in names.split()
+}  # fmt: skip
+_MONTH = rf"(?P<{{}}>{'|'.join(MONTHS)})\.?"
+#: The ways an invoice writes a day: 24/11/2026, 2026-11-24, « 24 novembre 2026 », 24-NOV-2026,
+#: « November 24, 2026 ».
+DATE_RE = re.compile(
+    r"\b(?P<d1>\d{1,2})[/.-](?P<m1>\d{1,2})[/.-](?P<y1>\d{4})\b"
+    r"|\b(?P<y2>\d{4})-(?P<m2>\d{2})-(?P<d2>\d{2})\b"
+    rf"|\b(?P<d3>\d{{1,2}})(?:ER|ST|ND|RD|TH)?[ -]{_MONTH.format('m3')}[ -](?P<y3>\d{{4}})\b"
+    rf"|\b{_MONTH.format('m4')} (?P<d4>\d{{1,2}})(?:ST|ND|RD|TH)?,? (?P<y4>\d{{4}})\b",
+    re.IGNORECASE,
+)
+#: 24/11/26: read only when no date carries its century, and never inside a phone number.
+SHORT_DATE_RE = re.compile(
+    r"(?<![\d/.-])(?P<d>\d{2})(?P<sep>[/.-])(?P<m>\d{2})(?P=sep)(?P<y>\d{2})(?!\d|[/.-]\d)"
+)
+#: What names the day of the invoice, just before it and alone in its cell: « Date : », « Date de facture »,
+#: « Émise le ». A due date, a shipment date or the date of another invoice may well be printed first.
+INVOICE_DATE_LABEL_RE = re.compile(
+    r"(?:^|\s{2})(?:(?:(?:INVOICE|ISSUE)\s+)?DATE(?:\s+(?:DE\s+(?:LA\s+)?)?(?:FACTURE|FACTURATION)"
+    r"|\s+D['’][EÉ]MISSION)?|[EÉ]MISE?\s+LE)\s*:?\s*\Z",  # noqa: RUF001
+    re.IGNORECASE,
+)
+# French invoices group thousands with a space, often a non-breaking one; many programs with nothing at
+# all, and then the cents tell money from a reference.
+AMOUNT_RE = re.compile(r"(?<![\d.,])(?:\d{4,9}[.,]\d{2}|\d{1,3}(?:[\u00a0 .,]\d{3})*(?:[.,]\d{1,2})?)(?!\d)")
 CURRENCY_RE = re.compile(r"\b(EUR|USD|GBP|CNY|CHF)\b|([€$£])")
 CURRENCY_SYMBOLS = {"€": "EUR", "$": "USD", "£": "GBP"}
 #: What an invoice puts after the amount in the last column, and nothing else.
@@ -89,11 +141,21 @@ TOTAL_WORDS = (
     "TOTAL TTC", "TOTAL À PAYER", "TOTAL A PAYER", "NET À PAYER", "NET A PAYER", "MONTANT TTC",
     "MONTANT TOTAL", "TOTAL DUE", "AMOUNT DUE", "TOTAL",
 )  # fmt: skip
+#: The amount left to pay, on a row that says nothing else. It is the total only when nothing was paid
+#: before, so a page naming a deposit has none.
+LEFT_TO_PAY_RE = re.compile(
+    r"^(?:MONTANT\s+D[UÛ]|(?:MONTANT\s+|RESTE\s+|SOLDE\s+)?[AÀ]\s+PAYER|NET\s+[AÀ]\s+R[EÉ]GLER|BALANCE\s+DUE)"
+    r"\s*:?\s*(?:EUR|USD|€|\$)?\s*[\d-]"
+)
+DEPOSIT_RE = re.compile(r"\bACOMPTE|\bPROVISION|\bD[EÉ]J[AÀ]\s+(?:VERS|PAY|R[EÉ]GL)|\bDEPOSIT\b")
 VAT_WORDS = ("TVA", "VAT", "T.V.A")
 #: « TVA FR12812345678 » is the supplier's registration number, not an amount of tax. Same for a
 #: line that only states the taxable base.
 VAT_NUMBER_RE = re.compile(r"\bTVA\s*[A-Z]{2}\s*\d{6,}|\bVAT\s*(?:NO|NUMBER|N[°º])", re.IGNORECASE)
-SUBTOTAL_WORDS = ("TOTAL HT", "MONTANT HT", "BASE HT", "NET HT", "SOUS-TOTAL", "SUBTOTAL", "TOTAL EXCL")
+SUBTOTAL_WORDS = (
+    "TOTAL HT", "MONTANT HT", "BASE HT", "NET HT", "TOTAL H.T", "MONTANT H.T", "NET H.T", "HORS TAXE",
+    "NET COMMERCIAL", "SOUS-TOTAL", "SUBTOTAL", "TOTAL EXCL",
+)  # fmt: skip
 
 #: Words that name a charge, in the two languages the customers' invoices come in.
 COST_KEYWORDS: tuple[tuple[str, CostType], ...] = (
@@ -115,6 +177,9 @@ COST_KEYWORDS: tuple[tuple[str, CostType], ...] = (
     ("DRAYAGE", CostType.DRAYAGE),
     ("LIVRAISON", CostType.DRAYAGE),
     ("TRUCKING", CostType.DRAYAGE),
+    # The diesel a haulier's price is indexed on.
+    ("GAZOLE", CostType.DRAYAGE),
+    ("GASOIL", CostType.DRAYAGE),
     # Swapping a box between two trucks is a haulage operation, billed by the haulier.
     ("ECHANGE DE CONTENEUR", CostType.DRAYAGE),
     ("ÉCHANGE DE CONTENEUR", CostType.DRAYAGE),
@@ -123,20 +188,37 @@ COST_KEYWORDS: tuple[tuple[str, CostType], ...] = (
     ("FRET MARITIME", CostType.OCEAN_FREIGHT),
     ("OCEAN FREIGHT", CostType.OCEAN_FREIGHT),
     ("SEA FREIGHT", CostType.OCEAN_FREIGHT),
+    # The carriers' share of the European carbon price, a surcharge on the voyage.
+    ("TRANSITION ENERGETIQUE", CostType.OCEAN_FREIGHT),
+    ("TRANSITION ÉNERGÉTIQUE", CostType.OCEAN_FREIGHT),
     ("FRET", CostType.OCEAN_FREIGHT),
     ("FREIGHT", CostType.OCEAN_FREIGHT),
     ("ASSURANCE", CostType.INSURANCE),
     ("INSURANCE", CostType.INSURANCE),
+    ("ANTIDUMPING", CostType.CUSTOMS_DUTY),
+    ("ANTI-DUMPING", CostType.CUSTOMS_DUTY),
+    ("DROITS COMPENSATEURS", CostType.CUSTOMS_DUTY),
     ("DROITS DE DOUANE", CostType.CUSTOMS_DUTY),
     ("CUSTOMS DUTY", CostType.CUSTOMS_DUTY),
     ("DEDOUANEMENT", CostType.CUSTOMS_BROKERAGE),
     ("DÉDOUANEMENT", CostType.CUSTOMS_BROKERAGE),
     ("CUSTOMS CLEARANCE", CostType.CUSTOMS_BROKERAGE),
     ("HONORAIRES DOUANE", CostType.CUSTOMS_BROKERAGE),
+    ("DECLARATION EN DOUANE", CostType.CUSTOMS_BROKERAGE),
+    ("DÉCLARATION EN DOUANE", CostType.CUSTOMS_BROKERAGE),
+    # Each tariff heading past the first is declared, and billed, apart.
+    ("POSITION TARIFAIRE", CostType.CUSTOMS_BROKERAGE),
+    ("ARTICLE SUPPL", CostType.CUSTOMS_BROKERAGE),
+    # The duty is paid to customs before the customer pays the forwarder: this is the price of the wait.
+    ("AVANCE DE FONDS", CostType.BANK_FEES),
+    ("AVANCE DE TRESORERIE", CostType.BANK_FEES),
+    ("AVANCE DE TRÉSORERIE", CostType.BANK_FEES),
     # The customs agent's own fee, as his invoice names it — « honoraires d'agréé en douane », HAD.
     ("HONORAIRES D'AGREE", CostType.CUSTOMS_BROKERAGE),
     ("HONORAIRES D'AGRÉÉ", CostType.CUSTOMS_BROKERAGE),
     ("FRAIS DE DOSSIER", CostType.BL_FEE),
+    # « Frais fixes BL », on the carriers' French tariffs: one amount a bill of lading.
+    ("FRAIS FIXES", CostType.BL_FEE),
     ("BL FEE", CostType.BL_FEE),
     ("B/L", CostType.BL_FEE),
     ("BILL OF LADING", CostType.BL_FEE),
@@ -158,6 +240,10 @@ COST_KEYWORDS: tuple[tuple[str, CostType], ...] = (
     ("VISITE DOUANIERE", CostType.INSPECTION),
     ("VISITE DOUANIÈRE", CostType.INSPECTION),
     ("SCANNER", CostType.INSPECTION),
+    ("SYCOSCAN", CostType.INSPECTION),
+    ("VISITE SCAN", CostType.INSPECTION),
+    ("AIRE SECURISEE", CostType.INSPECTION),
+    ("AIRE SÉCURISÉE", CostType.INSPECTION),
     ("SCANNING", CostType.INSPECTION),
     ("FRAIS BANCAIRES", CostType.BANK_FEES),
     ("BANK FEE", CostType.BANK_FEES),
@@ -169,17 +255,23 @@ COST_KEYWORDS: tuple[tuple[str, CostType], ...] = (
 #: « ENS » sits inside « DÉPENSES », « HAD » inside a dozen words. They are matched as whole words.
 #:
 #: The surcharges (BAF, CAF, LSS, PSS, ISPS) are the freight rate cut into pieces by the carrier's
-#: tariff — one voyage, billed in five lines — so they land on OCEAN_FREIGHT, where they are
-#: allocated exactly as the base freight is; the wording keeps the detail for whoever reads it.
+#: tariff — one voyage, billed in five lines, FET being its carbon — so they land on OCEAN_FREIGHT,
+#: where they are allocated exactly as the base freight is; the wording keeps the detail for whoever reads it.
 COST_ACRONYMS: tuple[tuple[str, CostType], ...] = (
     ("BAF", CostType.OCEAN_FREIGHT),
     ("CAF", CostType.OCEAN_FREIGHT),
     ("LSS", CostType.OCEAN_FREIGHT),
     ("PSS", CostType.OCEAN_FREIGHT),
     ("ISPS", CostType.OCEAN_FREIGHT),
+    ("FET", CostType.OCEAN_FREIGHT),
+    # What the carrier takes for checking the empty box: billed at the port, box by box, like the THC.
+    ("CRC", CostType.THC),
     ("ENS", CostType.CUSTOMS_BROKERAGE),
     ("T1", CostType.CUSTOMS_BROKERAGE),
     ("HAD", CostType.CUSTOMS_BROKERAGE),
+    # A haulier's own words for the run and for the hours at the dock: « extraction » is no traction.
+    ("TRACTION", CostType.DRAYAGE),
+    ("ATTENTE", CostType.DRAYAGE),
 )
 ACRONYM_RE = re.compile(rf"(?<![A-Z0-9])({'|'.join(k for k, _ in COST_ACRONYMS)})(?![A-Z0-9])")
 #: « Valeur CAF » is the customs value of the goods — the same three letters as the currency
@@ -377,6 +469,12 @@ def currencies_in(text: str) -> list[str]:
     return seen
 
 
+#: « Montant EUR », « Montant HT (EUR) » over the column of the amounts, or closing the heading row.
+_AMOUNT_IN_RE = re.compile(
+    r"\b(?:MONTANT|AMOUNT)(?:\s+H\.?T\.?)?(?:\s+(?:EN|IN))?\s*\(?(EUR|USD|GBP|CNY|CHF)\)?$"
+)
+
+
 def document_currency(lines: list[str], upper_lines: list[str]) -> tuple[str | None, list[str]]:
     """What the invoice is denominated in, and every currency it mentions.
 
@@ -385,7 +483,9 @@ def document_currency(lines: list[str], upper_lines: list[str]) -> tuple[str | N
     as USD is converted twice — around 8 % of landed cost, silently, with a perfectly valid rate.
 
     So the totals line comes first: that is where a document commits to what it wants to be paid in.
-    Failing that, the currency most of the charge lines carry — a majority of rows beats a sentence.
+    Then the heading of the amounts, « Montant EUR ». Failing both, the currency the rows print beside
+    their amount, and at last the one more than half of them name: « USD 3 337,00 / 1,1186 » on a single
+    row is what a charge in euros was worked out from.
     """
     named = currencies_in("\n".join(lines))
     totals = [
@@ -397,27 +497,57 @@ def document_currency(lines: list[str], upper_lines: list[str]) -> tuple[str | N
         stated = find_currency(raw)
         if stated:
             return stated, named
-    counted = Counter(
-        code for raw in lines if trailing_amount(raw) is not None and (code := find_currency(raw)) is not None
-    )
-    if not counted:
-        return None, named
-    return counted.most_common(1)[0][0], named
+    headed = [match.group(1) for upper in upper_lines if (match := _AMOUNT_IN_RE.search(upper))]
+    if headed:
+        return headed[-1], named
+    charged = [
+        raw
+        for raw, upper in zip(lines, upper_lines, strict=True)
+        if trailing_amount(raw) is not None
+        and not any(word in upper for word in (*TOTAL_WORDS, *SUBTOTAL_WORDS, *VAT_WORDS))
+    ]
+    beside = [raw[max(0, list(AMOUNT_RE.finditer(raw))[-1].start() - 4) :] for raw in charged]
+    for places, enough in ((beside, 1), (charged, len(charged) // 2 + 1)):
+        counted = Counter(code for place in places if (code := find_currency(place)) is not None)
+        if counted and counted.most_common(1)[0][1] >= enough:
+            return counted.most_common(1)[0][0], named
+    return None, named
 
 
 def find_date(text: str) -> date | None:
+    """The day of the invoice: the date its label announces, or else the first one on the page."""
+    first: date | None = None
     for match in DATE_RE.finditer(text):
-        try:
-            if match.group(1):
-                return datetime(  # noqa: DTZ001 - an invoice date has no time zone
-                    int(match.group(3)), int(match.group(2)), int(match.group(1))
-                ).date()
-            return datetime(  # noqa: DTZ001
-                int(match.group(4)), int(match.group(5)), int(match.group(6))
-            ).date()
-        except ValueError:
+        found = _day(match)
+        if found is None:
             continue  # 32/13/2026 and friends
+        if INVOICE_DATE_LABEL_RE.search(text[text.rfind("\n", 0, match.start()) + 1 : match.start()]):
+            return found
+        first = first or found
+    if first is not None:
+        return first
+    for match in SHORT_DATE_RE.finditer(text):
+        found = _calendar_day(f"20{match['y']}", match["m"], match["d"])
+        if found is not None:
+            return found
     return None
+
+
+def _day(match: re.Match[str]) -> date | None:
+    for form in "1234":
+        if match[f"y{form}"]:
+            return _calendar_day(match[f"y{form}"], match[f"m{form}"], match[f"d{form}"])
+    return None  # pragma: no cover - one of the four forms matched
+
+
+def _calendar_day(year: str, month: str, day: str) -> date | None:
+    number = int(month) if month.isdigit() else MONTHS[month.upper()]
+    if not 1990 <= int(year) <= 2100:
+        return None  # « 26-09-0412 » is an invoice number
+    try:
+        return date(int(year), number, int(day))
+    except ValueError:
+        return None
 
 
 def cost_type_of(line: str) -> CostType | None:
@@ -436,7 +566,7 @@ def cost_type_of(line: str) -> CostType | None:
 def containers_in(text: str) -> list[str]:
     seen: list[str] = []
     for match in CONTAINER_RE.finditer(text.upper()):
-        number = f"{match.group(1)}{match.group(2)}"
+        number = "".join(match.groups())
         if number not in seen:
             seen.append(number)
     return seen
@@ -451,15 +581,22 @@ TABLE_HEADINGS = (
 #: Where the table stops: the first row that *begins* with one of these.
 TABLE_END = (
     "TOTAL", "NET A PAYER", "NET À PAYER", "NET HT", "BASE HT", "MONTANT HT", "MONTANT TTC", "MONTANT TVA",
-    "MONTANT A PAYER", "MONTANT À PAYER", "AMOUNT DUE",
+    "MONTANT A PAYER", "MONTANT À PAYER", "MONTANT DÛ", "AMOUNT DUE", "A PAYER", "À PAYER", "RESTE A PAYER",
+    "RESTE À PAYER", "SOLDE A PAYER", "SOLDE À PAYER", "NET A REGLER", "NET À REGLER", "NET À RÉGLER",
+    "NET COMMERCIAL", "NET H.T", "MONTANT H.T",
 )  # fmt: skip
 #: Rows of the table that carry a figure and are not a charge.
 NOT_A_ROW = ("SOUS-TOTAL", "SOUS TOTAL", "SOUS-TOTAUX", "SUBTOTAL", "REPORT", "A REPORTER", "À REPORTER",
              "CARRIED", "BROUGHT FORWARD")  # fmt: skip
 #: A money amount as an invoice table prints it: with its cents. « Page 1 / 2 » ends on a number too.
 WITH_CENTS_RE = re.compile(r"[.,]\d{2}\)?[\s\u00a0]*[-\u2212]?$")
-#: What may follow the amount in its own column: a VAT code (« E », « N », « T2 »), a VAT rate.
-VAT_CODE_RE = re.compile(r"^(?:[A-Z]{1,2}\d?|\d{1,2}(?:[.,]\d{1,2})?\s*%)$")
+#: What stands in a column of its own beside the amount: a VAT code (« E », « N », « T2 », « EXO » for
+#: exempt, « DEB » for money advanced, « oui » for taxed), a VAT rate.
+VAT_CODE_RE = re.compile(
+    r"^(?:[A-Z]{1,2}\d?|[a-z]|OUI|NON|[Oo]ui|[Nn]on|EXO|EXON|DEB|\d{1,2}(?:[.,]\d{1,2})?\s*%)$"
+)
+#: The rates of French VAT, as a column of figures prints them.
+VAT_RATE_RE = re.compile(r"^(?:0|2[.,]10?|5[.,]50?|8[.,]50?|10|20)(?:[.,]00?)?\s*%?$")
 #: A line reference printed before the wording: « P001 », « 0010 », « FRT ».
 LINE_CODE_RE = re.compile(r"^(?:[A-Z]{0,4}\d{1,5}|[A-Z]{2,4})$")
 #: A cell that is a figure and nothing else, with whatever sign or currency it is printed with.
@@ -478,6 +615,20 @@ def heading_row(rows: list[list[str]]) -> int | None:
         if headings >= 2:
             return index
     return None
+
+
+def totals_in_columns(lines: list[str]) -> list[str]:
+    """« Total HT | Total TVA | Total TTC » over its figures, rewritten as one labelled row each. A VAT
+    recap — « Base HT | Taux | TVA » — is not one: it may leave the exempt charges out."""
+    rows = [cells_of(line) for line in lines]
+    labelled: list[str] = []
+    for heading, cells in pairwise(rows):
+        if len(heading) != len(cells) or not all(NUMBER_CELL_RE.match(cell) for cell in cells):
+            continue
+        labelled += [
+            f"{label} {cell}" for label, cell in zip(heading, cells, strict=True) if "TOTAL" in label.upper()
+        ]
+    return labelled
 
 
 @dataclass(frozen=True)
@@ -512,12 +663,16 @@ def amount_position(heading: list[str]) -> tuple[int, int] | None:
     out keeps the order of the columns and not their alignment: the same column ends ten characters
     apart from one row to the next, depending on the width of the wording before it.)
     """
-    over_figures = [
-        cell.upper() for cell in heading if cell.upper().rstrip(" .:%").startswith(NUMERIC_HEADINGS)
-    ]
-    named = [i for i, cell in enumerate(over_figures) if cell.startswith(AMOUNT_HEADINGS)]
+    upper = [cell.upper() for cell in heading]
+    # « HT | TVA 20 % | TTC » name the amounts by themselves; « HT » alone is the end of another heading.
+    bare = ("HT", "TTC") if {"HT", "TTC"} <= set(upper) else ()
+    over_figures = [cell for cell in upper if cell.rstrip(" .:%").startswith((*NUMERIC_HEADINGS, *bare))]
+    named = [i for i, cell in enumerate(over_figures) if cell.startswith((*AMOUNT_HEADINGS, *bare))]
     if not named:
         return None
+    if any("TTC" in over_figures[i] for i in named):
+        # « Montant HT | Montant TTC » on every row: a cost is what is billed before tax.
+        named = [i for i in named if "TTC" not in over_figures[i]] or named
     return len(over_figures) - 1 - named[-1], len(over_figures)
 
 
@@ -572,6 +727,32 @@ def _words(text: str) -> bool:
     return re.search(r"[^\W\d_]{3}", text) is not None
 
 
+def _settle_currency(
+    charges: list[ExtractedLine],
+    currency: str,
+    subtotal: Decimal | None,
+    total: Decimal | None,
+    vat: Decimal | None,
+) -> None:
+    """« Fret maritime USD 3 337,00 / 1,1186 … 2 983,19 »: the row names dollars and is billed in euros.
+
+    The invoice settles it. Charges that reach its own pre-tax total to the cent are in its currency,
+    whatever their wording quotes; read as dollars, that freight would be converted a second time
+    while the arithmetic still held.
+    """
+    net = subtotal if subtotal is not None else total - (vat or 0) if total is not None else None
+    if net is not None and sum((c.decimal() or Decimal(0) for c in charges), Decimal(0)) == net:
+        for charge in charges:
+            charge.currency = currency
+
+
+def left_to_pay(upper_lines: list[str]) -> Decimal | None:
+    if any(DEPOSIT_RE.search(line) for line in upper_lines):
+        return None
+    amounts = [trailing_amount(line) for line in upper_lines if LEFT_TO_PAY_RE.match(line)]
+    return amounts[-1] if amounts else None
+
+
 class RegexExtractor:
     name = "regex"
 
@@ -586,9 +767,14 @@ class RegexExtractor:
 
         stated_currency, named_currencies = document_currency(lines, upper_lines)
         currency = stated_currency or context.base_currency
-        total = self._labelled(lines, upper_lines, TOTAL_WORDS, exclude=SUBTOTAL_WORDS)
-        subtotal = self._labelled(lines, upper_lines, SUBTOTAL_WORDS)
-        vat = self._vat(lines, upper_lines, total, subtotal)
+        # Totals set side by side under their headings come first: a labelled row, further down, wins.
+        summed = [*totals_in_columns(laid_out), *lines]
+        upper_summed = [ln.upper() for ln in summed]
+        total = self._labelled(summed, upper_summed, TOTAL_WORDS, exclude=SUBTOTAL_WORDS)
+        if total is None:
+            total = left_to_pay(upper_lines)
+        subtotal = self._labelled(summed, upper_summed, SUBTOTAL_WORDS)
+        vat = self._vat(summed, upper_summed, total, subtotal)
         invoice_number = None
         passed_a_date = False
         for match in INVOICE_NO_RE.finditer(text):
@@ -605,14 +791,17 @@ class RegexExtractor:
                 continue
             invoice_number = candidate
             break
+        if invoice_number is None:
+            invoice_number = self._number_cell(laid_out)
 
         charges = self._table(laid_out, currency) or self._by_keyword(lines, upper_lines, currency)
+        _settle_currency(charges, currency, subtotal, total, vat)
 
         notes: list[str] = []
         if CREDIT_NOTE_RE.search("\n".join(lines[:HEADER_LINES])):
             notes.append("@credit_note|header")
-        if len(named_currencies) > 1:
-            others = [c for c in named_currencies if c != currency]
+        others = [c for c in named_currencies if c != currency]
+        if others:
             notes.append("|".join(["@currency_guess", currency, *others]))
         if not charges:
             notes.append("No charge line recognised; every amount needs entering by hand.")
@@ -622,7 +811,7 @@ class RegexExtractor:
         return FreightInvoice(
             vendor=vendor,
             invoice_number=invoice_number,
-            invoice_date=find_date(text),
+            invoice_date=find_date("\n".join(laid_out)),
             currency=currency,
             total=f"{total:.2f}" if total is not None else None,
             subtotal=f"{subtotal:.2f}" if subtotal is not None else None,
@@ -634,6 +823,20 @@ class RegexExtractor:
             confidence=0.6 if charges else 0.2,
             notes=notes,
         )
+
+    @staticmethod
+    def _number_cell(laid_out: list[str]) -> str | None:
+        """The number written in a cell of its own, or under its heading, above the table: below it, it
+        is a cheque's or an account's."""
+        rows = [cells_of(line) for line in laid_out]
+        head = rows[: heading_row(rows)]
+        for row, below in zip(head, [*head[1:], []], strict=True):
+            for column, cell in enumerate(row):
+                under = f"N° : {below[column]}" if len(below) == len(row) > 1 else ""
+                match = _NUMBER_CELL_RE.match(under if _NUMBER_HEADING_RE.match(cell) else cell)
+                if match and not _is_a_date(match.group("number")):
+                    return match.group("number")
+        return None
 
     def _table(self, lines: list[str], currency: str) -> list[ExtractedLine]:
         """Every row of the charge table, whether or not its wording is one we know.
@@ -647,7 +850,8 @@ class RegexExtractor:
         """
         rows = [cells_of(line) for line in lines]
         start = heading_row(rows)
-        position = amount_position(rows[start]) if start is not None else None
+        rated = start is not None and rows[start][-1].upper().startswith(VAT_WORDS)
+        position = amount_position(rows[start][:-1] if rated else rows[start]) if start is not None else None
         if start is None:
             # No heading row — sections titled « Débours », « Prestations » and nothing over the
             # columns. The rows are still rows: a wording, a gap, an amount with its cents. What the
@@ -662,8 +866,16 @@ class RegexExtractor:
         carried: str | None = None  # the first line of a wording that runs over two
         for cells in rows[start + 1 :]:
             joined = " ".join(cells)
-            if cells[0].upper().startswith(TABLE_END):
+            # The totals close the table, even set to the right of a VAT recap or of a legal mention. Without
+            # a figure, « Montant HT » is the heading of the next one: demurrage, then detention.
+            if cells[0].upper().startswith(TABLE_END) or (
+                charges
+                and any(cell.upper().startswith(TABLE_END) for cell in cells)
+                and any(NUMBER_CELL_RE.match(cell) for cell in cells)
+            ):
                 break
+            if rated and len(cells) > 2 and VAT_RATE_RE.match(cells[-1]):
+                cells = cells[:-1]  # « Montant HT | TVA »: 20,00 under the last heading is a rate
             row = self._charge(cells, position)
             if row is not None and not _words(row.label) and carried is None:
                 row = None  # a figure next to a code or a unit, and no wording above to complete
@@ -783,8 +995,8 @@ class RegexExtractor:
         """
         found: Decimal | None = None
         for raw, upper in zip(lines, upper_lines, strict=True):
-            if any(word in upper for word in exclude):
-                continue
+            if any(word in upper for word in exclude) or "CAPITAL" in upper:
+                continue  # « SAS au capital de 50 000,00 EUR » is no total, whatever else it says
             if any(word in upper for word in words):
                 amount = trailing_amount(raw)
                 if amount is not None:

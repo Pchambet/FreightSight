@@ -11,6 +11,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import bench_invoices_habits as habits
 import bench_invoices_hard as hard
 from bench_invoices_corpus import Case, Expected, cases
 
@@ -21,6 +22,7 @@ from app.domain.models import CostType
 
 CENT = Decimal("0.01")
 REAL = Path(__file__).parent / "fixtures" / "invoices_real"
+BLIND = Path(__file__).parent / "fixtures" / "invoices_blind"
 
 
 @dataclass
@@ -95,7 +97,8 @@ def score(case: Case) -> Score:
         "containers": set(expected.containers) <= set(invoice.container_numbers),
     }
     holds, _ = arithmetic_holds(invoice)
-    result.flagged = not holds
+    # With no total to compare with, the application says the reading is unverified (`checks.py`).
+    result.flagged = not holds or (invoice.total is None and invoice.subtotal is None)
     return result
 
 
@@ -120,6 +123,29 @@ def real_cases() -> list[Case]:
             Case(pdf.stem, spec.get("family", "facture réelle"), pdf.read_bytes(), expected, ("real",))
         )
     return found
+
+
+def blind_cases() -> list[Case]:
+    """24 invoices of invented companies, drawn on 24 December 2026 by a hand that had not seen the
+    reader: forwarders, carriers, customs brokers, hauliers, a warehouse, each on its own template. What
+    is read of them says how the reader does on an invoice it was not written for."""
+    return [
+        Case(
+            spec["file"],
+            "à l'aveugle",
+            (BLIND / spec["file"]).read_bytes(),
+            Expected(
+                invoice_number=spec["invoice_number"],
+                invoice_date=date.fromisoformat(spec["invoice_date"]),
+                currency=spec["currency"],
+                subtotal=Decimal(spec["subtotal"]) if spec["subtotal"] else None,
+                total=Decimal(spec["total"]),
+                lines=tuple((Decimal(line["amount"]), None) for line in spec["lines"]),
+                containers=tuple(spec["containers"]),
+            ),
+        )
+        for spec in json.loads((BLIND / "expected.json").read_text())
+    ]
 
 
 @dataclass
@@ -165,7 +191,12 @@ class Totals:
 
 def run(selected: list[Case] | None = None) -> tuple[list[Score], Totals, dict[str, Totals]]:
     scores = [
-        score(case) for case in (selected if selected is not None else cases() + hard.cases() + real_cases())
+        score(case)
+        for case in (
+            selected
+            if selected is not None
+            else cases() + hard.cases() + habits.cases() + blind_cases() + real_cases()
+        )
     ]
     overall = Totals()
     by_family: dict[str, Totals] = defaultdict(Totals)

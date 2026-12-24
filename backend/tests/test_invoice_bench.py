@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+import bench_invoices_habits as habits
 import bench_invoices_hard as hard
 from bench_invoices_corpus import cases
-from bench_invoices_scoring import run
+from bench_invoices_scoring import blind_cases, read, run
 
 from app.adapters.extraction.regex_extractor import SPACES, parse_amount, read_row
 
@@ -30,6 +31,21 @@ def test_the_traps_are_read_too_and_none_of_them_silently_wrong() -> None:
     assert [s.case.name for s in scores if s.silent] == []
     assert [s.case.name for s in scores if s.lines_wrong or s.failure] == []
     assert overall.invented_lines == 0
+
+
+def test_the_same_invoice_is_read_however_a_billing_program_writes_it() -> None:
+    scores, _, _ = run(habits.cases())
+    assert [s.case.name for s in scores if s.lines_wrong or s.failure or not all(s.header.values())] == []
+    read_as = {line.currency for case in habits.cases() for line in read(case).lines}
+    assert read_as == {"EUR"}  # dollars quoted on a row do not make it a charge in dollars
+
+
+def test_invoices_the_reader_was_not_written_for_are_never_silently_wrong() -> None:
+    """The honest figure, and it is a low one: 1 invoice of 24 was read whole the first time."""
+    scores, overall, _ = run(blind_cases())
+    assert [s.case.name for s in scores if s.silent] == []
+    assert overall.expected_lines == 204
+    assert overall.found_lines >= 174 and overall.invented_lines <= 20
 
 
 def test_the_figure_under_the_amount_heading_wins_over_the_rightmost_one() -> None:

@@ -73,6 +73,28 @@ What changed in the reader:
    up" cannot be said of a reading that had nothing to compare against. This was the cause of the two
    silent errors on the traps.
 
+## A blind set, 24 December 2026
+
+24 invoices of invented companies were drawn by someone who had not seen the reader: forwarders,
+carriers, customs brokers, hauliers, a warehouse, each on its own template
+(`backend/tests/fixtures/invoices_blind/`).
+
+| | Reader of 23 December | After the fixes it suggested |
+|---|---|---|
+| Invoices read with no error at all | 0 / 24 | 5 / 24 |
+| Lines read | 145 / 204 (71 %) | 174 / 204 (85 %) |
+| Lines invented | 49 | 20 |
+| Wrong without a warning | 0 | 0 |
+
+The figure to remember is the first column: it is what an unknown invoice meets. The second one was
+obtained by looking at the answers. A plain invoice rewritten 32 ways (`bench_invoices_habits.py`) had
+shown why a little earlier: an amount of a thousand or more printed without a space, "2983,19", was
+not seen at all, and a freight quoted in dollars and billed in euros was read as dollars.
+
+The same 24 invoices were read by a small language model, once as PDFs and once as crooked grey scans:
+every line right, 204 of 204, both times. That was a trial by hand, outside this repository, not a
+measure of `llm_extractor.py`, which stays off: turning it on sends invoices to a provider.
+
 ## What these numbers do not say
 
 - **These are not customer invoices.** They are the structures I know of, and I wrote both the corpus

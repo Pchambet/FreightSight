@@ -201,6 +201,44 @@ def totals_without_the_word_total() -> Case:
     )
 
 
+def carrier_tariff_wording() -> Case:
+    """The names MSC and CMA CGM print in their 2026 French tariffs, as a forwarder passes them on: the
+    number alone in its cell under « FACTURE », and a VAT column in letters — EXO, DEB — not in rates."""
+    xs = [(LEFT, "left"), (430.0, "left"), (RIGHT, "right")]
+    head = [("LIBELLÉ", "TVA", "MONTANT EUR")]
+    charges: list[tuple[str, str, str, CostType | None]] = [
+        ("FRET MARITIME CNSHA/FRLEH 1x40HC  USD 3 337,00 / 1,1186", "EXO", "2983.19", F),
+        ("THC LE HAVRE", "EXO", "228.00", T),
+        ("ISPS", "EXO", "24.00", F),
+        ("FRAIS FIXES BL", "EXO", "67.00", CostType.BL_FEE),
+        ("CRC", "EXO", "36.00", T),
+        ("FET CHARGE 2 EVP x 50,00", "EXO", "100.00", F),
+        ("DECLARATION EN DOUANE IMPORT", "20", "145.00", B),
+        ("POSITION TARIFAIRE SUPPLEMENTAIRE x 3", "20", "36.00", B),
+        ("DROITS DE DOUANE - DEBOURS", "DEB", "685.93", H),
+        ("COMMISSION AVANCE DE FONDS 3 %", "20", "20.58", CostType.BANK_FEES),
+    ]
+    rows = [(label, code, amount.replace(".", ",")) for label, code, amount, _ in charges]
+    cells, y = _rows(660, head + rows, xs)
+    cells += [
+        Cell(LEFT, 800, "TRANSIT DU BANC D'ESSAI", 13),
+        Cell(330, 770, "FACTURE", 11),
+        Cell(330, 756, "Numéro : TB26-11-0847"),
+        Cell(330, 742, "Date : 24/11/2026"),
+        Cell(LEFT, 742, "N° client : C00412"),
+        Cell(LEFT, 700, "Conteneur : MSCU4821990 / 40HC / 6 120 kg"),
+        Cell(400, y - 20, "TOTAL HT"),
+        Cell(RIGHT, y - 20, "4 325,70", align="right"),
+        Cell(400, y - 34, "TVA 20 % sur 201,58"),
+        Cell(RIGHT, y - 34, "40,32", align="right"),
+        Cell(400, y - 48, "NET À PAYER EUR"),
+        Cell(RIGHT, y - 48, "4 366,02", align="right"),
+    ]
+    lines = [(amount, cost_type) for _, _, amount, cost_type in charges]
+    expected = _expect("TB26-11-0847", date(2026, 11, 24), lines, vat="40.32")
+    return Case("libellés des tarifs armateurs", "pièges", make_pdf([cells]), expected)
+
+
 def cases() -> list[Case]:
     return [
         vat_rate_after_the_amount(),
@@ -210,4 +248,5 @@ def cases() -> list[Case]:
         vat_row_inside_the_table(),
         import_vat_disbursed(),
         totals_without_the_word_total(),
+        carrier_tariff_wording(),
     ]
