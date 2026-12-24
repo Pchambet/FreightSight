@@ -87,7 +87,7 @@ export default function InvoiceHeaderEditor({
         </div>
         <button type="submit" disabled={!dirty || pending} className={btnSecondary}>{t("save")}</button>
       </form>
-      <p className="mt-2 text-xs text-slate-500 max-w-2xl">{t("hint")}</p>
+      <p className="mt-2 text-sm text-slate-500 max-w-2xl">{t("hint")}</p>
     </details>
   );
 }

@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { Card, btnSecondary, input, label, td, tdRight, th, thRight } from "@/components/layout/AppShell";
+import { btnPrimary, btnSecondary, input, label } from "@/components/layout/AppShell";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
-import { Money } from "@/components/shared/Money";
 import { addRateCard, deleteRateCard, updateRateCard } from "@/features/actions";
 import type { RateCard } from "@/lib/api/client";
 import { COST_TYPES, RATE_BASES, type CostType, type RateBasis } from "@/lib/domain";
@@ -97,72 +96,60 @@ export default function RateCards({ cards, currency }: { cards: RateCard[]; curr
     });
   const amountLabel = (c: RateCard) => (c.basis === "PCT_OF_FOB" ? pct(c.amount, locale) : money(c.amount, c.currency, locale));
 
+  /** « 85,00 € par jour », « 12,00 € par m³ »: what it is a price of, unless it is the whole box. */
+  const per = (c: RateCard) => (c.cost_type === "DEMURRAGE" ? t("per.DAY") : c.scope === "SHIPMENT" && c.basis === "FLAT" ? t("per.SHIPMENT") : c.basis === "FLAT" || c.basis === "PCT_OF_FOB" ? "" : t(`per.${c.basis}`));
+  const cell = "px-3 py-3 first:pl-5 last:pr-5";
+
   return (
     <>
-    {/* No title of its own: the section it sits in already says "Barèmes d'estimation". */}
-    <Card>
-      <p className="px-5 py-3 border-b border-slate-200 text-xs text-slate-500">{t("hint", { demurrage: typeLabel("DEMURRAGE") })}</p>
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="border-b border-slate-200"><tr><th className={th}>{t("costType")}</th><th className={th}>{t("scope")}</th><th className={th}>{t("basis")}</th><th className={thRight}>{t("amount")}</th><th className={th}>{t("hsCode")}</th><th className={th}>{t("notes")}</th><th className={th}></th></tr></thead>
-          <tbody className="divide-y divide-slate-200">
-            {cards.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="px-5 py-6 text-center text-sm text-slate-500">
-                  <p>{t("empty")}</p>
-                  <p className="mt-1">{t("emptyHint")}</p>
-                  <button type="button" onClick={addExamples} disabled={pending} className={`${btnSecondary} mt-3`}>{t("example")}</button>
-                </td>
-              </tr>
-            ) : cards.map((c) => draft?.id === c.id ? (
-              <tr key={c.id} className="bg-slate-50" onKeyDown={onKey}>
-                <td className={td}>{typeLabel(c.cost_type)}</td>
-                <td className={`${td} text-slate-600`}>{scopeLabel(c.scope)}</td>
-                <td className={td}><select aria-label={t("basis")} className={`${input} min-w-32`} value={draft.basis} onChange={(e) => setDraft({ ...draft, basis: e.target.value as RateBasis })}>{RATE_BASES.map((b) => <option key={b} value={b}>{t(`basisLabel.${b}`)}</option>)}</select></td>
-                <td className={td}>
-                  <div className="flex justify-end gap-2">
-                    <input aria-label={t("amount")} autoFocus inputMode="decimal" className={`${input} w-28 text-right tabular-nums`} value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
-                    <input aria-label={t("currency")} maxLength={3} className={`${input} w-16 font-mono uppercase`} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} />
-                  </div>
-                </td>
-                <td className={td}><input aria-label={t("hsCode")} maxLength={12} className={`${input} w-32 font-mono`} value={draft.hs_code} onChange={(e) => setDraft({ ...draft, hs_code: e.target.value })} /></td>
-                <td className={td}><input aria-label={t("notes")} className={`${input} min-w-40 text-xs`} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></td>
-                <td className={tdRight}>
-                  <div className="flex justify-end gap-3">
-                    <button type="button" onClick={save} disabled={pending} className="text-slate-700 hover:text-emerald-700" aria-label={t("save")} title={t("save")}><Check className="w-4 h-4" /></button>
-                    <button type="button" onClick={() => setDraft(null)} disabled={pending} className="text-slate-500 hover:text-slate-900" aria-label={t("cancel")} title={t("cancel")}><X className="w-4 h-4" /></button>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              <tr key={c.id}>
-                <td className={td}>{typeLabel(c.cost_type)}</td>
-                <td className={`${td} text-slate-600`}>{scopeLabel(c.scope)}</td>
-                <td className={`${td} text-slate-600`}>{t(`basisLabel.${c.basis}`)}</td>
-                <td className={tdRight}>{c.basis === "PCT_OF_FOB" ? amountLabel(c) : <Money amount={c.amount} currency={c.currency} />}</td>
-                <td className={`${td} font-mono text-slate-600`}>{c.hs_code ?? "—"}</td>
-                <td className={`${td} text-slate-500 text-xs`}>{c.notes ?? ""}</td>
-                <td className={tdRight}>
-                  <div className="flex justify-end gap-3">
-                    <button type="button" onClick={() => edit(c)} disabled={pending} className="text-slate-500 hover:text-slate-900" aria-label={t("edit")} title={t("edit")}><Pencil className="w-4 h-4" /></button>
-                    <button type="button" onClick={(e) => { lastTriggerRef.current = e.currentTarget; setToDelete(c); }} disabled={pending} className="text-slate-500 hover:text-red-600" aria-label={t("deleteConfirmConfirm")} title={t("deleteConfirmConfirm")}><Trash2 className="w-4 h-4" /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <form ref={formRef} onSubmit={submit} className="p-5 border-t border-slate-200 grid grid-cols-2 md:grid-cols-7 gap-3 items-end">
+    {cards.length ? (
+      <table className="w-full text-base">
+        <tbody className="divide-y divide-slate-100">
+          {cards.map((c) => draft?.id === c.id ? (
+            <tr key={c.id} className="bg-slate-50" onKeyDown={onKey}>
+              <td className={cell}>{typeLabel(c.cost_type)}</td>
+              <td className={cell}>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <input aria-label={t("amount")} autoFocus inputMode="decimal" className={`${input} !w-28 text-right tabular-nums`} value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
+                  <input aria-label={t("currency")} maxLength={3} className={`${input} !w-20 uppercase`} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} />
+                  <select aria-label={t("basis")} className={`${input} !w-auto`} value={draft.basis} onChange={(e) => setDraft({ ...draft, basis: e.target.value as RateBasis })}>{RATE_BASES.map((b) => <option key={b} value={b}>{t(`basisLabel.${b}`)}</option>)}</select>
+                  {c.cost_type === "CUSTOMS_DUTY" || c.hs_code ? <input aria-label={t("hsCode")} placeholder={t("hsCode")} maxLength={12} className={`${input} !w-40`} value={draft.hs_code} onChange={(e) => setDraft({ ...draft, hs_code: e.target.value })} /> : null}
+                </div>
+              </td>
+              <td className={`${cell} w-24`}>
+                <div className="flex justify-end gap-3">
+                  <button type="button" onClick={save} disabled={pending} className="text-slate-700 hover:text-emerald-700" aria-label={t("save")} title={t("save")}><Check className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setDraft(null)} disabled={pending} className="text-slate-500 hover:text-slate-900" aria-label={t("cancel")} title={t("cancel")}><X className="w-4 h-4" /></button>
+                </div>
+              </td>
+            </tr>
+          ) : (
+            <tr key={c.id}>
+              <td className={cell}>{typeLabel(c.cost_type)}{c.hs_code ? <span className="ml-2 text-sm text-slate-500">{c.hs_code}</span> : null}</td>
+              <td className={`${cell} text-right tabular-nums`}><span className="font-medium">{amountLabel(c)}</span>{per(c) ? <span className="text-slate-600"> {per(c)}</span> : null}</td>
+              <td className={`${cell} w-24`}>
+                <div className="flex justify-end gap-3">
+                  <button type="button" onClick={() => edit(c)} disabled={pending} className="text-slate-500 hover:text-slate-900" aria-label={t("edit")} title={t("edit")}><Pencil className="w-4 h-4" /></button>
+                  <button type="button" onClick={(e) => { lastTriggerRef.current = e.currentTarget; setToDelete(c); }} disabled={pending} className="text-slate-500 hover:text-red-600" aria-label={t("deleteConfirmTitle")}><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : <div className="px-5 pt-5"><button type="button" onClick={addExamples} disabled={pending} className={btnSecondary}>{t("example")}</button></div>}
+    <details className={cards.length ? "border-t border-slate-200" : ""}>
+      <summary className="cursor-pointer list-none px-5 py-3.5 text-base font-medium text-blue-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">{t("add")}</summary>
+      <form ref={formRef} onSubmit={submit} className="grid max-w-3xl items-end gap-4 px-5 pb-5 sm:grid-cols-3">
         <div><label className={label} htmlFor="rc-type">{t("costType")}</label><select id="rc-type" name="cost_type" className={input} defaultValue="OCEAN_FREIGHT">{COST_TYPES.map((c) => <option key={c} value={c}>{typeLabel(c)}</option>)}</select></div>
-        <div><label className={label} htmlFor="rc-scope">{t("scope")}</label><select id="rc-scope" name="scope" className={input} defaultValue="CONTAINER"><option value="CONTAINER">{scopeLabel("CONTAINER")}</option><option value="SHIPMENT">{scopeLabel("SHIPMENT")}</option></select></div>
+        <div><label className={label} htmlFor="rc-amount">{t("amount")}</label><input id="rc-amount" name="amount" inputMode="decimal" required className={`${input} text-right tabular-nums`} /></div>
+        <div><label className={label} htmlFor="rc-cur">{t("currency")}</label><input id="rc-cur" name="currency" defaultValue={currency} maxLength={3} className={`${input} uppercase`} /></div>
         <div><label className={label} htmlFor="rc-basis">{t("basis")}</label><select id="rc-basis" name="basis" className={input} defaultValue="FLAT">{RATE_BASES.map((b) => <option key={b} value={b}>{t(`basisLabel.${b}`)}</option>)}</select></div>
-        <div><label className={label} htmlFor="rc-amount">{t("amount")}</label><input id="rc-amount" name="amount" inputMode="decimal" required className={`${input} tabular-nums`} /></div>
-        <div><label className={label} htmlFor="rc-cur">{t("currency")}</label><input id="rc-cur" name="currency" defaultValue={currency} maxLength={3} className={`${input} font-mono uppercase`} /></div>
-        <div><label className={label} htmlFor="rc-hs">{t("hsCode")}</label><input id="rc-hs" name="hs_code" maxLength={12} className={`${input} font-mono`} /></div>
-        <button type="submit" disabled={pending} className={btnSecondary}>{t("add")}</button>
+        <div><label className={label} htmlFor="rc-scope">{t("scope")}</label><select id="rc-scope" name="scope" className={input} defaultValue="CONTAINER"><option value="CONTAINER">{scopeLabel("CONTAINER")}</option><option value="SHIPMENT">{scopeLabel("SHIPMENT")}</option></select></div>
+        <div><label className={label} htmlFor="rc-hs">{t("hsCode")}</label><input id="rc-hs" name="hs_code" maxLength={12} className={input} /></div>
+        <button type="submit" disabled={pending} className={`${btnPrimary} justify-self-start`}>{t("submit")}</button>
       </form>
-    </Card>
+    </details>
     <ConfirmDialog
       returnFocusRef={lastTriggerRef}
       open={toDelete !== null}

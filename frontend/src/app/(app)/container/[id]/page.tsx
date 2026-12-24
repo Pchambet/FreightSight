@@ -3,24 +3,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/ui/AppLink";
-import { FileText, Info, LockKeyhole } from "lucide-react";
+import { FileText, LockKeyhole } from "lucide-react";
+import Notice from "@/components/ui/Notice";
 import { PageHeader, btnPrimary, btnSecondary } from "@/components/layout/AppShell";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import CollapsibleSection, { folds } from "@/components/shared/CollapsibleSection";
 import { ContainerStatus } from "@/components/shared/Badges";
 import AllocationPanel from "@/features/costs/AllocationPanel";
-import CostBreakdown from "@/features/costs/CostBreakdown";
 import UnallocatedWarnings from "@/features/costs/UnallocatedWarnings";
 import FobMissing from "@/features/report/FobMissing";
 import UnitCostHighlight from "@/features/costs/UnitCostHighlight";
-import CostLedger from "@/features/costs/CostLedger";
 import OpenOnHash from "@/components/shared/OpenOnHash";
-import AddCostForm from "@/features/costs/AddCostForm";
+import Fees from "@/features/costs/Fees";
 import LoadsEditor from "@/features/containers/LoadsEditor";
 import TrackingPanel from "@/features/containers/TrackingPanel";
 import TimelinePanel from "@/features/containers/TimelinePanel";
 import AuditTrail from "@/features/audit/AuditTrail";
-import EstimatePanel from "@/features/estimates/EstimatePanel";
 import LandedCostPush from "@/features/erp/LandedCostPush";
 import { api, type EtaHistoryResponse, type LandedCostReport, type LoadResponse, type PurchaseOrderSummary, type Schemas, type TrackingEventResponse } from "@/lib/api/client";
 import { demurrageRelevant } from "@/lib/domain";
@@ -32,11 +30,11 @@ type Params = { params: Promise<{ id: string }> };
 const API_ERROR = "api_error";
 
 /** Read once for the page and its title. */
-const load = cache(async (id: string): Promise<{ container: Schemas["ContainerDetail"]; report: LandedCostReport; loads: LoadResponse[]; pos: PurchaseOrderSummary[]; shipmentRef: string | null; events: TrackingEventResponse[]; etaHistory: EtaHistoryResponse[]; subscription: Schemas["TrackingSubscriptionResponse"] | null; erpConnected: boolean } | null> => {
+const load = cache(async (id: string): Promise<{ container: Schemas["ContainerDetail"]; report: LandedCostReport; loads: LoadResponse[]; pos: PurchaseOrderSummary[]; shipmentRef: string | null; events: TrackingEventResponse[]; etaHistory: EtaHistoryResponse[]; subscription: Schemas["TrackingSubscriptionResponse"] | null; erpConnected: boolean; rates: Schemas["RateCardResponse"][] } | null> => {
   const c = await api.GET("/api/v1/containers/{container_id}", { params: { path: { container_id: id } } });
   if (c.response.status === 404 || c.response.status === 422) return null;
   if (c.error || !c.data) throw new Error(API_ERROR);
-  const [r, l, p, s, ev, eh, sub, erp] = await Promise.all([
+  const [r, l, p, s, ev, eh, sub, erp, cards] = await Promise.all([
     api.GET("/api/v1/landed-costs/containers/{container_id}", { params: { path: { container_id: id } } }),
     api.GET("/api/v1/containers/{container_id}/loads", { params: { path: { container_id: id } } }),
     api.GET("/api/v1/purchase-orders"),
@@ -45,6 +43,7 @@ const load = cache(async (id: string): Promise<{ container: Schemas["ContainerDe
     api.GET("/api/v1/containers/{container_id}/eta-history", { params: { path: { container_id: id } } }),
     api.GET("/api/v1/containers/{container_id}/tracking", { params: { path: { container_id: id } } }),
     api.GET("/api/v1/erp/connection"),
+    api.GET("/api/v1/organization/rate-cards"),
   ]);
   if (r.error || !r.data || l.error || !l.data) throw new Error(API_ERROR);
   return {
@@ -57,6 +56,7 @@ const load = cache(async (id: string): Promise<{ container: Schemas["ContainerDe
     etaHistory: eh.data ?? [],
     subscription: sub.response.status === 200 ? (sub.data ?? null) : null,
     erpConnected: erp.response.status === 200,
+    rates: cards.data ?? [],
   };
 });
 
@@ -71,12 +71,16 @@ export default async function ContainerPage({ params }: Params) {
   const { id: containerId } = await params;
   const data = await load(containerId);
   if (!data) notFound();
-  const { container, report, loads, pos, shipmentRef, events, etaHistory, subscription, erpConnected } = data;
+  const { container, report, loads, pos, shipmentRef, events, etaHistory, subscription, erpConnected, rates } = data;
   const [t, errorCode, tp, ts, tm, locale] = await Promise.all([getTranslations("container"), getTranslations("errors"), getTranslations("periods.container"), getTranslations("sheet"), getTranslations("fobMissing"), getLocale()]);
   // The first order of this box that has no exchange rate: where the missing value is set.
   const unrated = report.lines.find((ln) => ln.fob_missing);
   const cur = report.base_currency;
   const revalidate = `/container/${container.id}`;
+  // A fee the company has a rate for, or the duty its tariff gives, that is not on this box yet. A day of
+  // demurrage has a rate too, and is not a fee one expects.
+  const filed = new Set(report.costs.map((c) => c.cost_type as string));
+  const toEstimate = !filed.has("CUSTOMS_DUTY") || rates.some((r) => !["DEMURRAGE", "DETENTION"].includes(r.cost_type) && !filed.has(r.cost_type));
 
   return (
     <>
@@ -88,8 +92,10 @@ export default async function ContainerPage({ params }: Params) {
         subtitle={
           <span className="flex items-center gap-3 flex-wrap">
             <ContainerStatus container={container} />
+            {container.ata || container.eta ? <span>{t(container.ata ? "ata" : "eta", { date: dateShort(container.ata ?? container.eta, locale) })}</span> : null}
             {container.last_free_day && demurrageRelevant(container) ? <span>{t("lastFreeDay", { date: dateShort(container.last_free_day, locale) })}</span> : null}
             {shipmentRef ? <span>{shipmentRef}</span> : null}
+            {[...new Map(report.lines.map((ln) => [ln.po_id, ln.po_number]))].map(([order, number]) => <Link key={order} href={`/purchase-orders/${order}`} className="text-blue-700 hover:underline">{number}</Link>)}
           </span>
         }
         actions={report.lines.length > 0 ? <Link href={`/container/${container.id}/report`} className={btnSecondary}><FileText className="w-4 h-4 mr-1.5" aria-hidden />{ts("actions.open")}</Link> : null}
@@ -114,25 +120,14 @@ export default async function ContainerPage({ params }: Params) {
       {/* `report.notes`: a rule applied to a cost that WAS allocated (e.g. duty spread on customs
           value for lines with no tariff rate) — kept apart from `warnings` on purpose, since a note
           carries no amount and is never "non ventilé". */}
-      {report.notes?.length ? (
-        <div className="rounded-md border border-slate-200 bg-slate-50 text-slate-700 text-sm px-4 py-3 space-y-1 mb-6">
-          {(report.notes ?? []).map((n) => (
-            <div key={n.cost_id} className="flex gap-2">
-              <Info className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />
-              <span>
-                {errorCode.has(n.code) ? errorCode(n.code) : n.message}
-                {n.load_labels?.length ? <span className="text-slate-500"> {n.load_labels.join(", ")}</span> : null}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : null}
+      {(report.notes ?? []).map((n) => (
+        <Notice key={n.cost_id} className="mb-6">{[errorCode.has(n.code) ? errorCode(n.code) : n.message, n.load_labels?.join(", ")].filter(Boolean).join(" ")}</Notice>
+      ))}
 
-      <FobMissing lines={report.fob_missing_lines} href={unrated ? `/purchase-orders/${unrated.po_id}#taux` : "/purchase-orders"} className="mb-6" />
+      <FobMissing lines={report.fob_missing_lines} orders={[...new Set(report.lines.filter((ln) => ln.fob_missing).map((ln) => ln.po_number))]} href={unrated ? `/purchase-orders/${unrated.po_id}#taux` : "/purchase-orders"} className="mb-6" />
 
       <div className="mb-8 space-y-6">
         <UnitCostHighlight report={report} />
-        <CostBreakdown report={report} />
         {/* What this box still lacks is asked for here, where its figures will be. */}
         {loads.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-5">
@@ -143,48 +138,28 @@ export default async function ContainerPage({ params }: Params) {
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mr-auto text-lg font-medium">{t("noFees")}</h2>
             <Link href="/invoices" className={btnPrimary}>{t("dropInvoice")}</Link>
-            <a href="#ajouter-cout" className={btnSecondary}>{t("sections.addCost")}</a>
           </div>
         ) : null}
+        <Fees report={report} revalidate={revalidate} scope="CONTAINER" targetId={container.id} shipmentId={container.shipment_id} estimate={toEstimate && !container.closed_period && !["DELIVERED", "GATE_IN_EMPTY_RETURN"].includes(container.milestone)} />
       </div>
 
       <div className={folds}>
-        <CollapsibleSection id="ventilation" title={t("sections.allocation")}>
-          <AllocationPanel key={report.costs.map((c) => c.id).join(",")} containerId={container.id} report={report} />
-        </CollapsibleSection>
         <CollapsibleSection id="suivi" title={t("sections.tracking")}>
-          <div className="p-5 space-y-6">
+          <div className="space-y-5 p-5">
             <TrackingPanel container={container} subscription={subscription} />
             <TimelinePanel containerId={container.id} events={events} etaHistory={etaHistory} />
           </div>
         </CollapsibleSection>
-
         {loads.length ? (
           <CollapsibleSection id="chargements" title={t("sections.loads")}>
-            <div className="p-5">
-              <LoadsEditor containerId={container.id} loads={loads} purchaseOrders={pos} />
-            </div>
+            <div className="p-5"><LoadsEditor containerId={container.id} loads={loads} purchaseOrders={pos} /></div>
           </CollapsibleSection>
         ) : null}
-
-        <CollapsibleSection id="ajouter-cout" title={t("sections.addCost")}>
-          <div className="p-5">
-            <AddCostForm scope="CONTAINER" targetId={container.id} shipmentId={container.shipment_id} currency={cur} revalidate={revalidate} />
-          </div>
-        </CollapsibleSection>
-
-        <CollapsibleSection id="estimations" title={t("sections.estimates")}>
-          <div className="p-5"><EstimatePanel report={report} currency={cur} containerId={container.id} /></div>
-        </CollapsibleSection>
-
-        <CollapsibleSection id="journal" title={t("sections.ledger")}>
-          <div className="p-5">
-            <CostLedger report={report} currency={cur} revalidate={revalidate} />
-          </div>
-        </CollapsibleSection>
-        {/* « #journal », « #chargements »: where a preparation item's fix is made, opened on arrival. */}
-        <OpenOnHash />
-
+        {report.costs.length && report.lines.length ? (
+          <CollapsibleSection id="ventilation" title={t("sections.allocation")}>
+            <AllocationPanel key={report.costs.map((c) => c.id).join(",")} containerId={container.id} report={report} />
+          </CollapsibleSection>
+        ) : null}
         {erpConnected ? (
           <CollapsibleSection title={t("sections.erp")}>
             <div className="p-5">
@@ -192,12 +167,11 @@ export default async function ContainerPage({ params }: Params) {
             </div>
           </CollapsibleSection>
         ) : null}
-
         <CollapsibleSection title={t("sections.audit")}>
-          <div className="p-5">
-            <AuditTrail entityType="container" entityId={container.id} />
-          </div>
+          <AuditTrail entityType="container" entityId={container.id} />
         </CollapsibleSection>
+        {/* « #suivi », « #chargements »: where a preparation item's fix is made, opened on arrival. */}
+        <OpenOnHash />
       </div>
     </>
   );

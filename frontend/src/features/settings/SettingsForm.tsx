@@ -36,7 +36,7 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
   };
 
   return (
-    <form onSubmit={submit} className="max-w-2xl space-y-8">
+    <form onSubmit={submit} className="max-w-2xl space-y-6">
       <fieldset>
         <legend className="sr-only">{t("organization")}</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -46,8 +46,7 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
           </div>
           <div>
             <label className={label} htmlFor="base_currency">{t("baseCurrency")}</label>
-            <input id="base_currency" name="base_currency" defaultValue={org.base_currency} maxLength={3} className={`${input} font-mono uppercase`} />
-            <p className="text-xs text-slate-500 mt-1">{t("baseCurrencyHelp")}</p>
+            <input id="base_currency" name="base_currency" defaultValue={org.base_currency} maxLength={3} className={`${input} uppercase`} />
           </div>
           <div>
             <label className={label} htmlFor="locale">{t("locale")}</label>
@@ -59,7 +58,7 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-3 text-base font-medium">{t("allocation")}</legend>
+        <legend className="sr-only">{t("allocation")}</legend>
         <div className="space-y-3">
           <div>
             <label className={label} htmlFor="default_allocation_method">{t("defaultMethod")}</label>
@@ -70,7 +69,7 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-3 text-base font-medium">{t("freeTime")}</legend>
+        <legend className="sr-only">{t("freeTime")}</legend>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={label} htmlFor="free_days_demurrage">{t("demurrageDays")}</label>
@@ -83,7 +82,7 @@ export default function SettingsForm({ org }: { org: OrganizationResponse }) {
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-3 text-base font-medium">{tt("providerTitle")}</legend>
+        <legend className="sr-only">{tt("providerTitle")}</legend>
         <div className="space-y-2">
           <label className={label} htmlFor="tracking_provider_default">{tt("providerDefault")}</label>
           <select id="tracking_provider_default" name="tracking_provider_default" defaultValue={String((org.settings as Record<string, unknown> | undefined)?.tracking_provider_default ?? "manual")} className={input}>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Form from "next/form";
 import Link from "@/components/ui/AppLink";
 import { getTranslations } from "next-intl/server";
-import { Card, PageHeader, btnSecondary, input, label } from "@/components/layout/AppShell";
+import { Card, PageHeader } from "@/components/layout/AppShell";
+import Breadcrumb from "@/components/shared/Breadcrumb";
+import ActionFilter from "@/features/audit/ActionFilter";
 import { AuditEntries } from "@/features/audit/AuditTrail";
 import { api } from "@/lib/api/client";
 
@@ -27,8 +28,7 @@ const ACTIONS = [
 ];
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ entity_type?: string; entity_id?: string; action?: string; cursor?: string }> }) {
-  const [sp, t, actionLabel] = await Promise.all([searchParams, getTranslations("audit"), getTranslations("domain.auditAction")]);
-  // An empty field of the filter form means every action, not an action named "".
+  const [sp, t, ts, actionLabel] = await Promise.all([searchParams, getTranslations("audit"), getTranslations("settings"), getTranslations("domain.auditAction")]);
   const query = { entity_type: sp.entity_type, entity_id: sp.entity_id, action: sp.action || undefined, cursor: sp.cursor, limit: 50 };
   const res = await api.GET("/api/v1/audit-log", { params: { query } });
   const entries = res.data?.entries ?? [];
@@ -41,23 +41,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title={t("title")} />
-      {/* Some thirty actions are a list to pick from, not a row of chips; the form works without script. */}
-      <Form action="/audit" className="mb-3 flex flex-wrap items-end gap-2">
-        {sp.entity_type ? <input type="hidden" name="entity_type" value={sp.entity_type} /> : null}
-        {sp.entity_id ? <input type="hidden" name="entity_id" value={sp.entity_id} /> : null}
-        <div className="w-full max-w-xs">
-          <label htmlFor="audit-action" className={label}>{t("filterLabel")}</label>
-          <select id="audit-action" name="action" defaultValue={sp.action ?? ""} key={sp.action ?? ""} className={input}>
-            <option value="">{t("filterAll")}</option>
-            {ACTIONS.map((a) => <option key={a} value={a}>{actionLabel(a.replaceAll(".", "_"))}</option>)}
-          </select>
-        </div>
-        <button type="submit" className={btnSecondary}>{t("filterApply")}</button>
-      </Form>
+      <Breadcrumb backHref="/settings" backLabel={ts("title")} />
+      <PageHeader title={t("title")} actions={<ActionFilter value={sp.action ?? ""} keep={Object.fromEntries(Object.entries({ entity_type: sp.entity_type, entity_id: sp.entity_id }).filter((e): e is [string, string] => !!e[1]))} label={t("filterLabel")} options={[["", t("filterAll")], ...ACTIONS.map((a): [string, string] => [a, actionLabel(a.replaceAll(".", "_"))])]} />} />
       <Card>
         <AuditEntries entries={entries} labels={res.data?.labels ?? {}} />
-        {next ? <div className="px-5 py-3 border-t border-slate-200"><Link href={link({ cursor: next })} className="text-sm text-blue-600 hover:underline">{t("next")}</Link></div> : null}
+        {next ? <div className="border-t border-slate-200"><Link href={link({ cursor: next })} className="block px-5 py-3.5 text-base font-medium text-blue-700 hover:bg-slate-50">{t("next")}</Link></div> : null}
       </Card>
     </>
   );

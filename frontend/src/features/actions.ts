@@ -529,62 +529,64 @@ export async function replaceLoads(
 // ---------------------------------------------------------------------------- imports
 
 /**
- * A file dropped on its step: read, and previewed at once when its columns leave nothing to decide
- * (`readsItself`) — the screen then opens on what the import would do, not on a list of columns. The
- * preview's outcome, a refusal included, is kept on the import, which is where the screen reads it.
- * Nothing is written to the books here.
+ * A file dropped: the API says what it is from its columns, and it is previewed at once when they leave
+ * nothing to decide (`readsItself`) — the screen then opens on what the import would do, not on a list
+ * of columns. The preview's outcome, a refusal included, is kept on the import, which is where the
+ * screen reads it. Nothing is written to the books here. Several files dropped together are not
+ * previewed yet (`preview` false): what each would do depends on the ones that go in before it.
  *
  * A file refused because the very same file was already imported (costs: replaying it would count
- * every line twice) — `existingId` is that import, so the screen can open it instead of stopping.
+ * every line twice) — `existingId` is that import, so the screen can point at it instead of stopping.
  */
 export type ImportDropResult = { ok: true; id: string } | { ok: false; error: string; existingId?: string };
 
-export async function dropImport(formData: FormData): Promise<ImportDropResult> {
+export async function dropImport(formData: FormData, preview: boolean): Promise<ImportDropResult> {
   await protectAction();
   const file = formData.get("file");
-  const kind = String(formData.get("kind") ?? "") as ImportKind;
-  if (!(file instanceof File) || file.size === 0) {
-    const t = await getTranslations("importWizard.upload");
-    return { ok: false, error: t("chooseFirst") };
-  }
   const body = new FormData();
-  body.append("kind", kind);
-  body.append("file", file, file.name);
+  if (file instanceof File) body.append("file", file, file.name);
   const { data, error } = await api.POST("/api/v1/imports", {
-    body: body as unknown as { kind: ImportKind; file: string },
+    body: body as unknown as { file: string },
     bodySerializer: (b) => b as unknown as BodyInit,
   });
   if (error || !data) {
-    const t = await getTranslations();
+    const t = await getTranslations("imports.drop");
     const p = error as (Problem & { existing_id?: string }) | undefined;
-    return { ok: false, error: await problemMessage(error, t("importWizard.upload.failed")), existingId: p?.code === "FILE_ALREADY_IMPORTED" ? p.existing_id : undefined };
+    return { ok: false, error: await problemMessage(error, t("failed")), existingId: p?.code === "FILE_ALREADY_IMPORTED" ? p.existing_id : undefined };
   }
-  await previewIfItReadsItself(data);
+  if (preview) await previewIfItReadsItself(data);
   revalidatePath("/imports");
   return { ok: true, id: data.id };
 }
 
 /**
- * A file whose columns leave nothing to decide is previewed as soon as it is in — unless it reads
- * better as another kind than the one it was dropped as: that question comes first, at the columns.
- * The file is in whatever becomes of its preview: one that could not run is run from the columns.
+ * A file whose columns leave nothing to decide is previewed without being asked, with what a person had
+ * already settled about it (`options`). The file is in whatever becomes of its preview: one that could
+ * not run is run from the columns.
  */
 async function previewIfItReadsItself(job: ImportJobResponse): Promise<void> {
-  if (job.reads_like) return;
   const kinds = await api.GET("/api/v1/imports/kinds");
   const info = kinds.data?.find((k) => k.kind === job.kind);
   if (!info || !readsItself(info, job)) return;
-  await api.POST("/api/v1/imports/{import_id}/validate", { params: { path: { import_id: job.id } }, body: { mapping: job.mapping, force_duplicates: false } }).catch(() => null);
+  const settled = job.options as Partial<Schemas["ImportValidateRequest"]>;
+  await api.POST("/api/v1/imports/{import_id}/validate", { params: { path: { import_id: job.id } }, body: { force_duplicates: false, ...settled, mapping: job.mapping } }).catch(() => null);
+}
+
+/** A waiting file taken up again: previewed afresh, since other files may have gone in after it was dropped. */
+export async function previewAgain(importId: string): Promise<void> {
+  await protectAction();
+  const { data } = await api.GET("/api/v1/imports/{import_id}", { params: { path: { import_id: importId } } });
+  if (data) await previewIfItReadsItself(data);
 }
 
 /**
- * A file dropped on the wrong step — a price list on the orders step — read as the kind it is: its
- * columns are mapped afresh, and it is previewed at once when they leave nothing to decide.
+ * A file read as another kind than the one it was taken for: its columns are mapped afresh, and it is
+ * previewed at once when they leave nothing to decide.
  */
 export async function readImportAs(importId: string, kind: ImportKind): Promise<ActionResult<{ id: string }>> {
   await protectAction();
   const { data, error } = await api.POST("/api/v1/imports/{import_id}/kind", { params: { path: { import_id: importId } }, body: { kind } });
-  if (error || !data) return await fail(error, "importWizard.readsLike.failed");
+  if (error || !data) return await fail(error, "importWizard.rereadFailed");
   await previewIfItReadsItself(data);
   revalidatePath("/imports");
   return { ok: true, data: { id: data.id } };

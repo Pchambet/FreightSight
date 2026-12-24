@@ -18,6 +18,18 @@ export function money(amount: string | number | null | undefined, currency: stri
   }).format(value);
 }
 
+/** A total read in a list or in a headline: whole euros. Unit prices, invoices and closings keep their cents. */
+export function moneyWhole(amount: string | number | null | undefined, currency: string, locale: string = DEFAULT_LOCALE): string {
+  if (amount === null || amount === undefined || !Number.isFinite(Number(amount))) return "—";
+  return new Intl.NumberFormat(intl(locale), { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(amount));
+}
+
+/** A landed cost over its purchase price: "1,15". */
+export function ratio(value: string | number | null | undefined, locale: string = DEFAULT_LOCALE): string {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  return new Intl.NumberFormat(intl(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value));
+}
+
 /**
  * Same two decimals as `money` everywhere on screen (the fiche conteneur used to show four, the
  * rapports two, for the same reference). The domain keeps more precision internally

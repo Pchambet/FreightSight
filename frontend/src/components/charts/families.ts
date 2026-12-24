@@ -34,24 +34,6 @@ export const FAMILY_OF: Partial<Record<CostType, CostFamily>> = {
   OTHER: "other",
 };
 
-/** Tailwind classes, spelled out so the compiler sees them. */
-export const FAMILY_FILL: Record<CostFamily, string> = {
-  freight: "fill-viz-freight",
-  port: "fill-viz-port",
-  customs: "fill-viz-customs",
-  delivery: "fill-viz-delivery",
-  dnd: "fill-viz-dnd",
-  other: "fill-viz-other",
-};
-export const FAMILY_BG: Record<CostFamily, string> = {
-  freight: "bg-viz-freight",
-  port: "bg-viz-port",
-  customs: "bg-viz-customs",
-  delivery: "bg-viz-delivery",
-  dnd: "bg-viz-dnd",
-  other: "bg-viz-other",
-};
-
 export type FamilyAmounts = Record<CostFamily, number>;
 
 /**
@@ -68,8 +50,4 @@ export function foldFamilies(byCostType: Record<string, string | number> | null 
     out[FAMILY_OF[type as CostType] ?? "other"] += n;
   }
   return out;
-}
-
-export function familyTotal(a: FamilyAmounts): number {
-  return COST_FAMILIES.reduce((s, f) => s + a[f], 0);
 }

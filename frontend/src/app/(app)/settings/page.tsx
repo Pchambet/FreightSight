@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/AppShell";
 import CollapsibleSection, { folds } from "@/components/shared/CollapsibleSection";
+import Link from "@/components/ui/AppLink";
 import SettingsForm from "@/features/settings/SettingsForm";
 import RateCards from "@/features/settings/RateCards";
 import ServiceStatus from "@/features/settings/ServiceStatus";
@@ -23,30 +25,26 @@ export default async function SettingsPage() {
     getTranslations("settings"),
   ]);
   if (error || !data) throw new Error("api_error");
-  const rateCards = cards.data ?? [];
+  const goes = (href: string, name: string) => <Link href={href} className="flex items-center justify-between px-5 py-4 text-base font-medium text-slate-900 hover:bg-slate-50">{name}<ChevronRight className="h-4 w-4 text-slate-500" aria-hidden /></Link>;
 
   return (
     <>
       <PageHeader title={t("title")} />
       <div className={folds}>
-        <CollapsibleSection id="organization" title={t("sections.organization")} defaultOpen>
-          <div className="p-5">
-            <SettingsForm org={data} />
-          </div>
+        <CollapsibleSection id="organization" title={t("sections.organization")}>
+          <div className="p-5"><SettingsForm org={data} /></div>
         </CollapsibleSection>
         <CollapsibleSection id="rate-cards" title={t("sections.rateCards")}>
-          <div className="p-5">
-            <RateCards cards={rateCards} currency={data.base_currency} />
-          </div>
+          <RateCards cards={cards.data ?? []} currency={data.base_currency} />
         </CollapsibleSection>
         <CollapsibleSection id="erp" title={t("sections.erp")}>
-          <div className="p-5">
-            <ErpConnection connection={erp.response.status === 200 ? (erp.data ?? null) : null} runs={runs.data ?? []} />
-          </div>
+          <div className="p-5"><ErpConnection connection={erp.response.status === 200 ? (erp.data ?? null) : null} runs={runs.data ?? []} /></div>
         </CollapsibleSection>
+        {goes("/imports", t("sections.imports"))}
+        {goes("/audit", t("sections.audit"))}
         {service.data ? (
-          <CollapsibleSection id="service" title={t("sections.service")} defaultOpen={service.data.checks.some((c) => c.state === "degraded")}>
-            <ServiceStatus checks={service.data.checks} checkedAt={service.data.checked_at} />
+          <CollapsibleSection id="service" title={t("sections.service")}>
+            <ServiceStatus checks={service.data.checks} />
           </CollapsibleSection>
         ) : null}
       </div>

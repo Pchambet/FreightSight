@@ -140,7 +140,7 @@ export default function LandedCostPush({ containerId, currency, embedded = false
                     </OdooLink>
                   </span>
                 ) : null}
-                <span className="block text-xs text-emerald-700 mt-0.5">{t("draftReminder")}</span>
+                <span className="block text-sm text-emerald-700 mt-0.5">{t("draftReminder")}</span>
               </span>
             </div>
           ) : null}
@@ -175,9 +175,9 @@ export default function LandedCostPush({ containerId, currency, embedded = false
                     <div className="flex items-center justify-between gap-3">
                       <span className={c.pushed_as ? "" : "text-slate-800"}>
                         {c.label}
-                        {c.pushed_as ? <span className="ml-2 inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-xs"><CheckCircle2 className="w-3 h-3 mr-1" />{t("pushedAs", { name: c.pushed_as })}</span> : null}
+                        {c.pushed_as ? <span className="ml-2 inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-sm"><CheckCircle2 className="w-3 h-3 mr-1" />{t("pushedAs", { name: c.pushed_as })}</span> : null}
                         {c.by_hand ? (
-                          <span className="mt-1 flex items-start text-xs text-amber-900">
+                          <span className="mt-1 flex items-start text-sm text-amber-900">
                             <AlertTriangle className="w-3.5 h-3.5 mr-1 mt-px shrink-0 text-amber-600" aria-hidden />
                             <span>
                               {t("byHand", { existing: c.by_hand.existing, held: money(c.by_hand.held, currency, locale), difference: signed(c.by_hand.difference) })}{" "}
@@ -193,7 +193,7 @@ export default function LandedCostPush({ containerId, currency, embedded = false
                     {open && c.lines.length ? (
                       <ul className="mt-1 space-y-0.5">
                         {c.lines.map((l) => (
-                          <li key={l.move_id} className="flex items-center justify-between text-xs text-slate-500 pl-3">
+                          <li key={l.move_id} className="flex items-center justify-between text-sm text-slate-500 pl-3">
                             <span>{l.sku ? <span className="font-mono text-slate-600">{l.sku}</span> : null} {l.product_name} <span className="text-slate-500">× {l.quantity}</span></span>
                             <span className="tabular-nums"><Money amount={l.amount} currency={currency} /></span>
                           </li>
@@ -203,7 +203,7 @@ export default function LandedCostPush({ containerId, currency, embedded = false
                   </li>
                 ))}
               </ul>
-              <button type="button" onClick={() => setOpen((v) => !v)} className="w-full text-left text-xs text-slate-500 hover:text-slate-700 px-3 py-1.5 border-t border-slate-100">
+              <button type="button" onClick={() => setOpen((v) => !v)} className="w-full text-left text-sm text-slate-500 hover:text-slate-700 px-3 py-1.5 border-t border-slate-100">
                 {open ? t("hideLines") : t("showLines")}
               </button>
             </div>
@@ -214,12 +214,12 @@ export default function LandedCostPush({ containerId, currency, embedded = false
               {pending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}{t("push")}
             </button>
             <button type="button" onClick={load} disabled={pending} className={btnSecondary}><RefreshCw className="w-4 h-4 mr-2" />{t("refresh")}</button>
-            <span className="text-xs text-slate-500">{t("draftReminder")}</span>
+            <span className="text-sm text-slate-500">{t("draftReminder")}</span>
           </div>
 
           {pushes.length > 0 ? (
             <div className="pt-3 border-t border-slate-100">
-              <div className="flex items-center text-xs text-slate-500 mb-2"><History className="w-3.5 h-3.5 mr-1.5" />{tp("title")}</div>
+              <div className="flex items-center text-sm text-slate-500 mb-2"><History className="w-3.5 h-3.5 mr-1.5" />{tp("title")}</div>
               <ul className="space-y-2">
                 {pushes.map((p) => (
                   <li key={p.id} className={`text-sm ${p.forgotten_at ? "text-slate-500" : "text-slate-700"}`}>
@@ -231,19 +231,19 @@ export default function LandedCostPush({ containerId, currency, embedded = false
                       ) : (
                         <span className={`font-medium ${p.forgotten_at ? "line-through" : ""}`}>{p.odoo_name ?? `#${p.odoo_id}`}</span>
                       )}
-                      <span className="text-xs">{tp("costCount", { count: p.cost_ids.length })} · {tp("created", { date: dateTimeShort(p.created_at, locale) })}{p.adopted ? ` · ${tp("adopted")}` : ""}</span>
+                      <span className="text-sm">{tp("costCount", { count: p.cost_ids.length })} · {tp("created", { date: dateTimeShort(p.created_at, locale) })}{p.adopted ? ` · ${tp("adopted")}` : ""}</span>
                       {p.forgotten_at ? (
-                        <span className="text-xs">{tp("forgotten", { date: dateTimeShort(p.forgotten_at, locale) })}{p.forgotten_reason ? ` · ${tp("forgottenReason", { reason: p.forgotten_reason })}` : ""}</span>
+                        <span className="text-sm">{tp("forgotten", { date: dateTimeShort(p.forgotten_at, locale) })}{p.forgotten_reason ? ` · ${tp("forgottenReason", { reason: p.forgotten_reason })}` : ""}</span>
                       ) : forgetting?.id !== p.id ? (
-                        <button type="button" onClick={() => setForgetting({ id: p.id, reason: "" })} disabled={pending} className="inline-flex items-center text-xs text-slate-500 hover:text-slate-800 underline underline-offset-2" title={tp("forgetHint")}>
+                        <button type="button" onClick={() => setForgetting({ id: p.id, reason: "" })} disabled={pending} className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 underline underline-offset-2" title={tp("forgetHint")}>
                           <Undo2 className="w-3.5 h-3.5 mr-1" />{tp("forget")}
                         </button>
                       ) : null}
                     </div>
                     {forgetting?.id === p.id ? (
                       <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 p-3 space-y-2">
-                        <p className="text-xs text-slate-600">{tp("forgetHint")}</p>
-                        <label className="block text-xs text-slate-600">
+                        <p className="text-sm text-slate-600">{tp("forgetHint")}</p>
+                        <label className="block text-sm text-slate-600">
                           {tp("reasonLabel")}
                           <input type="text" value={forgetting.reason} onChange={(e) => setForgetting({ id: p.id, reason: e.target.value })} placeholder={tp("reasonPlaceholder")} className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900" />
                         </label>

@@ -25,7 +25,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
       <RecordIt open={open} usual={typeof said === "string" ? decimalDisplay(said, locale) : ""} title={<h1 className="font-display text-3xl leading-tight text-balance sm:text-4xl">{t("title")}</h1>}>
         <p className="text-base text-slate-700">
           {t.rich("other", {
-            import: (chunks) => <Link href="/imports/new" className={textLink}>{chunks}</Link>,
+            import: (chunks) => <Link href="/imports" className={textLink}>{chunks}</Link>,
             erp: (chunks) => <Link href="/settings#erp" className={textLink}>{chunks}</Link>,
           })}
         </p>

@@ -1,5 +1,6 @@
 import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
+import Estimated from "@/components/shared/Estimated";
 import { FobMissingLine } from "@/features/report/FobMissing";
 import { WithoutChargeLine } from "@/features/report/WithoutCharge";
 import { skuHref } from "@/features/skus/href";
@@ -12,6 +13,8 @@ const cents = (amount: number) => Math.round(amount * 100);
 export default async function UnitCostHighlight({ report }: { report: LandedCostReport }) {
   const [t, locale] = await Promise.all([getTranslations("unitCostHighlight"), getLocale()]);
   if (report.lines.length === 0) return null;
+  // With one order, its missing rate is said once, above.
+  const orders = new Set(report.lines.map((ln) => ln.po_id)).size;
   const say = (n: number | null) => money(n, report.base_currency, locale);
 
   return (
@@ -34,14 +37,14 @@ export default async function UnitCostHighlight({ report }: { report: LandedCost
             const cost = ln.without_charge || ln.unit_landed_cost === null ? null : Number(ln.unit_landed_cost);
             const name = ln.description || ln.sku || "—";
             return (
-              <tr key={ln.load_id} className="h-14 hover:bg-slate-50">
+              <tr key={ln.load_id} className="h-13 hover:bg-slate-50">
                 <td className="py-2 pl-5 pr-3 font-medium text-slate-900 [overflow-wrap:anywhere]">{ln.sku ? <Link href={skuHref(ln.sku)} className="hover:text-blue-700">{name}</Link> : name}</td>
                 <td className="hidden px-3 text-right tabular-nums text-slate-600 sm:table-cell">{qty(ln.quantity, locale)}</td>
                 <td className="hidden px-3 text-right tabular-nums text-slate-600 sm:table-cell">{say(bought)}</td>
                 <td className="hidden px-3 text-right tabular-nums text-slate-600 sm:table-cell">{bought === null || cost === null ? "—" : say((cents(cost) - cents(bought)) / 100)}</td>
                 <td className="py-2 pl-3 pr-5 text-right font-semibold tabular-nums text-slate-900">
-                  {cost !== null && Number(ln.estimated) > 0 ? <span title={t("estimated")}>≈ <span className="sr-only">{t("estimated")}</span></span> : null}{say(cost)}
-                  {ln.fob === null ? <FobMissingLine href={`/purchase-orders/${ln.po_id}#taux`} /> : ln.charges_held ? <WithoutChargeLine box={ln} /> : null}
+                  <Estimated when={cost !== null && Number(ln.estimated) > 0} />{say(cost)}
+                  {ln.fob === null ? (orders > 1 ? <FobMissingLine href={`/purchase-orders/${ln.po_id}#taux`} /> : null) : ln.charges_held ? <WithoutChargeLine box={ln} /> : null}
                 </td>
               </tr>
             );

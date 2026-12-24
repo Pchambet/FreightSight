@@ -29,7 +29,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The demurrage calculator was a section of the home page: a link shared then keeps its figures.
-    return [{ source: "/", has: [{ type: "query", key: "port" }], destination: "/surestaries", permanent: true }];
+    return [
+      { source: "/", has: [{ type: "query", key: "port" }], destination: "/surestaries", permanent: true },
+      // The list of months and the estimates' gaps are part of the analyses, and of each month.
+      { source: "/periods", destination: "/reports?group_by=month", permanent: true },
+      { source: "/reports/variance", has: [{ type: "query", key: "period", value: "(?<period>\\d{4}-\\d{2})" }], destination: "/periods/:period", permanent: true },
+      { source: "/reports/variance", destination: "/reports?group_by=month", permanent: true },
+    ];
   },
   async headers() {
     return [

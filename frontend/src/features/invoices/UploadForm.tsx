@@ -144,7 +144,7 @@ export default function UploadForm() {
           {items.map((i) => (
             <li key={i.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{i.file.name}</span>
-              <span className="text-xs text-slate-500 tabular-nums">{fileSize(i.file.size, locale)}</span>
+              <span className="text-sm text-slate-500 tabular-nums">{fileSize(i.file.size, locale)}</span>
               <span className={`inline-flex items-center gap-1.5 ${STATUS_STYLE[i.status]}`}>
                 {i.status === "sending" ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : null}
                 {statusText(i)}

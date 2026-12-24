@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider messages={null}>
           <ClerkProvider nonce={nonce} localization={clerkLocalization(locale)} taskUrls={{ "choose-organization": "/choose-organization" }} afterSignOutUrl="/">
             {children}
-            <Toaster position="top-right" richColors />
+            <Toaster position="top-right" richColors toastOptions={{ style: { fontSize: "1rem" } }} />
           </ClerkProvider>
         </NextIntlClientProvider>
       </body>

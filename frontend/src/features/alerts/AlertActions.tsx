@@ -16,7 +16,7 @@ export function MarkReadButton({ alertId }: { alertId: string }) {
       type="button"
       disabled={pending}
       onClick={() => start(async () => { const r = await markAlertRead(alertId); if (!r.ok) return void toast.error(r.error); router.refresh(); })}
-      className="text-xs text-blue-600 hover:underline disabled:opacity-50 whitespace-nowrap"
+      className="text-sm text-blue-600 hover:underline disabled:opacity-50 whitespace-nowrap"
     >
       {t("markRead")}
     </button>

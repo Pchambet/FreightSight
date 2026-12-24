@@ -2,12 +2,11 @@ import type { Schemas } from "@/lib/api/client";
 
 type KindInfo = Schemas["ImportKindInfo"];
 
-const FILE_NAMES: Record<string, { fr: string; en: string }> = {
+const FILE_NAMES: Partial<Record<KindInfo["kind"], { fr: string; en: string }>> = {
   PRODUCTS: { fr: "modele-tarif", en: "template-price-list" },
   PURCHASE_ORDERS: { fr: "modele-commandes", en: "template-orders" },
   CONTAINERS: { fr: "modele-suivi-conteneurs", en: "template-container-tracking" },
   COSTS: { fr: "modele-frais", en: "template-costs" },
-  LEGACY_PO_CONTAINER: { fr: "modele-commandes-par-conteneur", en: "template-orders-by-container" },
 };
 
 /**

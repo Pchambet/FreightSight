@@ -1,7 +1,6 @@
-import Link from "@/components/ui/AppLink";
+import Notice from "@/components/ui/Notice";
 import { useLocale, useTranslations } from "next-intl";
-import { Info } from "lucide-react";
-import { money } from "@/lib/format";
+import { moneyWhole } from "@/lib/format";
 
 /** What the API says about the containers a landed figure leaves out: how many in all
  * (`containers_without_charge`), how many of those have charges on file that cannot be placed yet
@@ -11,6 +10,7 @@ export type LeftOut = {
   containers_without_charge?: number | null;
   containers_held?: number | null;
   held_orders?: string[] | null;
+  containers_awaiting_rate?: number | null;
   uncharged_fob?: string | null;
   uncharged_fob_missing_lines?: number | null;
 };
@@ -26,43 +26,30 @@ export function heldRate(of: LeftOut | null | undefined, unrated: { id: string; 
 export const heldParams = (orders: string[] | null | undefined) => ({ orderCount: orders?.length ?? 0, orders: (orders ?? []).join(", ") });
 
 /**
- * Why a landed figure counts fewer containers than the FOB beside it. Two different reasons, never
- * one sentence for both: a container with no charge at all, estimated or invoiced, and one whose
- * charges are on file but cannot be placed yet (most often an order with no exchange rate). Telling
- * the second as the first reads as "the forwarder's invoice was never entered", and invites a person
- * to enter it twice. The API leaves both out of every landed figure rather than pass their FOB off as
- * a landed cost, and their goods out of the purchase price those figures are set against; this says
- * so next to the figures, with the known value of the goods left out when the API gives it.
+ * Why a landed figure counts fewer containers than there are. Two different reasons, never one
+ * sentence for both: a container with no charge at all, estimated or invoiced, and one whose charges
+ * are on file but cannot be placed yet (most often an order with no exchange rate). Telling the second
+ * as the first reads as "the forwarder's invoice was never entered", and invites a person to enter it
+ * twice.
  *
  * The link goes where the thing is fixed: the rate of the one order holding the charges (`rate`),
  * else the containers holding them, in every view (a delivered box is not in the default one).
  */
-export default function WithoutCharge({ of, href = "/containers", rate = null, currency, className = "" }: { of: LeftOut | null | undefined; href?: string | null; rate?: { id: string; po_number: string } | null; currency?: string; className?: string }) {
+export default function WithoutCharge({ of, href = "/containers?view=nocost", rate = null, rateSaid = false, currency, className = "" }: { of: LeftOut | null | undefined; href?: string | null; rate?: { id: string; po_number: string } | null; rateSaid?: boolean; currency?: string; className?: string }) {
   const t = useTranslations("withoutCharge");
   const locale = useLocale();
   const all = of?.containers_without_charge ?? 0;
-  const held = Math.min(of?.containers_held ?? 0, all);
-  const bare = all - held;
-  if (!all) return null;
-  const missing = of?.uncharged_fob_missing_lines ?? 0;
-  const goods = currency && of?.uncharged_fob != null && (Number(of.uncharged_fob) > 0 || missing > 0) ? t("goods", { missing, fob: money(of.uncharged_fob, currency, locale) }) : null;
-  const sentences = [bare > 0 ? t("total", { count: bare }) : null, held > 0 ? t("held", { count: held, ...heldParams(of?.held_orders) }) : null, goods].filter(Boolean).join(" ");
+  const waiting = Math.min(of?.containers_held ?? 0, all);
+  const bare = all - waiting;
+  // `rateSaid`: the page already names the orders with no exchange rate; left are those that wait for a weight or a volume.
+  const held = rateSaid ? waiting - (of?.containers_awaiting_rate ?? 0) : waiting;
+  if (!bare && !held) return null;
+  // The value of the goods left out is said only when all of it is known.
+  const goods = currency && Number(of?.uncharged_fob ?? 0) > 0 && !of?.uncharged_fob_missing_lines ? t("goods", { fob: moneyWhole(of?.uncharged_fob, currency, locale) }) : null;
+  const sentences = [bare > 0 ? t("total", { count: bare }) : null, held > 0 ? t("held", { count: held, ...heldParams(rateSaid ? [] : of?.held_orders) }) : null, goods].filter(Boolean).join(" ");
   const orders = of?.held_orders ?? [];
-  const link = href === null ? null : held > 0 && rate ? { href: `/purchase-orders/${rate.id}#taux`, label: t("setRate", { order: rate.po_number }) } : held > 0 ? { href: orders.length === 1 ? `/containers?view=all&q=${encodeURIComponent(orders[0])}` : "/containers?view=all", label: t("see") } : { href, label: t("see") };
-  return (
-    <p role="note" className={`flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 ${className}`}>
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
-      <span>
-        {sentences}
-        {link ? (
-          <>
-            {" "}
-            <Link href={link.href} className="font-medium underline underline-offset-2 hover:no-underline print:no-underline">{link.label}</Link>
-          </>
-        ) : null}
-      </span>
-    </p>
-  );
+  const link = href === null ? null : held > 0 && rate && !rateSaid ? { href: `/purchase-orders/${rate.id}#taux`, label: t("setRate", { order: rate.po_number }) } : held > 0 ? { href: orders.length === 1 && !rateSaid ? `/containers?view=all&q=${encodeURIComponent(orders[0])}` : "/containers?view=all", label: t("see") } : { href, label: t("see") };
+  return <Notice link={link} className={className}>{sentences}</Notice>;
 }
 
 /** The containers left out, in a few words: those with no charge, those with charges held. */
@@ -79,8 +66,8 @@ export function WithoutChargeLine({ of, box }: { of?: LeftOut | null; box?: { wi
   const t = useTranslations("withoutCharge");
   if (box) {
     if (!box.without_charge) return null;
-    return <span className="block text-xs font-normal text-slate-500">{box.charges_held ? t("heldBox", heldParams(box.held_orders)) : t("box")}</span>;
+    return <span className="block text-sm font-normal text-slate-500">{box.charges_held ? t("heldBox", heldParams(box.held_orders)) : t("box")}</span>;
   }
   const text = leftOutText(t, of);
-  return text ? <span className="block text-xs font-normal text-slate-500">{text}</span> : null;
+  return text ? <span className="block text-sm font-normal text-slate-500">{text}</span> : null;
 }

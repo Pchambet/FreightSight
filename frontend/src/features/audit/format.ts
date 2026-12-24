@@ -160,26 +160,16 @@ export function auditDiff(before: Json, after: Json, f: Formatters): { key: stri
     .filter((c) => c.from !== c.to);
 }
 
-export function auditEntityRef(
-  entityType: string,
-  entityId: string | null | undefined,
-  before: Json,
-  after: Json,
-  entityLabel: (type: string) => string,
-  f: Pick<Formatters, "label" | "costType" | "date" | "month">,
-): string {
+/** What an entry is about, by its name: the action already says what kind of thing it is. */
+export function auditEntityRef(entityType: string, entityId: string | null | undefined, before: Json, after: Json, f: Pick<Formatters, "label" | "costType" | "date" | "month">): string {
   const payload = { ...(before ?? {}), ...(after ?? {}) } as Record<string, unknown>;
-  if (entityType === "period" && typeof payload.period === "string") return `${entityLabel(entityType)} ${f.month(payload.period)}`;
+  if (entityType === "period" && typeof payload.period === "string") return f.month(payload.period);
   // A shared audit is named by its period, which its share entry carries as "from..to".
   const range = entityType === "audit" && typeof payload.label === "string" ? DATE_RANGE_RE.exec(payload.label) : null;
-  if (range) return `${entityLabel(entityType)} ${f.date(range[1])} – ${f.date(range[2])}`;
-  if (entityType === "invoice") {
-    const num = payload.invoice_number;
-    if (typeof num === "string" && num) return `${entityLabel(entityType)} ${num}`;
-  }
+  if (range) return `${f.date(range[1])} – ${f.date(range[2])}`;
+  if (entityType === "invoice" && typeof payload.invoice_number === "string" && payload.invoice_number) return payload.invoice_number;
   // A cost, or a rate card, has no number of its own: what names it is its type, which the payload
   // still carries after the cost or the card itself is gone.
-  if ((entityType === "cost" || entityType === "rate_card") && typeof payload.cost_type === "string") return `${entityLabel(entityType)} · ${f.costType(payload.cost_type)}`;
-  const known = entityId ? f.label(entityId) : undefined;
-  return known ? `${entityLabel(entityType)} ${known}` : entityLabel(entityType);
+  if ((entityType === "cost" || entityType === "rate_card") && typeof payload.cost_type === "string") return f.costType(payload.cost_type);
+  return (entityId && f.label(entityId)) || "";
 }

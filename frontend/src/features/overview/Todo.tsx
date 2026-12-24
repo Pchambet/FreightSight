@@ -30,7 +30,7 @@ export function todoLines(o: Schemas["OverviewResponse"], t: Words, locale: stri
     // A box whose charges are on file but held is not one with no cost: its invoice must not be asked for again.
     { key: "uncosted", count: o.todo.containers_without_cost - held, href: "/containers?view=nocost" },
     { key: "unloaded", count: o.todo.containers_without_loads, href: "/containers" },
-    { key: "estimates", count: o.todo.estimates_awaiting_invoice, href: "/reports/variance" },
+    { key: "estimates", count: o.todo.estimates_awaiting_invoice, href: "/containers?view=estimated" },
   ].filter((r) => r.count > 0);
   return [...boxes, ...counted.map((r) => ({ key: r.key, href: r.href, text: t(r.key as "review", { count: r.count }) }))];
 }

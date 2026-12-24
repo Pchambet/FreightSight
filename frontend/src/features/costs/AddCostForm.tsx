@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { btnPrimary, input, label } from "@/components/layout/AppShell";
 import { addCost } from "@/features/actions";
@@ -50,74 +50,73 @@ export default function AddCostForm({ scope, targetId, shipmentId, currency, rev
   };
 
   return (
-    <form ref={formRef} onSubmit={submit} className="p-5 space-y-3">
-      {shipmentId ? (
+    <form ref={formRef} onSubmit={submit} className="max-w-3xl space-y-4">
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem_6rem_11rem]">
         <div>
-          <label className={label} htmlFor="scope">{t("appliesTo")}</label>
-          <select id="scope" name="scope" defaultValue={scope} className={input}>
-            <option value="CONTAINER">{t("thisContainer")}</option>
-            <option value="SHIPMENT">{t("wholeShipment")}</option>
+          <label className={label} htmlFor="cost_type">{t("costType")}</label>
+          <select id="cost_type" name="cost_type" value={costType} onChange={(e) => setCostType(e.target.value)} className={input}>
+            {COST_TYPES.map((c) => <option key={c} value={c}>{costTypeLabel(c)}</option>)}
           </select>
         </div>
-      ) : null}
-      <div>
-        <label className={label} htmlFor="cost_type">{t("costType")}</label>
-        <select id="cost_type" name="cost_type" value={costType} onChange={(e) => setCostType(e.target.value)} className={input}>
-          {COST_TYPES.map((c) => <option key={c} value={c}>{costTypeLabel(c)}</option>)}
-        </select>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <div className="col-span-2">
+        <div>
           <label className={label} htmlFor="amount">{t("amount")}</label>
-          <input id="amount" name="amount" inputMode="decimal" required placeholder={amountPlaceholder(locale)} className={`${input} tabular-nums`} />
+          <input id="amount" name="amount" inputMode="decimal" required placeholder={amountPlaceholder(locale)} className={`${input} text-right tabular-nums`} />
         </div>
         <div>
           <label className={label} htmlFor="currency">{t("currency")}</label>
-          <input id="currency" name="currency" value={cur} onChange={(e) => setCur(e.target.value.toUpperCase())} maxLength={3} className={`${input} uppercase font-mono`} />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className={label} htmlFor="status">{t("status")}</label>
-          <select id="status" name="status" defaultValue="ACTUAL" className={input}>
-            <option value="ACTUAL">{t("statusActual")}</option>
-            <option value="ESTIMATE">{t("statusEstimate")}</option>
-          </select>
+          <input id="currency" name="currency" value={cur} onChange={(e) => setCur(e.target.value.toUpperCase())} maxLength={3} className={`${input} uppercase`} />
         </div>
         <div>
           <label className={label} htmlFor="cost_date">{t("invoiceDate")}</label>
           <input id="cost_date" name="cost_date" type="date" defaultValue={today} required className={input} />
         </div>
-        <div>
-          <label className={label} htmlFor="fx_rate">{cur !== currency ? t("fxRateWith", { from: cur, to: currency }) : t("fxRate")}</label>
-          <input id="fx_rate" name="fx_rate" inputMode="decimal" placeholder={cur === currency ? t("fxNotApplicable") : t("fxEcb")} disabled={cur === currency} className={`${input} tabular-nums`} />
-        </div>
       </div>
-      {costType !== "CUSTOMS_DUTY" ? (
-        <div>
-          <label className={label} htmlFor="allocation_method">{t("method")}</label>
-          <select id="allocation_method" name="allocation_method" defaultValue="" className={input}>
-            <option value="">{t("methodDefault")}</option>
-            {USER_METHODS.map((m) => <option key={m} value={m}>{methodLabel(m)}</option>)}
-          </select>
+      <details>
+        <summary className="w-fit cursor-pointer text-base text-slate-600 hover:text-slate-900">{t("more")}</summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={label} htmlFor="vendor">{t("vendor")}</label>
+            <input id="vendor" name="vendor" className={input} />
+          </div>
+          <div>
+            <label className={label} htmlFor="invoice_number">{t("invoiceNumber")}</label>
+            <input id="invoice_number" name="invoice_number" className={input} />
+          </div>
+          <div>
+            <label className={label} htmlFor="status">{t("status")}</label>
+            <select id="status" name="status" defaultValue="ACTUAL" className={input}>
+              <option value="ACTUAL">{t("statusActual")}</option>
+              <option value="ESTIMATE">{t("statusEstimate")}</option>
+            </select>
+          </div>
+          {cur !== currency ? (
+            <div>
+              <label className={label} htmlFor="fx_rate">{t("fxRateWith", { from: cur, to: currency })}</label>
+              <input id="fx_rate" name="fx_rate" inputMode="decimal" placeholder={t("fxEcb")} className={`${input} tabular-nums`} />
+            </div>
+          ) : null}
+          {/* Duty follows the customs value of each line: there is nothing to choose. */}
+          {costType !== "CUSTOMS_DUTY" ? (
+            <div>
+              <label className={label} htmlFor="allocation_method">{t("method")}</label>
+              <select id="allocation_method" name="allocation_method" defaultValue="" className={input}>
+                <option value="">{t("methodDefault")}</option>
+                {USER_METHODS.map((m) => <option key={m} value={m}>{methodLabel(m)}</option>)}
+              </select>
+            </div>
+          ) : null}
+          {shipmentId ? (
+            <div>
+              <label className={label} htmlFor="scope">{t("appliesTo")}</label>
+              <select id="scope" name="scope" defaultValue={scope} className={input}>
+                <option value="CONTAINER">{t("thisContainer")}</option>
+                <option value="SHIPMENT">{t("wholeShipment")}</option>
+              </select>
+            </div>
+          ) : null}
         </div>
-      ) : (
-        <p className="text-xs text-slate-500">{t("dutyNote")}</p>
-      )}
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className={label} htmlFor="vendor">{t("vendor")}</label>
-          <input id="vendor" name="vendor" className={input} />
-        </div>
-        <div>
-          <label className={label} htmlFor="invoice_number">{t("invoiceNumber")}</label>
-          <input id="invoice_number" name="invoice_number" className={input} />
-        </div>
-      </div>
-      <button type="submit" disabled={pending} className={`${btnPrimary} w-full`}>
-        {pending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
-        {t("submit")}
-      </button>
+      </details>
+      <button type="submit" disabled={pending} className={btnPrimary}>{pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{t("submit")}</button>
     </form>
   );
 }

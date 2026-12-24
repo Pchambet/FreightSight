@@ -19,7 +19,7 @@ export async function AppShell({ children, orgName, unreadAlerts = 0, hasSampleD
       </a>
       <AppHeader unreadAlerts={unreadAlerts} orgName={orgName} hasSampleData={hasSampleData} />
       <HashOpener />
-      <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</main>
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</main>
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold">{title}</h1>
-        {subtitle ? <p className="text-slate-500 mt-1 text-sm">{subtitle}</p> : null}
+        {subtitle ? <p className="text-slate-600 mt-1 text-base">{subtitle}</p> : null}
       </div>
       {actions ? <div className="shrink-0">{actions}</div> : null}
     </div>
@@ -41,7 +41,7 @@ export function Card({ title, right, children, className }: { title?: React.Reac
     <div className={`bg-white rounded-xl border border-slate-200 overflow-hidden ${className ?? ""}`}>
       {title ? (
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h2 className="text-base font-medium">{title}</h2>
+          <h2 className="text-lg font-medium">{title}</h2>
           {right}
         </div>
       ) : null}
@@ -54,7 +54,7 @@ export const th = "px-5 py-3 text-left text-sm font-medium text-slate-600 whites
 export const thRight = `${th} text-right`;
 export const td = "px-5 py-3 whitespace-nowrap";
 export const tdRight = `${td} text-right tabular-nums`;
-export const input = "w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none";
-export const label = "block text-xs font-medium text-slate-600 mb-1";
-export const btnPrimary = "inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-medium py-2 px-4 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2";
-export const btnSecondary = "inline-flex items-center justify-center bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-sm font-medium py-2 px-4 rounded-md border border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2";
+export const input = "w-full border border-slate-300 rounded-md px-3 py-2 text-base bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none";
+export const label = "block text-sm font-medium text-slate-600 mb-1";
+export const btnPrimary = "inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-base font-medium py-2 px-4 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2";
+export const btnSecondary = "inline-flex items-center justify-center bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-base font-medium py-2 px-4 rounded-md border border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2";

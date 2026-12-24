@@ -54,24 +54,17 @@ export default function RateForm({
   const [pending, start] = useTransition();
 
   return (
-    <section id="taux" className="scroll-mt-6 rounded-xl border border-slate-200 bg-white shadow-card px-5 py-4 mb-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-sm font-semibold text-slate-900">{t("title")}</h2>
-        {current !== null ? (
-          <p className="text-sm text-slate-700 tabular-nums">
-            {t("current", { currency, rate: rate(current, locale), base })}
-            {rateDate ? <span className="ml-2 text-xs text-slate-500">{t("dated", { date: dateShort(rateDate, locale) })}</span> : null}
-            {source && tSource.has(source) ? <span className="ml-2 text-xs text-slate-500">{t("source", { source: tSource(source) })}</span> : null}
-          </p>
-        ) : null}
-      </div>
+    <section id={current === null || unconfirmed ? "taux" : undefined} className="scroll-mt-20 text-base">
+      {current !== null ? (
+        <p className="tabular-nums text-slate-900">{t("current", { currency, rate: rate(current, locale), base })}{rateDate || (source && tSource.has(source)) ? <span className="text-slate-600">, {[rateDate ? t("dated", { date: dateShort(rateDate, locale) }) : null, source && tSource.has(source) ? tSource(source) : null].filter(Boolean).join(", ")}</span> : null}</p>
+      ) : null}
       {current === null ? (
-        <p role="note" className="mt-2 flex items-start gap-2 text-sm text-amber-900">
+        <p role="note" className="flex items-start gap-2 text-amber-950">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
           {t("missing", { currency })}
         </p>
       ) : unconfirmed ? (
-        <p role="note" className="mt-2 flex items-start gap-2 text-sm text-amber-900">
+        <p role="note" className="flex items-start gap-2 text-amber-950">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
           {t("unconfirmed", { currency, base })}
         </p>
@@ -103,7 +96,7 @@ export default function RateForm({
               value={value}
               onChange={(e) => setValue(e.target.value)}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "po-rate-error" : "po-rate-hint"}
+              aria-describedby={error ? "po-rate-error" : undefined}
               className={`${input} !w-40 text-right tabular-nums`}
             />
           </div>
@@ -118,7 +111,6 @@ export default function RateForm({
             <button type="button" onClick={() => { setOpen(false); setError(null); }} className={btnSecondary}>{t("cancel")}</button>
           ) : null}
           {error ? <p id="po-rate-error" role="alert" className="basis-full text-sm text-red-700">{error}</p> : null}
-          <p id="po-rate-hint" className="basis-full text-xs text-slate-500 max-w-2xl">{t("hint")}{needsDate ? ` ${t("dateHint")}` : ""}</p>
         </form>
       ) : (
         <button type="button" onClick={() => setOpen(true)} className={`${btnSecondary} mt-3`}>{t("change")}</button>

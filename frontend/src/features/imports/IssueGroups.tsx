@@ -16,24 +16,21 @@ type Issue = Schemas["ImportRowIssue"];
  * one. Only codes with a remedy that holds for every row of the group are here; the others say their
  * own sentence and nothing more. A link may depend on the rows: one waiting invoice is opened itself.
  */
-const REMEDY: Record<string, { key: string; href?: string | ((rows: Issue[]) => { href: string; linkKey: string }) }> = {
-  UNKNOWN_CONTAINER: { key: "importContainers", href: "/imports/new?kind=CONTAINERS" },
-  UNKNOWN_SHIPMENT: { key: "importContainers", href: "/imports/new?kind=CONTAINERS" },
-  UNKNOWN_ORDER: { key: "importOrders", href: "/imports/new?kind=PURCHASE_ORDERS" },
-  NO_TARGET: { key: "noTarget", href: "/imports/new?kind=CONTAINERS" },
+const REMEDY: Record<string, { key: string; href?: string | ((rows: Issue[]) => string) }> = {
+  UNKNOWN_CONTAINER: { key: "importContainers", href: "/imports" },
+  UNKNOWN_SHIPMENT: { key: "importContainers", href: "/imports" },
+  UNKNOWN_ORDER: { key: "importOrders", href: "/imports" },
+  NO_TARGET: { key: "noTarget", href: "/imports" },
   COST_TYPE_UNKNOWN: { key: "typeLabels" },
   COST_TYPE_AMBIGUOUS: { key: "splitLine" },
   ARRIVAL_UNKNOWN: { key: "arrival" },
-  PO_UNKNOWN: { key: "ordersThenAgain", href: "/imports/new?kind=PURCHASE_ORDERS" },
-  INVOICE_ALREADY_RECORDED: { key: "alreadyInBooks" },
-  INVOICE_LINE_ALREADY_RECORDED: { key: "alreadyInBooks" },
+  PO_UNKNOWN: { key: "ordersThenAgain", href: "/imports" },
   TARGET_AMBIGUOUS: { key: "oneContainer" },
-  DUPLICATE_COST: { key: "maybeSecondInvoice" },
   INVOICE_IN_INBOX: {
     key: "inInbox",
     href: (rows) => {
       const ids = new Set(rows.map((i) => (i.params as Record<string, string> | null)?.invoice_id).filter(Boolean));
-      return ids.size === 1 ? { href: `/invoices/${[...ids][0]}`, linkKey: "inInboxOne" } : { href: "/invoices?filter=review", linkKey: "inInbox" };
+      return ids.size === 1 ? `/invoices/${[...ids][0]}` : "/invoices?filter=review";
     },
   },
 };
@@ -168,11 +165,11 @@ export default function IssueGroups({
   const border = tone === "amber" ? "border-amber-200 bg-amber-50/40" : "border-red-200 bg-red-50/40";
   return (
     <div>
-      <div className={`text-sm font-medium mb-2 ${color}`}>{title}</div>
+      <div className={`text-base font-medium mb-2 ${color}`}>{title}</div>
       <ul className="space-y-2">
         {groups.map(([code, rows]) => {
           const remedy = REMEDY[code];
-          const link = typeof remedy?.href === "function" ? remedy.href(rows) : remedy?.href ? { href: remedy.href, linkKey: remedy.key } : null;
+          const href = typeof remedy?.href === "function" ? remedy.href(rows) : remedy?.href;
           // Rows, not issues: a file-wide warning sits on the header row once per column.
           const lines = [...new Set(rows.map((i) => i.row))];
           const shown = lines.slice(0, 8);
@@ -180,7 +177,7 @@ export default function IssueGroups({
           // the first one as an example — never one row's detail presented as every row's.
           const sentences = [...new Set(rows.map(sentence))];
           return (
-            <li key={code} className={`rounded-md border px-3 py-2 text-sm ${border}`}>
+            <li key={code} className={`rounded-md border px-3 py-2 text-base ${border}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 {sentences.length === 1 ? (
                   <span className="text-slate-800">{sentences[0]}</span>
@@ -189,27 +186,21 @@ export default function IssueGroups({
                 ) : (
                   <span className="text-slate-800">{t("example", { row: rows[0].row, sentence: sentences[0] })}</span>
                 )}
-                <span className="text-xs text-slate-600 tabular-nums">
+                <span className="text-sm text-slate-600 tabular-nums">
                   {t("rows", { count: lines.length, list: shown.join(", "), more: lines.length - shown.length })}
                 </span>
               </div>
               {remedy ? (
-                <p className="mt-1 text-xs text-slate-700">
-                  {t(`remedy.${remedy.key}`)}
-                  {link ? (
-                    <>
-                      {" "}
-                      <Link href={link.href} className="text-blue-700 underline underline-offset-2 hover:no-underline">{t(`remedyLink.${link.linkKey}`)}</Link>
-                    </>
-                  ) : null}
+                <p className="mt-1 text-slate-800">
+                  {href ? <Link href={href} className="font-medium text-blue-700 underline underline-offset-2 hover:no-underline">{t(`remedy.${remedy.key}`)}</Link> : t(`remedy.${remedy.key}`)}
                 </p>
               ) : null}
               {actions[code] ? <div className="mt-2">{actions[code]}</div> : null}
               {lines.length > 1 || sentences.length > FEW ? (
-                <details className="mt-1">
-                  <summary className="cursor-pointer text-xs text-slate-600">{t("seeAll", { count: rows.length })}</summary>
+                <details className="mt-1 text-sm">
+                  <summary className="cursor-pointer text-slate-600">{t("seeAll", { count: rows.length })}</summary>
                   <ScrollRegion label={sentences.length === 1 ? sentences[0] : t("detailOf", { list: shown.join(", ") })} className="mt-2 border border-slate-200 rounded-md max-h-64 overflow-y-auto bg-white">
-                    <table className="min-w-full divide-y divide-slate-200 text-xs">
+                    <table className="min-w-full divide-y divide-slate-200 text-sm">
                       <thead className="border-b border-slate-200"><tr><th className={th}>{th_("row")}</th><th className={th}>{th_("field")}</th><th className={th}>{th_("message")}</th></tr></thead>
                       <tbody className="divide-y divide-slate-100">
                         {rows.slice(0, 200).map((i, idx) => (

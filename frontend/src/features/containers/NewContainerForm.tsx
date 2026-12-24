@@ -39,7 +39,7 @@ export default function NewContainerForm() {
         pattern="[A-Za-z]{4}[ \-]?[0-9]{6}[ \-]?[0-9]"
         title={t("title")}
         required
-        className={`${input} w-44 uppercase`}
+        className={`${input} !w-44 uppercase`}
       />
       <button type="submit" disabled={pending} className={btnPrimary}>{t("submit")}</button>
     </form>

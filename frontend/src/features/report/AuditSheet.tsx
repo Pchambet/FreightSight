@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 import ScrollRegion from "@/components/shared/ScrollRegion";
 import { monthTitle } from "@/features/overview/period";
 import { WithoutChargeLine } from "@/features/report/WithoutCharge";
+import { band, bandFigure, h2, num, section, sheet, sheetFooter, sheetHeader, table, tdc, thc, thead, wide } from "@/features/report/sheetStyles";
 import type { Schemas } from "@/lib/api/client";
-import { dateShort, money, qty } from "@/lib/format";
+import { dateShort, money, moneyWhole, qty } from "@/lib/format";
 
 type Audit = Schemas["AuditReport"];
 type Finding = Schemas["AuditFinding"];
@@ -81,16 +82,6 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
     : h.priced_skus > 0
       ? { figure: eur(h.margin_overstated), says: t("essentials.margin", { unpriced: h.unpriced_skus }), coefficients: t("essentials.coefficientOnly", { real: ratio(audit.coefficient) }) }
       : { figure: ratio(audit.coefficient), says: t("essentials.coefficient"), coefficients: null };
-  const thc = "px-3 py-2.5 text-left text-sm font-medium text-slate-600 first:pl-0 last:pr-0";
-  const tdc = "px-3 py-3 align-top first:pl-0 last:pr-0 print:py-2";
-  const num = `${tdc} whitespace-nowrap text-right tabular-nums`;
-  // What a phone has no room for: the columns that explain, never the ones that conclude.
-  const wide = "max-sm:hidden print:table-cell";
-  const section = "px-6 pb-10 sm:px-10 print:px-0 print:pb-8";
-  const h2 = "mb-3 text-xl font-semibold text-slate-900";
-  const table = "min-w-full text-base print:text-sm";
-  const thead = "border-b border-slate-200";
-
   const box = (f: Finding) => {
     if (!f.container_number) return null;
     return header.linkContainers && f.container_id ? (
@@ -145,43 +136,67 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
   };
 
   const findingRow = (f: Finding, i: number) => (
-    <li key={`${f.code}-${f.cost_ids.join("-")}-${i}`} className="py-4 print:break-inside-avoid">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-lg font-medium text-slate-900">{tf.has(f.code) ? tf(f.code) : f.code}</span>
-        <span className={`shrink-0 rounded px-2 py-0.5 text-sm font-medium ${f.confidence === "sure" ? "bg-slate-900 text-white" : "bg-amber-100 text-amber-950"}`}>{tc.has(f.confidence) ? tc(f.confidence) : f.confidence}</span>
-        <span className="ml-auto text-lg font-semibold tabular-nums text-slate-900">{eur(f.amount)}</span>
+    <li key={`${f.code}-${f.cost_ids.join("-")}-${i}`} className="flex items-baseline gap-x-6 py-3 print:break-inside-avoid print:py-2">
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          {f.cost_type ? <span className="font-medium text-slate-900">{tt.has(f.cost_type) ? tt(f.cost_type) : f.cost_type}</span> : null}
+          {box(f)}
+          {!header.redacted && (f.vendor || f.invoice_number) ? <span className="text-slate-600">{[f.vendor, f.invoice_number].filter(Boolean).join(" ")}</span> : null}
+          {/* A measured fact needs no label: only what is still a question says so. */}
+          {f.confidence === "sure" ? null : <span className="shrink-0 rounded bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-950">{tc.has(f.confidence) ? tc(f.confidence) : f.confidence}</span>}
+        </p>
+        {because(f) ? <p className="text-slate-600">{because(f)}</p> : null}
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-slate-600">
-        {box(f)}
-        {f.cost_type ? <span>{tt.has(f.cost_type) ? tt(f.cost_type) : f.cost_type}</span> : null}
-        {!header.redacted && (f.vendor || f.invoice_number) ? <span className="text-slate-500">{[f.vendor, f.invoice_number].filter(Boolean).join(" · ")}</span> : null}
-      </div>
-      {because(f) ? <p className="mt-1 text-base text-slate-700 print:text-sm">{because(f)}</p> : null}
+      <span className="shrink-0 font-semibold tabular-nums text-slate-900">{eur(f.amount)}</span>
     </li>
   );
+  /** One heading for each kind of finding, in the order the API ranks them. */
+  const byKind = (list: Finding[]) => [...Map.groupBy(list, (f) => f.code)].map(([code, found]) => (
+    <div key={code} className="mb-5 text-base last:mb-0 print:text-sm">
+      <h3 className="font-medium text-slate-600 print:break-after-avoid">{tf.has(code) ? tf(code) : code}</h3>
+      <ul className="divide-y divide-slate-100">{found.map(findingRow)}</ul>
+    </div>
+  ));
 
   const asides = ([["claims", h.recoverable_sure], ["toCheck", h.recoverable_to_check], ["demurrage", h.demurrage_paid]] as const).filter(([, amount]) => Number(amount) > 0);
+  const covers = ([
+    ["containers", c.containers],
+    ["landed", eur(c.landed)],
+    ["estimated", Number(c.estimated) > 0 ? `${eur(c.estimated)}${c.estimated_share_pct != null ? ` (${pct1(c.estimated_share_pct)})` : ""}` : null],
+    // A box whose charges are on file but held is not one "with no cost": counted apart.
+    ["withoutCost", c.containers_without_cost - (c.containers_held ?? 0)],
+    ["held", c.containers_held],
+    ["toReview", c.invoices_to_review],
+    ["notCompared", c.containers_not_compared],
+    ["withoutDate", c.containers_without_date],
+    ["fx", foreign.map(([source, count]) => t("quality.fxSource", { source: tfx.has(source) ? tfx(source) : source, count })).join(", ")],
+  ] as const).filter(([, value]) => value);
   const method = (
-    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-600">
-      {/* A rule is said only by the documents computed with it: links created before a rule
-          existed carry no flag for it, and keep the sentences of their day. */}
-      <li>{rules.duty_explained_pct != null ? t("method.allocationDuty", { pct: plain(rules.duty_explained_pct) }) : t("method.allocation")}</li>
-      <li>{t("method.duplicate", { tolerance: plain(rules.duplicate_tolerance_pct), never: types(rules.never_duplicate) })}</li>
-      {rules.same_invoice_never_duplicate ? <li>{t("method.sameInvoice")}</li> : null}
-      <li>{t("method.aboveQuote", { pct: plain(rules.above_quote_min_pct), amount: eur(rules.above_quote_min_amount) })}</li>
-      <li>
-        {t("method.outlier", { ratio: plain(rules.outlier_ratio), excess: eur(rules.outlier_min_excess), basis: rules.outlier_min_basis, days: rules.outlier_lookback_days, freight: rules.freight_window_days, notCompared: types(rules.not_compared) })}
-        {rules.outlier_needs_route_and_size ? ` ${t("method.outlierUnknown")}` : null}
-      </li>
-      <li>{t("method.stale", { days: rules.estimate_stale_after_days })}</li>
-      {rules.demurrage_by_arrival ? <li>{t("method.demurrageByArrival")}</li> : null}
-      <li>{t("method.once")}</li>
-    </ul>
+    <>
+      <dl className="mt-4 grid gap-x-10 gap-y-2 text-base sm:grid-cols-2 print:text-sm">
+        {covers.map(([what, value]) => <div key={what} className="flex justify-between gap-3"><dt className="text-slate-600">{t(`quality.${what}`)}</dt><dd className="text-right font-medium tabular-nums">{value}</dd></div>)}
+      </dl>
+      <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-slate-600">
+        {/* A rule is said only by the documents computed with it: links created before a rule
+            existed carry no flag for it, and keep the sentences of their day. */}
+        <li>{rules.duty_explained_pct != null ? t("method.allocationDuty", { pct: plain(rules.duty_explained_pct) }) : t("method.allocation")}</li>
+        <li>{t("method.duplicate", { tolerance: plain(rules.duplicate_tolerance_pct), never: types(rules.never_duplicate) })}</li>
+        {rules.same_invoice_never_duplicate ? <li>{t("method.sameInvoice")}</li> : null}
+        <li>{t("method.aboveQuote", { pct: plain(rules.above_quote_min_pct), amount: eur(rules.above_quote_min_amount) })}</li>
+        <li>
+          {t("method.outlier", { ratio: plain(rules.outlier_ratio), excess: eur(rules.outlier_min_excess), basis: rules.outlier_min_basis, days: rules.outlier_lookback_days, freight: rules.freight_window_days, notCompared: types(rules.not_compared) })}
+          {rules.outlier_needs_route_and_size ? ` ${t("method.outlierUnknown")}` : null}
+        </li>
+        <li>{t("method.stale", { days: rules.estimate_stale_after_days })}</li>
+        {rules.demurrage_by_arrival ? <li>{t("method.demurrageByArrival")}</li> : null}
+        <li>{t("method.once")}</li>
+      </ul>
+    </>
   );
 
   return (
-    <article className="mx-auto max-w-[60rem] bg-white text-slate-900 rounded-xl border border-slate-200 print:border-0 print:rounded-none print:max-w-none [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
-      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 px-6 pb-6 pt-8 sm:px-10 print:flex-nowrap print:px-0 print:pt-0">
+    <article className={sheet}>
+      <header className={sheetHeader}>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
           <p className="mt-1 text-base text-slate-600">{t("period", { from: dateShort(audit.period_from, locale), to: dateShort(audit.period_to, locale) })}</p>
@@ -206,9 +221,9 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
             {/* Lines whose order has no exchange rate: the coefficient and the margins built on their
                 value are dashes, and the document says why. A document sent before this has no count. */}
             {audit.completeness.fob_missing_lines ? <p className="mb-4 rounded-md bg-amber-100 px-4 py-3 text-base text-amber-950">{tv("total", { count: audit.completeness.fob_missing_lines })}</p> : null}
-            <div className="grid gap-x-12 gap-y-8 rounded-xl bg-navy-900 p-6 text-white sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] print:grid-cols-[minmax(0,1fr)_auto] print:p-6">
+            <div className={band}>
               <div>
-                <p className="text-[clamp(2rem,10vw,3.75rem)] font-semibold print:text-4xl leading-none figure-proportional">{main.figure}</p>
+                <p className={bandFigure}>{main.figure}</p>
                 <p className="mt-3 text-lg text-slate-200">{main.says}</p>
                 {audit.coefficient !== null && main.coefficients ? <p className="mt-6 text-lg">{main.coefficients}</p> : null}
               </div>
@@ -260,7 +275,7 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
           {/* 3 · What to have the providers justify: facts first, then questions. */}
           <section className={section} aria-labelledby="audit-claims">
             <h2 id="audit-claims" className={h2}>{t("claims.title")}</h2>
-            {claims.length === 0 ? <p className="text-base text-slate-600">{t("claims.none")}</p> : <ul className="divide-y divide-slate-100">{claims.map(findingRow)}</ul>}
+            {claims.length === 0 ? <p className="text-base text-slate-600">{t("claims.none")}</p> : byKind(claims)}
           </section>
 
           {/* 4 · Demurrage and detention: what was paid, and what it weighed on every unit in the box. */}
@@ -324,8 +339,8 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
                       {rows.map((r) => (
                         <tr key={r.key}>
                           <td className={tdc}>{kind === "month" ? (r.key === "unknown" ? t("coefficient.noDate") : monthTitle(r.key, locale)) : r.key === "unknown" ? t("coefficient.noSupplier") : r.label}{r.fob_missing ? <div className="text-sm text-amber-800">{tv("line")}</div> : null}<WithoutChargeLine of={r} /></td>
-                          <td className={`${num} ${wide} text-slate-600`}>{eur(r.fob)}</td>
-                          <td className={`${num} ${wide} text-slate-600`}>{eur(r.landed)}</td>
+                          <td className={`${num} ${wide} text-slate-600`}>{moneyWhole(r.fob, cur, locale)}</td>
+                          <td className={`${num} ${wide} text-slate-600`}>{moneyWhole(r.landed, cur, locale)}</td>
                           <td className={`${num} font-semibold ${above(r.coefficient) ? "text-red-700" : ""}`}>{above(r.coefficient) ? <span className="sr-only">{t("coefficient.above")} : </span> : null}{ratio(r.coefficient)}</td>
                         </tr>
                       ))}
@@ -336,40 +351,25 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
             </div>
           </section>
 
-          {/* 6 · How far the figures can be trusted: what is still estimated, what could not be placed. */}
-          <section className={section} aria-labelledby="audit-quality">
-            <h2 id="audit-quality" className={h2}>{t("quality.title")}</h2>
-            <dl className="grid gap-x-10 gap-y-2 text-base sm:grid-cols-2 print:text-sm">
-              {([
-                ["containers", c.containers],
-                ["landed", eur(c.landed)],
-                ["estimated", Number(c.estimated) > 0 ? `${eur(c.estimated)}${c.estimated_share_pct != null ? ` (${pct1(c.estimated_share_pct)})` : ""}` : null],
-                // A box whose charges are on file but held is not one "with no cost": counted apart.
-                ["withoutCost", c.containers_without_cost - (c.containers_held ?? 0)],
-                ["held", c.containers_held],
-                ["toReview", c.invoices_to_review],
-                ["notCompared", c.containers_not_compared],
-                ["withoutDate", c.containers_without_date],
-                ["fx", foreign.map(([source, count]) => t("quality.fxSource", { source: tfx.has(source) ? tfx(source) : source, count })).join(", ")],
-              ] as const).filter(([, value]) => value).map(([what, value]) => <div key={what} className="flex justify-between gap-3"><dt className="text-slate-600">{t(`quality.${what}`)}</dt><dd className="text-right font-medium tabular-nums">{value}</dd></div>)}
-            </dl>
-            {quality.length > 0 ? (
-              <>
-                <h3 className="mt-6 text-lg font-medium text-slate-900">{t("quality.findings")}</h3>
-                <ul className="divide-y divide-slate-100">{quality.map(findingRow)}</ul>
-              </>
-            ) : null}
+          {/* 6 · What could not be placed, when there is any; then how far the figures go and how they are made. */}
+          {quality.length ? (
+            <section className={section} aria-labelledby="audit-quality">
+              <h2 id="audit-quality" className={h2}>{t("quality.findings")}</h2>
+              {byKind(quality)}
+            </section>
+          ) : null}
+          <section className={section}>
             {/* Folded on a screen; whole on paper, where nobody can open it. */}
-            <details className="mt-6 print:hidden">
+            <details className="print:hidden">
               <summary className="cursor-pointer text-base font-medium text-blue-700 hover:underline">{t("method.title")}</summary>
               {method}
             </details>
-            <div className="mt-6 hidden print:block"><h3 className="text-base font-medium">{t("method.title")}</h3>{method}</div>
+            <div className="hidden print:block"><h2 className="text-base font-medium">{t("method.title")}</h2>{method}</div>
           </section>
         </>
       )}
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-6 py-5 text-sm text-slate-600 sm:px-10 print:px-0">
+      <footer className={sheetFooter}>
         <span>{t("footer")}</span>
         <span className="font-medium text-slate-700">FreightSight</span>
       </footer>

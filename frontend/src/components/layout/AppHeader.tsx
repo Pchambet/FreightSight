@@ -85,7 +85,7 @@ export default function AppHeader({ unreadAlerts = 0, orgName, hasSampleData = f
       </aside>
 
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 print:hidden">
-        <div className="px-4 sm:px-6 lg:px-8 h-14 flex items-center gap-3 sm:gap-4">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
           <button
             ref={menuBtnRef}
             type="button"

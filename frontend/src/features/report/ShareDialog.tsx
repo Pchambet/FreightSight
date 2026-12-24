@@ -69,8 +69,7 @@ export default function ShareDialog({ subject, subjectLabel, currency, estimated
           <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="share-title" className="relative w-full max-w-lg rounded-xl bg-white shadow-pop ring-1 ring-slate-900/10 animate-rise">
             <div className="flex items-start justify-between gap-3 px-5 pt-5">
               <div>
-                <h2 id="share-title" className="text-base font-semibold text-slate-900">{t(isAudit ? "auditTitle" : "title", { label: subjectLabel })}</h2>
-                <p className="mt-1 text-sm text-slate-600">{t(isAudit ? "introAudit" : "intro")}</p>
+                <h2 id="share-title" className="text-lg font-semibold text-slate-900">{t(isAudit ? "auditTitle" : "title", { label: subjectLabel })}</h2>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="p-1.5 -mr-1.5 rounded-md text-slate-500 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 <X className="w-4 h-4" aria-hidden />
@@ -81,24 +80,24 @@ export default function ShareDialog({ subject, subjectLabel, currency, estimated
             <div className="px-5 py-4">
               {created ? (
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                  <p className="text-sm font-medium text-emerald-950">{isAudit
-                      ? `${t("createdAudit", { when: dateTimeShortLocal(created.at, locale) })}${created.landed !== null ? ` · ${t("createdAuditLanded", { landed: money(created.landed, currency, locale) })}` : ""}`
+                  <p className="text-base font-medium text-emerald-950">{isAudit
+                      ? `${t("createdAudit", { when: dateTimeShortLocal(created.at, locale) })}${created.landed !== null ? `, ${t("createdAuditLanded", { landed: money(created.landed, currency, locale) })}` : ""}`
                       : t("created", { when: dateTimeShortLocal(created.at, locale), landed: created.landed !== null ? money(created.landed, currency, locale) : "—" })}</p>
                   <div className="mt-3 flex gap-2">
-                    <input readOnly value={created.url} aria-label={t("linkLabel")} onFocus={(e) => e.currentTarget.select()} className={`${input} font-mono text-xs`} />
+                    <input readOnly value={created.url} aria-label={t("linkLabel")} onFocus={(e) => e.currentTarget.select()} className={input} />
                     <button type="button" onClick={copy} className={`${btnSecondary} shrink-0`}>
                       {copied ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" aria-hidden /> : <Copy className="w-4 h-4 mr-1.5" aria-hidden />}
                       {copied ? t("copied") : t("copy")}
                     </button>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-base">
                     <a href={mailto} className="inline-flex items-center gap-1.5 font-medium text-emerald-950 underline underline-offset-2 hover:no-underline"><Mail className="w-4 h-4" aria-hidden />{t("mail.action")}</a>
-                    <span className="text-xs text-emerald-900">{t("shownOnce")}</span>
+                    <span className="text-emerald-900">{t("shownOnce")}</span>
                   </div>
                 </div>
               ) : (
                 <>
-                  {estimatedOnly ? <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{t("estimatedOnly")}</p> : null}
+                  {estimatedOnly ? <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("estimatedOnly")}</p> : null}
                   <div className="flex flex-wrap items-end gap-3">
                     <div>
                       <label className={label} htmlFor="share-days">{t("duration")}</label>
@@ -124,39 +123,32 @@ export default function ShareDialog({ subject, subjectLabel, currency, estimated
                       {pending ? t("creating") : t("create")}
                     </button>
                   </div>
-                  <label className="mt-4 flex items-start gap-2.5 text-sm text-slate-700">
-                    <input type="checkbox" className="mt-0.5" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
-                    <span>
-                      {t(isAudit ? "redactAudit" : "redact")}
-                      <span className="block text-xs text-slate-500">{t(isAudit ? "redactAuditHint" : "redactHint")}</span>
-                    </span>
+                  <label className="mt-4 flex items-start gap-2.5 text-base text-slate-700">
+                    <input type="checkbox" className="mt-1.5" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
+                    <span>{t(isAudit ? "redactAudit" : "redact")}</span>
                   </label>
-                  <p className="mt-3 text-xs text-slate-500">{t(isAudit ? "frozenHintAudit" : "frozenHint")}</p>
+                  <p className="mt-4 text-base text-slate-600">{t(isAudit ? "frozenHintAudit" : "frozenHint")}</p>
                 </>
               )}
             </div>
 
+            {shares?.length ? (
             <div className="border-t border-slate-200 px-5 py-4">
-              <h3 className="text-xs font-medium text-slate-500">{t("existing")}</h3>
-              {shares === null ? (
-                <p className="mt-2 text-sm text-slate-500">{t("loading")}</p>
-              ) : shares.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-500">{t("none")}</p>
-              ) : (
+              <h3 className="text-sm font-medium text-slate-600">{t("existing")}</h3>
                 <ul className="mt-2 divide-y divide-slate-100 max-h-56 overflow-y-auto">
                   {shares.map((s) => (
-                    <li key={s.id} className="py-2 flex items-center gap-3 text-sm">
-                      <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${s.status === "active" ? "bg-emerald-50 text-emerald-800 ring-emerald-600/20" : "bg-slate-100 text-slate-600 ring-slate-500/20"}`}>{t(`status.${s.status === "active" || s.status === "expired" || s.status === "revoked" ? s.status : "expired"}`)}</span>
+                    <li key={s.id} className="flex items-center gap-3 py-2.5 text-base">
+                      <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-sm font-medium ring-1 ring-inset ${s.status === "active" ? "bg-emerald-50 text-emerald-800 ring-emerald-600/20" : "bg-slate-100 text-slate-600 ring-slate-500/20"}`}>{t(`status.${s.status === "active" || s.status === "expired" || s.status === "revoked" ? s.status : "expired"}`)}</span>
                       <span className="min-w-0 flex-1 text-slate-700">
-                        {isAudit ? <span className="font-medium text-slate-900">{auditLabel(s.subject_label, locale)} · </span> : null}
+                        {isAudit ? <span className="font-medium text-slate-900">{auditLabel(s.subject_label, locale)}, </span> : null}
                         {t("row", { created: dateShort(s.created_at, locale), expires: dateShort(s.expires_at, locale) })}
-                        <span className="block text-xs text-slate-500">{s.view_count === 0 ? t("neverOpened") : t("opened", { count: s.view_count, when: s.last_viewed_at ? dateTimeShort(s.last_viewed_at, locale) : "—" })}</span>
+                        <span className="block text-sm text-slate-500">{s.view_count === 0 ? t("neverOpened") : t("opened", { count: s.view_count, when: s.last_viewed_at ? dateTimeShort(s.last_viewed_at, locale) : "—" })}</span>
                       </span>
                       {s.status === "active" ? (
                         <button
                           type="button"
                           disabled={pending}
-                          className="shrink-0 text-sm text-red-700 hover:underline disabled:opacity-50"
+                          className="shrink-0 text-red-700 hover:underline disabled:opacity-50"
                           onClick={() =>
                             start(async () => {
                               const r = await revokeShare(s.id);
@@ -172,8 +164,8 @@ export default function ShareDialog({ subject, subjectLabel, currency, estimated
                     </li>
                   ))}
                 </ul>
-              )}
             </div>
+            ) : null}
           </div>
         </div>
       ) : null}

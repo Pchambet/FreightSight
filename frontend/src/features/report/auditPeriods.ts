@@ -44,3 +44,10 @@ export function presetRange(preset: AuditPreset): { from: string; to: string } {
 }
 
 export const isDay = (v: string | undefined): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+/** The period an address asks for: two days, a preset, or nothing (`null`: everything there is). */
+export function askedPeriod(sp: { preset?: string; from?: string; to?: string }, fallback: AuditPreset | null): { preset: AuditPreset | "custom" | null; from?: string; to?: string } {
+  if (isDay(sp.from) && isDay(sp.to)) return { preset: "custom", from: sp.from, to: sp.to };
+  const preset = (AUDIT_PRESETS as readonly string[]).includes(sp.preset ?? "") ? (sp.preset as AuditPreset) : fallback;
+  return preset ? { preset, ...presetRange(preset) } : { preset };
+}

@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ClipboardList, Container, CornerDownLeft, FileUp, Plus, Receipt, Search, Settings, Ship, Tags, Truck, Upload, type LucideIcon } from "lucide-react";
-import { NAV_MAIN, NAV_MORE } from "@/components/layout/navConfig";
+import { ClipboardList, Container, CornerDownLeft, FileUp, Plus, Receipt, Search, Settings, Ship, Tags, Truck, Upload, type LucideIcon, FileText, History } from "lucide-react";
+import { NAV } from "@/components/layout/navConfig";
 import { skuHref } from "@/features/skus/href";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
@@ -130,14 +130,16 @@ export default function CommandPalette() {
       return href ? [{ id: `hit-${i}`, group: "results" as const, icon: HIT_ICON[h.kind] ?? Search, label: h.label, sub: [t(`palette.kind.${h.kind}`), h.sublabel].filter(Boolean).join(" · "), mono: h.kind !== "supplier", href }] : [];
     });
     const pages: Entry[] = [
-      ...[...NAV_MAIN, ...NAV_MORE].map((n) => ({ id: `page-${n.key}`, group: "pages" as const, icon: n.icon, label: t(`nav.${n.key}`), href: n.href })),
+      ...NAV.map((n) => ({ id: `page-${n.key}`, group: "pages" as const, icon: n.icon, label: t(`nav.${n.key}`), href: n.href })),
+      { id: "page-report", group: "pages" as const, icon: FileText, label: t("sheet.actions.open"), href: "/cost-audit" },
+      { id: "page-history", group: "pages" as const, icon: History, label: t("nav.audit"), href: "/audit" },
       { id: "page-settings", group: "pages" as const, icon: Settings, label: t("nav.settings"), href: "/settings" },
     ].filter((e) => match(e.label));
     const actions: Entry[] = [
       { id: "act-start", group: "actions" as const, icon: Plus, label: t("palette.action.newFile"), href: "/start" },
       { id: "act-container", group: "actions" as const, icon: Container, label: t("palette.action.addContainer"), href: "/containers#nouveau" },
       { id: "act-invoice", group: "actions" as const, icon: FileUp, label: t("palette.action.uploadInvoice"), href: "/invoices#depot" },
-      { id: "act-import", group: "actions" as const, icon: Upload, label: t("palette.action.importOrders"), href: "/imports/new" },
+      { id: "act-import", group: "actions" as const, icon: Upload, label: t("palette.action.importOrders"), href: "/imports" },
     ].filter((e) => match(e.label));
     return [...results, ...actions, ...pages];
   }, [hits, term, t]);
@@ -181,7 +183,7 @@ export default function CommandPalette() {
       >
         <Search className="w-4 h-4 shrink-0 text-slate-400" aria-hidden />
         <span className="flex-1 truncate text-left">{t("palette.trigger")}</span>
-        <kbd className="hidden sm:inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-sans font-medium text-slate-500">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+        <kbd className="hidden sm:inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 text-sm font-sans font-medium text-slate-500">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
 
       {open ? (
@@ -208,7 +210,7 @@ export default function CommandPalette() {
                 placeholder={t("palette.placeholder")}
                 className="flex-1 h-12 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 outline-none"
               />
-              <kbd className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] font-sans text-slate-500">Esc</kbd>
+              <kbd className="rounded border border-slate-200 px-1.5 py-0.5 text-sm font-sans text-slate-500">Esc</kbd>
             </div>
 
             <ul ref={listRef} id="palette-list" role="listbox" aria-label={t("palette.title")} className="max-h-[52vh] overflow-y-auto p-2">
@@ -217,7 +219,7 @@ export default function CommandPalette() {
                 if (rows.length === 0) return null;
                 return (
                   <li key={g} role="presentation">
-                    <div className="px-2 pt-2 pb-1 text-[11px] font-medium text-slate-500">{t(`palette.group.${g}`)}</div>
+                    <div className="px-2 pt-2 pb-1 text-sm font-medium text-slate-500">{t(`palette.group.${g}`)}</div>
                     <ul role="group">
                       {rows.map((e) => {
                         const index = entries.indexOf(e);
@@ -235,7 +237,7 @@ export default function CommandPalette() {
                           >
                             <e.icon className={`w-4 h-4 shrink-0 ${on ? "text-blue-600" : "text-slate-400"}`} aria-hidden />
                             <span className={`truncate text-slate-900 ${e.mono && e.group === "results" ? "font-mono" : ""}`}>{e.label}</span>
-                            {e.sub ? <span className="truncate text-xs text-slate-500">{e.sub}</span> : null}
+                            {e.sub ? <span className="truncate text-sm text-slate-500">{e.sub}</span> : null}
                             {on ? <CornerDownLeft className="ml-auto w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden /> : null}
                           </li>
                         );
@@ -247,7 +249,7 @@ export default function CommandPalette() {
               {entries.length === 0 ? <li role="presentation" className="px-3 py-8 text-center text-sm text-slate-500">{searching ? t("palette.searching") : t("palette.nothing", { q: term })}</li> : null}
             </ul>
 
-            <div className="flex items-center gap-4 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
+            <div className="flex items-center gap-4 border-t border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-500">
               <span><kbd className="font-sans">↑↓</kbd> {t("palette.hintMove")}</span>
               <span><kbd className="font-sans">↵</kbd> {t("palette.hintOpen")}</span>
               <span className="ml-auto" aria-live="polite">{searching ? t("palette.searching") : term.length >= 2 ? t("palette.count", { count: hits.length }) : t("palette.hintType")}</span>

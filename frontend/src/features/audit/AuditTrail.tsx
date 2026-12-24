@@ -1,6 +1,5 @@
 import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Card } from "@/components/layout/AppShell";
 import { auditDiff, auditEntityRef, type Formatters } from "@/features/audit/format";
 import { api, type AuditEntry } from "@/lib/api/client";
 import { periodTitle } from "@/features/periods/format";
@@ -78,39 +77,36 @@ export async function AuditEntries({ entries, labels }: { entries: AuditEntry[];
     pair: (name: string, value: string) => t("pair", { name, value }),
     label: (id: string) => labels?.[id],
   };
-  const entityLabel = (type: string) => (t.has(`entity.${type}`) ? t(`entity.${type}`) : type);
-  if (entries.length === 0) return <p className="px-5 py-6 text-sm text-slate-500">{t("empty")}</p>;
+  if (entries.length === 0) return <p className="px-5 py-10 text-center text-base text-slate-600">{t("empty")}</p>;
   return (
-    <ul className="divide-y divide-slate-200">
+    <ul className="divide-y divide-slate-100">
       {entries.map((e) => {
         const key = e.action.replace(".", "_");
         // One field can mean two things: the costs an import wrote, the costs its undo deleted.
         const field = (name: string) => (t.has(`fieldsByAction.${key}.${name}`) ? t(`fieldsByAction.${key}.${name}`) : formatters.field(name));
         const [before, after] = base ? [priced(e.before as Json, base, locale), priced(e.after as Json, base, locale)] : [e.before as Json, e.after as Json];
         const changes = auditDiff(before, after, { ...formatters, field });
-        const ref = auditEntityRef(e.entity_type, e.entity_id, e.before as Json, e.after as Json, entityLabel, formatters);
+        const ref = auditEntityRef(e.entity_type, e.entity_id, e.before as Json, e.after as Json, formatters);
         return (
-          <li key={e.id} className="px-5 py-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="text-sm font-medium text-slate-900">
-                {action.has(key) ? action(key) : e.action}
-                <span className="ml-2 text-xs font-normal text-slate-500">{ref}</span>
-              </div>
-              {/* A member the API can no longer name gets a plain label, never a uuid fragment. */}
-              <div className="text-xs text-slate-500 tabular-nums whitespace-nowrap">{dateTimeShort(e.at, locale)} · {e.actor_user_id ? (e.actor_name ?? t("actorUnknown")) : t("system")}</div>
-            </div>
-            {changes.length ? (
-              // A long field name wraps within its share instead of squeezing the value on a phone.
-              <dl className="mt-1.5 grid gap-x-4 gap-y-0.5 text-xs" style={{ gridTemplateColumns: "fit-content(45%) 1fr" }}>
-                {changes.slice(0, 12).map((c) => (
-                  <div key={c.key} className="contents">
-                    <dt className="text-slate-500">{c.label}</dt>
-                    <dd className="text-slate-700 wrap-anywhere"><span className="text-slate-500 line-through decoration-slate-300">{c.from}</span> → {c.to}</dd>
-                  </div>
-                ))}
-                {changes.length > 12 ? <div className="col-span-2 text-slate-500">…</div> : null}
-              </dl>
-            ) : <div className="text-xs text-slate-500 mt-0.5">{t("unchanged")}</div>}
+          <li key={e.id}>
+            <details className="group">
+              <summary className={`flex list-none flex-wrap items-baseline gap-x-6 gap-y-0.5 px-5 py-3 text-base [&::-webkit-details-marker]:hidden ${changes.length ? "cursor-pointer hover:bg-slate-50" : ""}`}>
+                <span className="min-w-0 flex-1 basis-72 text-slate-900">{action.has(key) ? action(key) : e.action} <span className="text-slate-500">{ref}</span></span>
+                {/* A member the API can no longer name gets a plain label, never a uuid fragment. */}
+                <span className="text-sm tabular-nums text-slate-600">{[e.actor_user_id ? (e.actor_name ?? t("actorUnknown")) : null, dateTimeShort(e.at, locale)].filter(Boolean).join(", ")}</span>
+              </summary>
+              {changes.length ? (
+                // A long field name wraps within its share instead of squeezing the value on a phone.
+                <dl className="grid gap-x-6 gap-y-1 bg-slate-50 px-5 py-3 text-sm" style={{ gridTemplateColumns: "fit-content(45%) 1fr" }}>
+                  {changes.map((c) => (
+                    <div key={c.key} className="contents">
+                      <dt className="text-slate-600">{c.label}</dt>
+                      <dd className="wrap-anywhere"><span className="text-slate-500 line-through decoration-slate-300">{c.from}</span> → {c.to}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </details>
           </li>
         );
       })}
@@ -118,15 +114,18 @@ export async function AuditEntries({ entries, labels }: { entries: AuditEntry[];
   );
 }
 
-/** Compact history card for one entity, with a link to the full log. */
+const SHOWN = 10;
+
+/** The last things done to one object, with the way to all of them. */
 export default async function AuditTrail({ entityType, entityId }: { entityType: string; entityId: string }) {
   const t = await getTranslations("audit");
-  const res = await api.GET("/api/v1/audit-log", { params: { query: { entity_type: entityType, entity_id: entityId, limit: 10 } } });
+  const res = await api.GET("/api/v1/audit-log", { params: { query: { entity_type: entityType, entity_id: entityId, limit: SHOWN } } });
   const entries = res.data?.entries ?? [];
   const labels = res.data?.labels ?? {};
   return (
-    <Card title={t("cardTitle")} right={<Link href={`/audit?entity_type=${entityType}&entity_id=${entityId}`} className="text-xs text-blue-600 hover:underline">{t("seeAll")}</Link>}>
+    <>
       <AuditEntries entries={entries} labels={labels} />
-    </Card>
+      {entries.length === SHOWN ? <Link href={`/audit?entity_type=${entityType}&entity_id=${entityId}`} className="block border-t border-slate-100 px-5 py-3.5 text-base font-medium text-blue-700 hover:bg-slate-50">{t("seeAll")}</Link> : null}
+    </>
   );
 }

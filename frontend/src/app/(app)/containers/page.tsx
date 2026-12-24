@@ -6,13 +6,13 @@ import { ArrowDown, ArrowUp, LockKeyhole, Search } from "lucide-react";
 import { PageHeader, btnPrimary } from "@/components/layout/AppShell";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
 import { ContainerStatus } from "@/components/shared/Badges";
-import { Money } from "@/components/shared/Money";
+import Estimated from "@/components/shared/Estimated";
 import NewContainerForm from "@/features/containers/NewContainerForm";
 import { periodTitle } from "@/features/periods/format";
 import { FobMissingLine } from "@/features/report/FobMissing";
 import { api, type ContainerSummary } from "@/lib/api/client";
 import { demurrageRelevant } from "@/lib/domain";
-import { pct } from "@/lib/format";
+import { moneyWhole, pct } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("containers");
@@ -26,6 +26,7 @@ const VIEWS = {
   active: (c: ContainerSummary) => !isClosed(c),
   closed: isClosed,
   exposed: (c: ContainerSummary) => !isClosed(c) && demurrageRelevant(c) && ["MEDIUM", "HIGH", "INCURRING"].includes(c.dnd_risk),
+  estimated: (c: ContainerSummary) => Number(c.estimated_base) > 0,
   nocost: (c: ContainerSummary) => c.load_count > 0 && !c.cost_types_present?.length,
 };
 type View = keyof typeof VIEWS;
@@ -107,7 +108,7 @@ export default async function ContainersPage({ searchParams }: { searchParams: P
               <thead className="border-b border-slate-200 text-sm text-slate-600">
                 <tr>
                   {header("container")}
-                  <th scope="col" className="px-3 py-3 text-left font-medium">{t("th.status")}</th>
+                  <th scope="col" className="px-3 py-3 text-left font-medium max-sm:hidden">{t("th.status")}</th>
                   <th scope="col" className="hidden px-3 py-3 text-left font-medium lg:table-cell">{t("th.orders")}</th>
                   {header("fob", true)}
                   {header("allocated", true)}
@@ -121,16 +122,17 @@ export default async function ContainersPage({ searchParams }: { searchParams: P
                 ) : rows.map((c, i) => (
                   <Fragment key={c.id}>
                     {grouped && (i === 0 || i === moving) ? <tr><th colSpan={5} scope="colgroup" className="bg-slate-50 px-5 py-2 text-left text-sm font-medium text-slate-600">{t(i === 0 ? "views.active" : "views.closed")}</th></tr> : null}
-                    <tr className="h-14 hover:bg-slate-50">
-                      <td className="whitespace-nowrap pl-5 pr-3">
+                    <tr className="h-13 hover:bg-slate-50">
+                      <td className="whitespace-nowrap py-2 pl-5 pr-3">
                         <Link href={`/container/${c.id}`} className="font-medium text-slate-900 hover:text-blue-700">{c.container_number}</Link>
                         {c.closed_period ? <span title={tp("lock", { month: periodTitle(c.closed_period, locale) })} className="ml-1.5 inline-flex align-middle text-slate-400"><LockKeyhole className="h-3.5 w-3.5" aria-hidden /><span className="sr-only">{tp("lock", { month: periodTitle(c.closed_period, locale) })}</span></span> : null}
+                        <span className="block text-sm sm:hidden"><ContainerStatus container={c} /></span>
                       </td>
-                      <td className="whitespace-nowrap px-3"><ContainerStatus container={c} /></td>
+                      <td className="whitespace-nowrap px-3 max-sm:hidden"><ContainerStatus container={c} /></td>
                       <td className="hidden px-3 text-slate-600 lg:table-cell">{c.po_numbers?.join(", ") || "—"}</td>
-                      <td className="whitespace-nowrap px-3 text-right tabular-nums text-slate-600 max-sm:hidden"><Money amount={c.fob_base} currency={currency} />{c.fob_missing ? <FobMissingLine href={`/container/${c.id}`} /> : null}</td>
+                      <td className="whitespace-nowrap px-3 text-right tabular-nums text-slate-600 max-sm:hidden">{moneyWhole(c.fob_base, currency, locale)}{c.fob_missing ? <FobMissingLine href={`/container/${c.id}`} /> : null}</td>
                       <td className="whitespace-nowrap pl-3 pr-5 text-right tabular-nums">
-                        {c.cost_types_present?.length ? <><span className="font-medium"><Money amount={c.allocated_base} currency={currency} /></span><span className="ml-2 inline-block w-12 text-sm text-slate-600 max-sm:hidden">{Number(c.fob_base) > 0 ? pct((Number(c.allocated_base) / Number(c.fob_base)) * 100, locale, 0) : ""}</span></> : <span className="text-sm text-amber-800">{t("noInvoice")}</span>}
+                        {c.cost_types_present?.length ? <><Estimated when={Number(c.estimated_base) > 0} /><span className="font-medium">{moneyWhole(c.allocated_base, currency, locale)}</span><span className="ml-2 inline-block w-12 text-sm text-slate-600 max-sm:hidden">{Number(c.fob_base) > 0 ? pct((Number(c.allocated_base) / Number(c.fob_base)) * 100, locale, 0) : ""}</span></> : <span className="text-sm text-amber-800">{t("noInvoice")}</span>}
                       </td>
                     </tr>
                   </Fragment>

@@ -93,8 +93,8 @@ function LineRow({ invoiceId, line, targets, settled, refundTo }: { invoiceId: s
           <div className="flex items-baseline justify-between gap-3">
             <div className="text-sm font-medium text-slate-900 truncate">{line.line_no}. {line.description}</div>
             <span className="flex items-center gap-2 shrink-0">
-              {line.refund ? <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20">{t("refund")}</span> : null}
-              {missing.length > 0 ? <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">{t("toComplete", { what: missing.join(", ") })}</span> : null}
+              {line.refund ? <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-sm font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20">{t("refund")}</span> : null}
+              {missing.length > 0 ? <span className="rounded bg-amber-50 px-1.5 py-0.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">{t("toComplete", { what: missing.join(", ") })}</span> : null}
             </span>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-[6.5rem_4.5rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
@@ -117,7 +117,7 @@ function LineRow({ invoiceId, line, targets, settled, refundTo }: { invoiceId: s
               {/* The cost this refund reduces, among the invoiced costs of its type on its target. */}
               {line.refund && line.target_id && line.cost_type ? (
                 candidates.length ? (
-                  <label className="col-span-2 md:col-span-5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <label className="col-span-2 md:col-span-5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
                     <span className="font-medium">{t("refundTo")}</span>
                     <select
                       aria-label={t("refundTo")}
@@ -135,7 +135,7 @@ function LineRow({ invoiceId, line, targets, settled, refundTo }: { invoiceId: s
                     </select>
                   </label>
                 ) : (
-                  <p className="col-span-2 md:col-span-5 text-xs text-amber-700">{t("refundNone")}</p>
+                  <p className="col-span-2 md:col-span-5 text-sm text-amber-700">{t("refundNone")}</p>
                 )
               ) : null}
             </div>
@@ -143,7 +143,7 @@ function LineRow({ invoiceId, line, targets, settled, refundTo }: { invoiceId: s
             <div className="mt-1 space-y-0.5">
               {/* Amber asks for a check, red warns of a double count, grey only records a fact. */}
               {formattedNotes.map((n, i) => (
-                <div key={i} className={`text-xs ${n.duplicate ? "text-red-800 font-medium" : n.info ? "text-slate-500" : "text-amber-700"}`}>{n.text}</div>
+                <div key={i} className={`text-sm ${n.duplicate ? "text-red-800 font-medium" : n.info ? "text-slate-500" : "text-amber-700"}`}>{n.text}</div>
               ))}
             </div>
           ) : null}
@@ -283,7 +283,7 @@ function AddLineForm({ invoiceId, targets }: { invoiceId: string; targets: Targe
   const options = scope ? targets[scope] : [];
   return (
     <div className="px-5 py-4 border-t border-slate-200 bg-slate-50/60 space-y-2">
-      <div className="text-xs font-medium text-slate-500">{t("addLineTitle")}</div>
+      <div className="text-sm font-medium text-slate-500">{t("addLineTitle")}</div>
       <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
         <input aria-label={tl("description")} placeholder={tl("description")} value={description} onChange={(e) => setDescription(e.target.value)} className={`${input} md:col-span-2`} />
         <input aria-label={tl("amount")} placeholder={amountPlaceholder(locale)} value={amount} onChange={(e) => setAmount(e.target.value)} className={`${input} text-right tabular-nums`} />
@@ -404,7 +404,7 @@ export default function ReviewPanel({ invoice, targets }: { invoice: InvoiceResp
       {lines.length === 0 ? <p role={reading ? "status" : undefined} className="flex items-center gap-3 px-5 py-6 text-lg">{reading ? <Loader2 className="h-5 w-5 animate-spin text-blue-600" aria-hidden /> : null}{t(reading ? "reading" : "noLines")}</p> : null}
       {editable && !newBox ? <BulkAttach key={unattached.join(",")} invoiceId={invoice.id} lineIds={unattached} targets={targets} /> : null}
       {editable && !simple && !wholeInvoice && lines.length > unattached.length ? (
-        <div className="px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" aria-live="polite">
+        <div className="px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-live="polite">
           <span className={`inline-flex items-center gap-1.5 font-medium ${acceptedCount === 0 ? "text-slate-600" : incomplete === 0 ? "text-emerald-800" : "text-amber-800"}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${acceptedCount === 0 ? "bg-slate-400" : incomplete === 0 ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden />
             {acceptedCount === 0 ? t("progressNone", { count: lines.length }) : incomplete === 0 ? t("progressReady", { count: acceptedCount }) : t("progress", { ready: acceptedCount - incomplete, accepted: acceptedCount, incomplete })}

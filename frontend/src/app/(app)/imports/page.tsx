@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Card, PageHeader, td, tdRight, th, thRight } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/layout/AppShell";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
+import Breadcrumb from "@/components/shared/Breadcrumb";
 import ScrollRegion from "@/components/shared/ScrollRegion";
-import ImportSteps from "@/features/imports/ImportSteps";
+import ContinueImport from "@/features/imports/ContinueImport";
 import DeleteImportButton from "@/features/imports/DeleteImportButton";
 import { deleteTarget } from "@/features/imports/deleteTarget";
-import { importResultLine, importStepStates } from "@/features/imports/stepStates";
-import { api } from "@/lib/api/client";
+import ImportDrop from "@/features/imports/ImportDrop";
+import { importResultLine, rowsLeftOut } from "@/features/imports/importResult";
+import ImportTemplates from "@/features/imports/ImportTemplates";
+import { api, type ImportJobResponse } from "@/lib/api/client";
 import { dateShort } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,72 +18,77 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  PARSED: "bg-slate-100 text-slate-700",
-  VALIDATED: "bg-blue-50 text-blue-700",
-  DONE: "bg-emerald-50 text-emerald-700",
-  FAILED: "bg-red-50 text-red-700",
-};
+const th = "px-3 py-3 font-medium first:pl-5 last:pr-5";
+const waits = (j: ImportJobResponse) => j.status !== "DONE";
 
 export default async function ImportsPage() {
-  const [{ data }, kindsRes, t, tc, locale, org] = await Promise.all([
+  const [jobsRes, kindsRes, org, t, locale] = await Promise.all([
     api.GET("/api/v1/imports"),
     api.GET("/api/v1/imports/kinds"),
-    getTranslations("imports"),
-    getTranslations("common"),
-    getLocale(),
     api.GET("/api/v1/organization"),
+    getTranslations("imports"),
+    getLocale(),
   ]);
-  const jobs = data ?? [];
+  const all = jobsRes.data ?? [];
   const kinds = kindsRes.data ?? [];
   const base = org.data?.base_currency ?? "EUR";
-  const states = await importStepStates(jobs, base);
+  // What waits is on top, in the order the files build on each other: the price list lends its rates to
+  // the orders written after it, costs land on the containers already there.
+  const order = kinds.map((k) => k.kind);
+  const jobs = [...all.filter(waits).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)), ...all.filter((j) => !waits(j))];
   return (
     <>
+      <Breadcrumb backHref="/purchase-orders" backLabel={t("back")} />
       <PageHeader title={t("title")} />
-      {/* The page is the steps: each file is dropped on its own, in order, and says where it stands. */}
-      {kinds.length ? <div className="mb-6"><ImportSteps kinds={kinds} states={states} /></div> : <ApiErrorNotice error={kindsRes.error} retryHref="/imports" />}
-      {jobs.length ? (
-      <Card title={t("history")}>
-        <ScrollRegion label={t("history")}>
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.date")}</th><th className={th}>{t("th.file")}</th><th className={th}>{t("th.kind")}</th><th className={th}>{t("th.status")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.errors")}</th><th className={th}>{t("th.result")}</th><th className="sticky right-0 w-px bg-slate-50 px-2"><span className="sr-only">{t("th.actions")}</span></th></tr></thead>
-            <tbody className="divide-y divide-slate-200">
-              {jobs.map((j) => {
+      {jobsRes.error ? <ApiErrorNotice error={jobsRes.error} retryHref="/imports" /> : null}
+      <div className="space-y-6">
+        <ImportDrop />
+        {jobs.length ? (
+          <ScrollRegion label={t("history")} className="rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-base">
+              <thead className="border-b border-slate-200 text-left text-sm text-slate-600">
+                <tr>
+                  <th scope="col" className={th}>{t("th.file")}</th>
+                  <th scope="col" className={th}>{t("th.content")}</th>
+                  <th scope="col" className={`${th} hidden sm:table-cell`}>{t("th.date")}</th>
+                  <th scope="col" className={th}><span className="sr-only">{t("th.actions")}</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {jobs.map((j) => {
                   const target = deleteTarget(j);
+                  // An ERP-synced job has no uploaded file: its synthetic name is not shown as one.
+                  const file = j.source === "erp_sync" ? t("source.erp_sync") : (j.original_filename ?? "—");
+                  const leftOut = waits(j) || j.undone_at ? 0 : rowsLeftOut(j.report);
                   return (
-                  // The anchor a « file already imported » refusal leads to.
-                  <tr key={j.id} id={`import-${j.id}`} className="scroll-mt-24 target:bg-amber-50">
-                    <td className={`${td} text-slate-600`}>{dateShort(j.created_at, locale)}</td>
-                    {/* An ERP-synced job has no uploaded file: its synthetic name is not shown as one. */}
-                    <td className={td}>{j.source === "erp_sync" ? t("source.erp_sync") : (j.original_filename ?? tc("empty"))}</td>
-                    <td className={`${td} text-xs text-slate-600`}>{t(`kind.${j.kind}`)}</td>
-                    <td className={td}>
-                      {j.undone_at ? (
-                        <span className="inline-flex rounded-md px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600">{t("undoneOn", { date: dateShort(j.undone_at, locale) })}</span>
-                      ) : (
-                        <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[j.status]}`}>{t(`status.${j.status}`)}</span>
-                      )}
-                    </td>
-                    <td className={tdRight}>{j.row_count}</td>
-                    <td className={`${tdRight} ${j.error_count ? "text-amber-700" : ""}`}>{j.error_count}</td>
-                    <td className={`${td} min-w-48 max-w-72 whitespace-normal text-xs text-slate-600`}>
-                      {j.status === "DONE"
-                        ? importResultLine(j, t, base, locale)
-                        : j.status === "PARSED" || j.status === "VALIDATED"
-                          ? <Link href={`/imports/new?job=${j.id}`} className="text-blue-600 hover:underline">{t("continue")}</Link>
-                          : tc("empty")}
-                    </td>
-                    {/* Held at the right edge: on a table wider than its room the bin stays in sight. */}
-                    <td className="sticky right-0 w-px bg-white px-2 py-1 text-right">{target ? <DeleteImportButton target={target} /> : null}</td>
-                  </tr>
+                    // The anchor a « file already imported » refusal and the audit's preparation lead to.
+                    <tr key={j.id} id={`import-${j.id}`} className="h-14 scroll-mt-24 target:bg-amber-50">
+                      <td className="max-w-72 py-2 pl-5 pr-3 font-medium text-slate-900 wrap-anywhere">{file}</td>
+                      <td className="px-3 py-2">
+                        {t(`kind.${j.kind}`)}
+                        {waits(j) ? (
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="rounded bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-900">{t("waiting")}</span>
+                            <ContinueImport id={j.id} file={file} />
+                          </div>
+                        ) : (
+                          <p className="text-sm text-slate-600">
+                            {j.undone_at ? t("undoneOn", { date: dateShort(j.undone_at, locale) }) : importResultLine(j, t, base, locale)}
+                            {leftOut ? <span className="font-medium text-amber-800"> · {t("leftOut", { count: leftOut })}</span> : null}
+                          </p>
+                        )}
+                      </td>
+                      <td className="hidden whitespace-nowrap px-3 tabular-nums text-slate-600 sm:table-cell">{dateShort(j.committed_at ?? j.created_at, locale)}</td>
+                      <td className="w-px pl-1 pr-3 text-right">{target ? <DeleteImportButton target={target} /> : null}</td>
+                    </tr>
                   );
-              })}
-            </tbody>
-          </table>
-        </ScrollRegion>
-      </Card>
-      ) : null}
+                })}
+              </tbody>
+            </table>
+          </ScrollRegion>
+        ) : null}
+        {kinds.length ? <ImportTemplates kinds={kinds} /> : null}
+      </div>
     </>
   );
 }

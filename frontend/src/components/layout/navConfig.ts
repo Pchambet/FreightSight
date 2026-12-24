@@ -1,6 +1,6 @@
-import { BarChart3, ClipboardList, Container, FileSearch, History, LayoutDashboard, LockKeyhole, Receipt, Upload, type LucideIcon } from "lucide-react";
+import { BarChart3, ClipboardList, Container, LayoutDashboard, Receipt, type LucideIcon } from "lucide-react";
 
-export type NavKey = "overview" | "reports" | "periods" | "costAudit" | "containers" | "purchaseOrders" | "invoices" | "imports" | "audit";
+export type NavKey = "overview" | "containers" | "invoices" | "purchaseOrders" | "reports";
 
 export type NavItem = {
   href: string;
@@ -9,21 +9,16 @@ export type NavItem = {
   match: (pathname: string) => boolean;
 };
 
-const under = (root: string) => (p: string) => p === root || p.startsWith(`${root}/`);
+const under = (...roots: string[]) => (p: string) => roots.some((root) => p === root || p.startsWith(`${root}/`));
 
-/** What someone opens the application for: what do I earn on each article, from which box, with which invoice. */
-export const NAV_MAIN: NavItem[] = [
-  { href: "/overview", key: "overview", icon: LayoutDashboard, match: (p) => under("/overview")(p) || under("/skus")(p) },
-  { href: "/containers", key: "containers", icon: Container, match: (p) => p === "/containers" || p.startsWith("/container/") },
+/**
+ * What someone opens the application for, in five places. Everything else is reached from the one it
+ * belongs to: a month and the report from the analyses, a file from the orders, the history from the settings.
+ */
+export const NAV: NavItem[] = [
+  { href: "/overview", key: "overview", icon: LayoutDashboard, match: under("/overview", "/skus") },
+  { href: "/containers", key: "containers", icon: Container, match: under("/containers", "/container") },
   { href: "/invoices", key: "invoices", icon: Receipt, match: under("/invoices") },
-];
-
-/** The rest of the work, folded until it is needed: orders, analyses, closing, and where the data came from. The bell holds the alerts. */
-export const NAV_MORE: NavItem[] = [
-  { href: "/purchase-orders", key: "purchaseOrders", icon: ClipboardList, match: under("/purchase-orders") },
-  { href: "/reports", key: "reports", icon: BarChart3, match: under("/reports") },
-  { href: "/cost-audit", key: "costAudit", icon: FileSearch, match: under("/cost-audit") },
-  { href: "/periods", key: "periods", icon: LockKeyhole, match: under("/periods") },
-  { href: "/imports", key: "imports", icon: Upload, match: under("/imports") },
-  { href: "/audit", key: "audit", icon: History, match: under("/audit") },
+  { href: "/purchase-orders", key: "purchaseOrders", icon: ClipboardList, match: under("/purchase-orders", "/imports") },
+  { href: "/reports", key: "reports", icon: BarChart3, match: under("/reports", "/periods", "/cost-audit") },
 ];

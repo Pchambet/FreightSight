@@ -22,7 +22,7 @@ export default function DemoPage() {
     <div lang="fr" className={`${displayFont.variable} flex min-h-screen flex-col bg-white text-slate-900`}>
       <SiteHeader inDemo />
       {/* The words of the application's table and of its fields, and nothing else of the dictionary. */}
-      <NextIntlClientProvider locale="fr" messages={{ overview: { prices: fr.overview.prices }, arrival: { goods: fr.arrival.goods } }}>
+      <NextIntlClientProvider locale="fr" messages={{ common: { estimated: fr.common.estimated }, overview: { prices: fr.overview.prices }, arrival: { goods: fr.arrival.goods } }}>
         <DemoTour />
       </NextIntlClientProvider>
     </div>

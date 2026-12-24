@@ -1,7 +1,6 @@
 import Link from "@/components/ui/AppLink";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CheckCircle2 } from "lucide-react";
-import CollapsibleSection from "@/components/shared/CollapsibleSection";
+import { ChevronDown } from "lucide-react";
 import { skuHref } from "@/features/skus/href";
 import { api, type Schemas } from "@/lib/api/client";
 import { money } from "@/lib/format";
@@ -31,25 +30,25 @@ function remedy(item: Item): { key: string; href: string } | null {
     case "CONTAINERS_WITHOUT_DATE":
     case "CONTAINERS_WITHOUT_ROUTE":
     case "CLOCKS_RUNNING":
-      return { key: "importContainers", href: "/imports/new?kind=CONTAINERS" };
+      return { key: "importContainers", href: "/imports" };
     case "CONTAINERS_WITHOUT_GOODS":
-      return { key: "importOrders", href: "/imports/new?kind=PURCHASE_ORDERS" };
+      return { key: "importOrders", href: "/imports" };
     case "CONTAINERS_WITHOUT_COST":
     case "CONTAINERS_WITHOUT_FREIGHT":
       return { key: "dropInvoices", href: "/invoices#depot" };
     case "CONTAINERS_WITHOUT_DUTY":
-      return { key: "importCosts", href: "/imports/new?kind=COSTS" };
+      return { key: "importCosts", href: "/imports" };
     case "INVOICES_NOT_READ":
       return { key: "seeInvoices", href: "/invoices" };
     case "INVOICES_TO_REVIEW":
       return { key: "reviewFirst", href: first ? `/invoices/${first.id}` : "/invoices?filter=review" };
     case "COSTS_UNALLOCATED":
       // The duty rate comes with the order lines: a price list imported after them lends it to none.
-      if (item.params?.reason === "MISSING_DUTY_RATE") return { key: "reimportOrdersWithRates", href: "/imports/new?kind=PURCHASE_ORDERS" };
+      if (item.params?.reason === "MISSING_DUTY_RATE") return { key: "reimportOrdersWithRates", href: "/imports" };
       if (item.params?.reason === "NO_TARGET") return { key: "loadContainer", href: `${onFirst("/containers")}#chargements` };
       return { key: "openContainer", href: onFirst("/containers") };
     case "LINES_WITHOUT_DUTY_RATE":
-      return { key: "reimportOrdersWithRates", href: "/imports/new?kind=PURCHASE_ORDERS" };
+      return { key: "reimportOrdersWithRates", href: "/imports" };
     case "SAME_INVOICE_TWICE":
     case "DUTY_GAP":
       return { key: "openContainer", href: onFirst("/containers") };
@@ -73,7 +72,7 @@ function remedy(item: Item): { key: string; href: string } | null {
       // Confirmed or corrected on the order itself; each order concerned is listed beside this link.
       return { key: "checkOrderRate", href: first ? `${EXAMPLE_HREF[first.kind](first.id)}#taux` : "/purchase-orders" };
     case "NO_SALE_PRICE":
-      return { key: "importPrices", href: "/imports/new?kind=PRODUCTS" };
+      return { key: "importPrices", href: "/imports" };
     case "NO_ASSUMED_COEFFICIENT":
       return { key: "setCoefficient", href: "/overview" };
     default:
@@ -96,8 +95,6 @@ export default async function AuditPreparation({ periodFrom, periodTo }: { perio
   ]);
   if (res.error || !res.data) return null; // the audit page says what failed; this list is an aid, not the result
   const { items, base_currency } = res.data;
-  const blocking = items.filter((i) => i.severity === "blocking");
-  const limits = items.filter((i) => i.severity === "limits");
 
   const sentence = (i: Item) => {
     const reason = i.params?.reason && terr.has(i.params.reason) ? terr(i.params.reason) : (i.params?.reason ?? "");
@@ -105,49 +102,30 @@ export default async function AuditPreparation({ periodFrom, periodTo }: { perio
   };
   const row = (i: Item) => {
     const fix = remedy(i);
-    // The sentence already says how many; these are a few of them to open (the count does not always
-    // count the same objects: unallocated costs are shown by the containers that carry them).
-    const shown = (i.examples ?? []).slice(0, 3);
     return (
-      <li key={`${i.code}-${i.params?.reason ?? ""}`} className="py-3 first:pt-0 last:pb-0">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className="text-sm text-slate-800">
-            {sentence(i)}{" "}
-            <span className="ml-1 text-xs text-slate-500">{t(`section.${i.section}`)}</span>
-          </p>
-          {i.amount_base && !isZero(i.amount_base) ? <span className="text-sm font-medium tabular-nums text-slate-900">{t("amount", { amount: money(i.amount_base, base_currency, locale) })}</span> : null}
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          {shown.map((e) => (
-            <Link key={e.id} href={EXAMPLE_HREF[e.kind](e.id)} className="font-mono text-blue-700 underline underline-offset-2 hover:no-underline">{e.label}</Link>
-          ))}
-          {fix ? <Link href={fix.href} className="font-medium text-blue-700 underline underline-offset-2 hover:no-underline">{t(`remedy.${fix.key}`)} →</Link> : null}
-        </div>
+      <li key={`${i.code}-${i.params?.reason ?? ""}`} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3 text-base">
+        <span className="min-w-0 flex-1 basis-80 text-slate-700">
+          {sentence(i)}
+          {i.amount_base && !isZero(i.amount_base) ? <span className="ml-2 font-medium tabular-nums">{money(i.amount_base, base_currency, locale)}</span> : null}
+          {/* A few of them to open: the count does not always count the same objects. */}
+          {i.examples?.length ? <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm">{i.examples.slice(0, 3).map((e) => <Link key={e.id} href={EXAMPLE_HREF[e.kind](e.id)} className="text-blue-700 hover:underline">{e.label}</Link>)}</span> : null}
+        </span>
+        {fix ? <Link href={fix.href} className="font-medium text-blue-700 hover:underline">{t(`remedy.${fix.key}`)}</Link> : null}
       </li>
     );
   };
+  if (!items.length) return null;
+  // What would make the report wrong comes first, and is the only thing that speaks up.
+  const wrong = items.filter((i) => i.severity === "blocking");
+  const rest = items.filter((i) => i.severity !== "blocking");
 
   return (
-    <div className="mb-6 print:hidden">
-      <CollapsibleSection id="preparation" title={t("title")} hint={t("summary", { blocking: blocking.length, limits: limits.length })}>
-        <div className="px-5 py-4 space-y-5">
-          {items.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-emerald-800"><CheckCircle2 className="w-4 h-4" aria-hidden />{t("clear")}</p>
-          ) : null}
-          {blocking.length ? (
-            <div>
-              <h2 className="text-sm font-medium text-red-700">{t("blocking")}</h2>
-              <ul className="mt-2 divide-y divide-slate-100">{blocking.map(row)}</ul>
-            </div>
-          ) : null}
-          {limits.length ? (
-            <div>
-              <h2 className="text-sm font-medium text-slate-600">{t("limits")}</h2>
-              <ul className="mt-2 divide-y divide-slate-100">{limits.map(row)}</ul>
-            </div>
-          ) : null}
-        </div>
-      </CollapsibleSection>
-    </div>
+    <details id="preparation" className="group mb-6 rounded-xl border border-slate-200 bg-white print:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-base [&::-webkit-details-marker]:hidden">
+        <span className={wrong.length ? "font-medium text-amber-900" : "text-slate-600"}>{wrong.length ? t("wrong", { count: wrong.length }) : t("rest", { count: rest.length })}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <ul className="divide-y divide-slate-100 border-t border-slate-200">{[...wrong, ...rest].map(row)}</ul>
+    </details>
   );
 }

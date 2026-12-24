@@ -280,7 +280,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Purchase Orders */
+        /**
+         * List Purchase Orders
+         * @description The orders, by number. `fees` adds what each one's goods were charged: it runs the engine over
+         *     the whole company, which a list to pick an order from has no use for.
+         */
         get: operations["list_purchase_orders_api_v1_purchase_orders_get"];
         put?: never;
         /** Create Purchase Order */
@@ -1432,6 +1436,9 @@ export interface paths {
          * Create Import
          * @description Upload a CSV/XLSX. Returns detected columns and a suggested (or remembered) mapping.
          *
+         *     Without a `kind`, the file is read as the kind its columns say it is; POST /imports/{id}/kind reads
+         *     it as another.
+         *
          *     Nothing is written yet. A plain `def`, so the parsing runs in the thread pool: as `async def` it
          *     held the only event loop for the seconds a large file takes, and every tenant waited. The body is
          *     read no further than one byte past the cap.
@@ -1531,7 +1538,7 @@ export interface paths {
         put?: never;
         /**
          * Read As Kind
-         * @description Read a file not imported yet as another kind — the price list dropped as orders. Its columns
+         * @description Read a file not imported yet as another kind than the one it was taken for. Its columns
          *     are mapped afresh and any preview it held is gone; nothing had been written.
          */
         post: operations["read_as_kind_api_v1_imports__import_id__kind_post"];
@@ -2768,8 +2775,7 @@ export interface components {
         };
         /** Body_create_import_api_v1_imports_post */
         Body_create_import_api_v1_imports_post: {
-            /** @default PURCHASE_ORDERS */
-            kind: components["schemas"]["ImportKind"];
+            kind?: components["schemas"]["ImportKind"] | null;
             /** File */
             file: string;
         };
@@ -2959,6 +2965,11 @@ export interface components {
              * @default 0.00
              */
             allocated_base: string;
+            /**
+             * Estimated Base
+             * @default 0.00
+             */
+            estimated_base: string;
             /** Cost Types Present */
             cost_types_present?: components["schemas"]["CostType"][];
         };
@@ -3708,7 +3719,6 @@ export interface components {
              * @default false
              */
             can_undo: boolean;
-            reads_like?: components["schemas"]["ImportKind"] | null;
             /**
              * Source
              * @default upload
@@ -4317,6 +4327,11 @@ export interface components {
             containers_held: number;
             /** Held Orders */
             held_orders?: string[];
+            /**
+             * Containers Awaiting Rate
+             * @default 0
+             */
+            containers_awaiting_rate: number;
             /** Fob Missing */
             fob_missing?: string | null;
             /**
@@ -4752,6 +4767,11 @@ export interface components {
             invoices_to_review: number;
             /** Unallocated Costs */
             unallocated_costs: number;
+            /**
+             * Costs Awaiting Rate
+             * @default 0
+             */
+            costs_awaiting_rate: number;
             /** Containers Without Cost */
             containers_without_cost: number;
             /**
@@ -4761,6 +4781,11 @@ export interface components {
             containers_held: number;
             /** Held Orders */
             held_orders?: string[];
+            /**
+             * Containers Awaiting Rate
+             * @default 0
+             */
+            containers_awaiting_rate: number;
             /** Orders Without Fx Rate */
             orders_without_fx_rate?: components["schemas"]["PeriodOrder"][];
         };
@@ -5114,6 +5139,14 @@ export interface components {
             fob_base: string | null;
             /** Container Numbers */
             container_numbers: string[];
+            /** Order Date */
+            order_date?: string | null;
+            /** Fees Base */
+            fees_base?: string | null;
+            /** Fees Estimated */
+            fees_estimated?: string | null;
+            /** Coefficient */
+            coefficient?: string | null;
         };
         /** PurchaseOrderUpdate */
         PurchaseOrderUpdate: {
@@ -5232,6 +5265,11 @@ export interface components {
             containers_held: number;
             /** Held Orders */
             held_orders?: string[];
+            /**
+             * Containers Awaiting Rate
+             * @default 0
+             */
+            containers_awaiting_rate: number;
             /**
              * Charged Lines
              * @default 0
@@ -5923,6 +5961,11 @@ export interface components {
             containers_held: number;
             /** Held Orders */
             held_orders?: string[];
+            /**
+             * Containers Awaiting Rate
+             * @default 0
+             */
+            containers_awaiting_rate: number;
             /**
              * Charged Quantity
              * @default 0.0000
@@ -6675,6 +6718,7 @@ export interface operations {
             query?: {
                 q?: string | null;
                 supplier_id?: string | null;
+                fees?: boolean;
             };
             header?: {
                 "X-Org-Id"?: string | null;

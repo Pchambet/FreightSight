@@ -27,6 +27,7 @@ export default function LoadsEditor({ containerId, loads, purchaseOrders }: { co
   const loadLines = async (id: string) => {
     setPoId(id);
     setLineId("");
+    setLineQty("");
     setLines([]);
     if (!id) return;
     const res = await fetch(`/api/purchase-order-lines?po_id=${id}`);
@@ -53,44 +54,36 @@ export default function LoadsEditor({ containerId, loads, purchaseOrders }: { co
   };
 
   return (
-    <div className="p-5 space-y-4">
-      {rows.length === 0 ? (
-        <p className="text-sm text-slate-500">{t("empty")}</p>
-      ) : (
-        <ul className="divide-y divide-slate-100 text-sm">
+    <div className="space-y-5 text-base">
+      {rows.length ? (
+        <ul className="divide-y divide-slate-100">
           {rows.map((r) => (
-            <li key={r.po_line_id} className="flex items-center justify-between py-2 gap-2">
-              <div>
-                <span className="font-medium">{r.po_number}</span> <span className="text-slate-500">{t("lineLabel", { lineNo: r.line_no })}{r.sku ? ` · ${r.sku}` : ""}</span>
-                <div className="text-xs text-slate-500 tabular-nums">{t("quantityOf", { loaded: qty(r.quantity, locale), total: qty(r.line_quantity, locale) })}</div>
-              </div>
-              <button type="button" disabled={pending} onClick={() => save(rows.filter((x) => x.po_line_id !== r.po_line_id))} className="text-slate-500 hover:text-red-600" aria-label={t("remove")}>
-                <Trash2 className="w-4 h-4" />
-              </button>
+            <li key={r.po_line_id} className="flex items-baseline gap-x-6 py-2.5">
+              <span className="min-w-0 flex-1"><span className="font-medium">{r.sku ?? t("lineLabel", { lineNo: r.line_no })}</span> <span className="text-slate-600">{r.po_number}</span></span>
+              <span className="tabular-nums text-slate-600">{Number(r.quantity) === Number(r.line_quantity) ? qty(r.quantity, locale) : t("quantityOf", { loaded: qty(r.quantity, locale), total: qty(r.line_quantity, locale) })}</span>
+              <button type="button" disabled={pending} onClick={() => save(rows.filter((x) => x.po_line_id !== r.po_line_id))} className="text-slate-500 hover:text-red-600" aria-label={t("remove")}><Trash2 className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>
-      )}
-      <div className="border-t border-slate-100 pt-4 space-y-3">
+      ) : null}
+      <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_auto]">
         <div>
           <label className={label} htmlFor="po">{t("purchaseOrder")}</label>
           <select id="po" value={poId} onChange={(e) => void loadLines(e.target.value)} className={input}>
             <option value="">{tc("select")}</option>
-            {purchaseOrders.map((p) => <option key={p.id} value={p.id}>{p.po_number}{p.supplier_name ? ` · ${p.supplier_name}` : ""}</option>)}
+            {purchaseOrders.map((p) => <option key={p.id} value={p.id}>{p.po_number}{p.supplier_name ? `, ${p.supplier_name}` : ""}</option>)}
           </select>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <div className="col-span-2">
-            <label className={label} htmlFor="line">{t("line")}</label>
-            <select id="line" value={lineId} onChange={(e) => setLineId(e.target.value)} disabled={!lines.length} className={input}>
-              <option value="">{poId ? (lines.length ? tc("select") : tc("loading")) : tc("empty")}</option>
-              {lines.map((l) => <option key={l.id} value={l.id}>#{l.line_no}{l.sku ? ` ${l.sku}` : ""} · {qty(l.quantity, locale)}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className={label} htmlFor="lqty">{t("quantity")}</label>
-            <input id="lqty" inputMode="decimal" value={lineQty} onChange={(e) => setLineQty(e.target.value)} className={`${input} tabular-nums`} />
-          </div>
+        <div>
+          <label className={label} htmlFor="line">{t("line")}</label>
+          <select id="line" value={lineId} onChange={(e) => { setLineId(e.target.value); const line = lines.find((l) => l.id === e.target.value); setLineQty(line ? line.quantity.replace(/\.0+$|(\.\d*?)0+$/, "$1") : ""); }} disabled={!lines.length} className={input}>
+            <option value="">{poId ? (lines.length ? tc("select") : tc("loading")) : tc("empty")}</option>
+            {lines.map((l) => <option key={l.id} value={l.id}>{l.sku ?? t("lineLabel", { lineNo: l.line_no })}, {qty(l.quantity, locale)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={label} htmlFor="lqty">{t("quantity")}</label>
+          <input id="lqty" inputMode="decimal" value={lineQty} onChange={(e) => setLineQty(e.target.value)} className={`${input} text-right tabular-nums`} />
         </div>
         <button type="button" onClick={add} disabled={pending || !lineId || !lineQty} className={btnSecondary}>{t("add")}</button>
       </div>

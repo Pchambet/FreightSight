@@ -13,7 +13,7 @@ type Check = Schemas["ServiceCheck"];
  * opens), "degraded" is switched on and failing (amber). The API never sends a variable name or a
  * key, and this screen never invents one: an unknown code falls back to a neutral sentence.
  */
-export default async function ServiceStatus({ checks, checkedAt }: { checks: Check[]; checkedAt: string }) {
+export default async function ServiceStatus({ checks }: { checks: Check[] }) {
   const [t, locale] = await Promise.all([getTranslations("settings.service"), getLocale()]);
   const tone = {
     ok: { Icon: CheckCircle2, icon: "text-emerald-600", chip: "bg-emerald-50 text-emerald-800 ring-emerald-600/20" },
@@ -22,7 +22,6 @@ export default async function ServiceStatus({ checks, checkedAt }: { checks: Che
   } as const;
 
   return (
-    <div>
       <ul className="divide-y divide-slate-100">
         {checks.map((c) => {
           const { Icon, icon, chip } = tone[c.state as keyof typeof tone] ?? tone.degraded;
@@ -35,15 +34,13 @@ export default async function ServiceStatus({ checks, checkedAt }: { checks: Che
             <li key={c.key} className="flex items-start gap-3 px-5 py-3.5">
               <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${icon}`} aria-hidden />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium text-slate-900">{t.has(`check.${c.key}`) ? t(`check.${c.key}`) : c.key}</div>
-                <p className="mt-0.5 text-sm text-slate-600">{sentence}</p>
+                <div className="text-base font-medium text-slate-900">{t.has(`check.${c.key}`) ? t(`check.${c.key}`) : c.key}</div>
+                <p className="mt-0.5 text-base text-slate-600">{sentence}</p>
               </div>
-              <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${chip}`}>{t(`state.${c.state in tone ? c.state : "degraded"}`)}</span>
+              <span className={`shrink-0 rounded-md px-2 py-0.5 text-sm font-medium ring-1 ring-inset ${chip}`}>{t(`state.${c.state in tone ? c.state : "degraded"}`)}</span>
             </li>
           );
         })}
       </ul>
-      <p className="px-5 py-3 border-t border-slate-100 text-xs text-slate-500">{t("checkedAt", { when: dateTimeShort(checkedAt, locale) })}</p>
-    </div>
   );
 }

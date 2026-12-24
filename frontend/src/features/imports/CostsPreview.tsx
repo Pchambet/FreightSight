@@ -47,24 +47,24 @@ export default function CostsPreview({
     <div className="space-y-5">
       {m ? (
         <div>
-          <p className="text-sm text-slate-800">
+          <p className="text-base text-slate-800">
             <span className="text-lg font-semibold tabular-nums">{eur(m.total_base)}</span> {t("total")}
           </p>
-          <ul className="mt-1 text-xs text-slate-600 space-y-0.5">
+          <ul className="mt-1 text-sm text-slate-600 space-y-0.5">
             {report.estimates_replaced ? <li>{t("estimatesReplaced", { count: report.estimates_replaced, amount: eur(report.estimates_replaced_base) })}</li> : null}
             {report.duplicates ? <li>{t("duplicates", { count: report.duplicates, amount: eur(report.duplicates_base) })}</li> : null}
             {report.reversed_in_file ? <li>{t("reversed", { count: report.reversed_in_file })}</li> : null}
           </ul>
           {m.by_type?.length ? (
             <ScrollRegion label={t("byType")} className="mt-3 rounded-md border border-slate-200 max-w-2xl">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <table className="min-w-full divide-y divide-slate-200 text-base">
                 <caption className="sr-only">{t("byType")}</caption>
                 <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.type")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {m.by_type.map((r) =>
                     // Import VAT is tracked, never a landed cost: listed, outside the total above.
                     r.cost_type === "IMPORT_VAT" ? (
-                      <tr key={r.cost_type} className="text-slate-500"><td className={td}>{costType(r.cost_type)}<span className="text-xs"> — {t("vatApart")}</span></td><td className={tdRight}>{r.rows}</td><td className={tdRight}>{eur(r.total_base)}</td></tr>
+                      <tr key={r.cost_type} className="text-slate-500"><td className={td}>{costType(r.cost_type)}<span> — {t("vatApart")}</span></td><td className={tdRight}>{r.rows}</td><td className={tdRight}>{eur(r.total_base)}</td></tr>
                     ) : (
                       <tr key={r.cost_type}><td className={td}>{costType(r.cost_type)}</td><td className={tdRight}>{r.rows}</td><td className={tdRight}>{eur(r.total_base)}</td></tr>
                     ),
@@ -75,7 +75,7 @@ export default function CostsPreview({
           ) : null}
           {(m.by_currency?.length ?? 0) > 1 ? (
             <ScrollRegion label={t("byCurrency")} className="mt-3 rounded-md border border-slate-200 max-w-2xl">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <table className="min-w-full divide-y divide-slate-200 text-base">
                 <caption className="sr-only">{t("byCurrency")}</caption>
                 <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.currency")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.inCurrency")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
@@ -91,15 +91,15 @@ export default function CostsPreview({
 
       {unknown.length ? (
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">{t("labelsTitle", { count: unknown.length })}</h3>
-          <p className="mt-1 text-xs text-slate-600 max-w-2xl">{t("labelsHint")}</p>
+          <h3 className="text-base font-medium text-slate-900">{t("labelsTitle", { count: unknown.length })}</h3>
+          <p className="mt-1 text-sm text-slate-600 max-w-2xl">{t("labelsHint")}</p>
           <ScrollRegion label={t("labelsTitle", { count: unknown.length })} className="mt-2 rounded-md border border-slate-200 max-w-3xl max-h-80 overflow-y-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="min-w-full divide-y divide-slate-200 text-base">
               <thead className="border-b border-slate-200"><tr><th className={th}>{t("th.label")}</th><th className={thRight}>{t("th.rows")}</th><th className={thRight}>{t("th.amount", { currency: baseCurrency })}</th><th className={th}>{t("th.type")}</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {unknown.map((u, i) => (
                   <tr key={u.label}>
-                    <td className={`${td} font-mono text-xs`}>{u.label}</td>
+                    <td className={`${td} font-mono text-base`}>{u.label}</td>
                     <td className={tdRight}>{u.rows}</td>
                     <td className={tdRight}>{eur(u.total_base)}</td>
                     <td className="px-4 py-1.5">
@@ -132,9 +132,8 @@ export default function CostsPreview({
 
       {credits.length ? (
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">{t("creditsTitle", { count: credits.length, amount: eur(unsigned(report.credit_notes_skipped_base ?? "0")) })}</h3>
-          <p className="mt-1 text-xs text-slate-600 max-w-2xl">{t("creditsHint")}</p>
-          <ul className="mt-2 text-xs text-slate-700 space-y-0.5">
+          <h3 className="text-base font-medium text-slate-900">{t("creditsTitle", { count: credits.length, amount: eur(unsigned(report.credit_notes_skipped_base ?? "0")) })}</h3>
+          <ul className="mt-2 text-sm text-slate-700 space-y-0.5">
             {credits.slice(0, 12).map((c) => (
               <li key={c.row} className="tabular-nums">
                 {t("creditLine", { row: c.row, date: c.cost_date ? dateShort(c.cost_date, locale) : "—", vendor: c.vendor || "—", invoice: c.invoice_number || "—", amount: money(unsigned(c.amount), c.currency, locale) })}

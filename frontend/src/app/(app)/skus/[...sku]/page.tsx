@@ -8,6 +8,7 @@ import { COST_FAMILIES, type CostFamily } from "@/components/charts/families";
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import CollapsibleSection, { folds } from "@/components/shared/CollapsibleSection";
+import Estimated from "@/components/shared/Estimated";
 import Panel from "@/components/ui/Panel";
 import { OnePrice } from "@/features/overview/PriceBoard";
 import { priceRows } from "@/features/overview/rows";
@@ -105,12 +106,12 @@ export default async function SkuPage({ params }: Params) {
       <PageHeader title={s.description || s.sku} subtitle={s.description ? s.sku : undefined} />
 
       <FobMissing lines={s.fob_missing_lines} href={rateHref} className="mb-6" />
-      <WithoutCharge of={s} className="mb-6" />
+      <WithoutCharge of={s} rateSaid={!!s.fob_missing_lines} className="mb-6" />
 
       <div className="mb-6"><OnePrice row={priceRows([s], currency)[0]} currency={currency} /></div>
 
       {/* One arrival is a figure, already above; a curve starts with two. */}
-      {points.length > 1 ? <div className="mb-6 grid items-start gap-6 xl:grid-cols-3">
+      {points.length > 1 ? <div className="mb-6 grid gap-6 xl:grid-cols-3">
         <Panel title={t("trend.title")} className="xl:col-span-2">
           <UnitCostTrend points={points} currency={currency} locale={locale} labels={{ landed: t("trend.landed"), fob: t("trend.fob"), approach: t("trend.approach"), estimated: t("estimated") }} />
         </Panel>
@@ -127,35 +128,27 @@ export default async function SkuPage({ params }: Params) {
             <table className="w-full text-base">
               <thead>
                 <tr className="border-b border-slate-200 text-sm text-slate-600">
-                  <th className="px-5 py-3 text-left font-medium">{t("arrivalsTable.arrived")}</th>
-                  <th className="px-3 py-3 text-left font-medium">{t("arrivalsTable.container")}</th>
-                  <th className="px-3 py-3 text-left font-medium">{t("arrivalsTable.order")}</th>
-                  <th className="px-3 py-3 text-right font-medium">{t("th.quantity")}</th>
-                  <th className="px-3 py-3 text-right font-medium">{t("th.unitFob")}</th>
-                  <th className="px-3 py-3 text-right font-medium">{t("th.unitLanded")}</th>
-                  <th className="px-5 py-3 text-right font-medium">{t("arrivalsTable.coef")}</th>
+                  <th className="py-3 pl-5 pr-2 text-left font-medium">{t("arrivalsTable.arrived")}</th>
+                  <th className="px-3 py-3 max-sm:px-2 text-left font-medium">{t("arrivalsTable.container")}</th>
+                  <th className="px-3 py-3 max-sm:px-2 text-right font-medium max-sm:hidden">{t("th.quantity")}</th>
+                  <th className="px-3 py-3 max-sm:px-2 text-right font-medium max-sm:hidden">{t("th.unitFob")}</th>
+                  <th className="px-3 py-3 max-sm:px-2 text-right font-medium max-sm:pr-5">{t("th.unitLanded")}</th>
+                  <th className="px-5 py-3 text-right font-medium max-sm:hidden">{t("arrivalsTable.coef")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {[...arrivals].reverse().map((a) => (
                   <tr key={a.load_id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 whitespace-nowrap text-slate-600">
-                      {a.arrived_on ? dateShort(a.arrived_on, locale) : "—"}
-                      {a.arrival_is_estimate ? <span className="ml-1.5 text-xs text-slate-500">{t("trend.eta")}</span> : null}
+                    <td className="py-3 pl-5 pr-2 whitespace-nowrap text-slate-600">
+                      <Estimated when={a.arrival_is_estimate} />{a.arrived_on ? dateShort(a.arrived_on, locale) : "—"}
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap"><Link href={`/container/${a.container_id}`} className="text-slate-900 hover:text-blue-700">{a.container_number}</Link></td>
-                    <td className="px-3 py-3 whitespace-nowrap">
-                      <Link href={`/purchase-orders/${a.po_id}`} className="text-slate-900 hover:text-blue-700">{a.po_number}</Link>
-                      {a.supplier_name ? <div className="text-xs text-slate-500 max-w-44 truncate">{a.supplier_name}</div> : null}
-                      {a.fob_missing ? <FobMissingLine href={`/purchase-orders/${a.po_id}#taux`} /> : null}
+                    <td className="px-3 py-3 max-sm:px-2 whitespace-nowrap"><Link href={`/container/${a.container_id}`} className="font-medium text-slate-900 hover:text-blue-700">{a.container_number}</Link>{a.fob_missing ? <FobMissingLine href={`/purchase-orders/${a.po_id}#taux`} /> : null}</td>
+                    <td className="px-3 py-3 max-sm:px-2 text-right tabular-nums text-slate-600 max-sm:hidden">{qty(a.quantity, locale)}</td>
+                    <td className="px-3 py-3 max-sm:px-2 text-right tabular-nums text-slate-600 max-sm:hidden">{money(a.unit_fob, currency, locale)}</td>
+                    <td className="py-3 pl-3 pr-3 text-right tabular-nums font-medium text-slate-900 whitespace-nowrap max-sm:pl-0 max-sm:pr-5">
+                      <Estimated when={Number(a.estimated) > 0} />{money(a.unit_landed, currency, locale)}<WithoutChargeLine box={a} />
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums text-slate-600">{qty(a.quantity, locale)}</td>
-                    <td className="px-3 py-3 text-right tabular-nums text-slate-600">{money(a.unit_fob, currency, locale)}</td>
-                    <td className="px-3 py-3 text-right tabular-nums font-medium text-slate-900 whitespace-nowrap">
-                      {Number(a.estimated) > 0 ? <span title={t("estimated")}>≈ <span className="sr-only">{t("estimated")}</span></span> : null}{money(a.unit_landed, currency, locale)}
-                                            <WithoutChargeLine box={a} />
-                    </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-slate-600">{a.fob !== null && a.landed !== null && Number(a.fob) > 0 ? ratio(Number(a.landed) / Number(a.fob)) : "—"}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-slate-600 max-sm:hidden">{a.fob !== null && a.landed !== null && Number(a.fob) > 0 ? ratio(Number(a.landed) / Number(a.fob)) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "@/components/ui/AppLink";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronDown, LifeBuoy, Plus, Settings } from "lucide-react";
-import { NAV_MAIN, NAV_MORE, type NavItem } from "@/components/layout/navConfig";
+import { LifeBuoy, Plus, Settings } from "lucide-react";
+import { NAV } from "@/components/layout/navConfig";
 
-const row = "group flex items-center gap-2.5 rounded-md px-2.5 py-2 [@media(max-height:760px)]:py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400";
+const row = "group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-base transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400";
 const idle = "text-slate-300 hover:bg-white/5 hover:text-white";
 const current = "bg-white/10 text-white font-medium";
 
@@ -15,41 +14,26 @@ const current = "bg-white/10 text-white font-medium";
 export default function AppNav({ onNavigate, onHelp }: { onNavigate?: () => void; onHelp: () => void }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const settingsActive = pathname === "/settings";
-  const list = useRef<HTMLDivElement>(null);
-  // On a short screen the list scrolls: the page you are on is brought into view, not left under the fold.
-  useEffect(() => {
-    list.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
-  }, [pathname]);
-
-  const inMore = NAV_MORE.some((n) => n.match(pathname));
-  const item = (n: NavItem, main: boolean) => {
-    const active = n.match(pathname);
-    return (
-      <li key={n.href}>
-        <Link href={n.href} prefetch={main} onClick={onNavigate} aria-current={active ? "page" : undefined} className={`${row} ${active ? current : idle}`}>
-          <n.icon className={`w-4 h-4 shrink-0 ${active ? "text-blue-400" : "text-slate-500 group-hover:text-slate-300"}`} aria-hidden />
-          <span className="flex-1 truncate">{t(n.key)}</span>
-        </Link>
-      </li>
-    );
-  };
-
+  const settingsActive = pathname === "/settings" || pathname === "/audit";
   return (
     <nav className="flex flex-1 flex-col gap-5 min-h-0" aria-label={t("main")}>
-      <div ref={list} className="flex-1 overflow-y-auto space-y-4 pr-1">
-        <Link href="/start" prefetch onClick={onNavigate} className="flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+      <div className="flex-1 space-y-4 overflow-y-auto pr-1">
+        <Link href="/start" prefetch onClick={onNavigate} className="flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2.5 text-base font-medium text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           <Plus className="w-4 h-4" aria-hidden />{t("newArrival")}
         </Link>
-        <ul className="space-y-0.5">{NAV_MAIN.map((n) => item(n, true))}</ul>
-        {/* Open by itself on one of its own pages: the place one is in is never hidden. */}
-        <details key={String(inMore)} open={inMore} className="group/more">
-          <summary className={`${row} ${idle} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-            <ChevronDown className="w-4 h-4 shrink-0 text-slate-500 transition-transform group-open/more:rotate-180" aria-hidden />
-            {t("more")}
-          </summary>
-          <ul className="mt-0.5 space-y-0.5">{NAV_MORE.map((n) => item(n, false))}</ul>
-        </details>
+        <ul className="space-y-0.5">
+          {NAV.map((n) => {
+            const active = n.match(pathname);
+            return (
+              <li key={n.href}>
+                <Link href={n.href} prefetch onClick={onNavigate} aria-current={active ? "page" : undefined} className={`${row} ${active ? current : idle}`}>
+                  <n.icon className={`w-4 h-4 shrink-0 ${active ? "text-blue-400" : "text-slate-500 group-hover:text-slate-300"}`} aria-hidden />
+                  <span className="flex-1 truncate">{t(n.key)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <ul className="space-y-0.5 border-t border-white/10 pt-3">

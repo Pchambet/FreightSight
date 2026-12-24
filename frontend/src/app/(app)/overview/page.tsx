@@ -54,7 +54,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         <section className="grid justify-items-start gap-6 rounded-xl bg-navy-900 p-6 text-white sm:p-8">
           {nameless ? <p className="max-w-xl text-2xl leading-snug">{t("nameless")}</p> : null}
           <Todo lines={lines} />
-          <Link href={nameless ? "/imports/new?kind=PURCHASE_ORDERS" : "/start"} className={onDarkButton}>{t(nameless ? "importOrders" : "first")}</Link>
+          <Link href={nameless ? "/imports" : "/start"} className={onDarkButton}>{t(nameless ? "importOrders" : "first")}</Link>
         </section>
       )}
     </>
