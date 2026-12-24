@@ -82,11 +82,11 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
       ? { figure: eur(h.margin_overstated), says: t("essentials.margin", { unpriced: h.unpriced_skus }), coefficients: t("essentials.coefficientOnly", { real: ratio(audit.coefficient) }) }
       : { figure: ratio(audit.coefficient), says: t("essentials.coefficient"), coefficients: null };
   const thc = "px-3 py-2.5 text-left text-sm font-medium text-slate-600 first:pl-0 last:pr-0";
-  const tdc = "px-3 py-3 align-top first:pl-0 last:pr-0";
+  const tdc = "px-3 py-3 align-top first:pl-0 last:pr-0 print:py-2";
   const num = `${tdc} whitespace-nowrap text-right tabular-nums`;
   // What a phone has no room for: the columns that explain, never the ones that conclude.
   const wide = "max-sm:hidden print:table-cell";
-  const section = "px-6 pb-10 sm:px-10";
+  const section = "px-6 pb-10 sm:px-10 print:px-0 print:pb-8";
   const h2 = "mb-3 text-xl font-semibold text-slate-900";
   const table = "min-w-full text-base print:text-sm";
   const thead = "border-b border-slate-200";
@@ -181,7 +181,7 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
 
   return (
     <article className="mx-auto max-w-[60rem] bg-white text-slate-900 rounded-xl border border-slate-200 print:border-0 print:rounded-none print:max-w-none [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
-      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 px-6 pb-6 pt-8 sm:px-10">
+      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 px-6 pb-6 pt-8 sm:px-10 print:flex-nowrap print:px-0 print:pt-0">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
           <p className="mt-1 text-base text-slate-600">{t("period", { from: dateShort(audit.period_from, locale), to: dateShort(audit.period_to, locale) })}</p>
@@ -202,7 +202,7 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
       ) : (
         <>
           {/* 1 · The money, on the first page: the rest of the document is its proof. */}
-          <section className="px-6 pb-10 sm:px-10 print:break-inside-avoid" aria-label={t("essentials.title")}>
+          <section className={`${section} print:break-inside-avoid`} aria-label={t("essentials.title")}>
             {/* Lines whose order has no exchange rate: the coefficient and the margins built on their
                 value are dashes, and the document says why. A document sent before this has no count. */}
             {audit.completeness.fob_missing_lines ? <p className="mb-4 rounded-md bg-amber-100 px-4 py-3 text-base text-amber-950">{tv("total", { count: audit.completeness.fob_missing_lines })}</p> : null}
@@ -369,7 +369,7 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
         </>
       )}
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-6 py-5 text-sm text-slate-600 sm:px-10">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-6 py-5 text-sm text-slate-600 sm:px-10 print:px-0">
         <span>{t("footer")}</span>
         <span className="font-medium text-slate-700">FreightSight</span>
       </footer>
