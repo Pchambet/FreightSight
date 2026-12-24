@@ -20,7 +20,7 @@ export default function DemurragePage() {
       <h1 className={`${frame} ${pageTitle} pb-10 pt-8 sm:pt-10`}>Ce que coûte un conteneur en retard</h1>
       <div className="bg-blue-600 py-10 text-white sm:py-14"><div className={frame}><DemurrageCalculator /></div></div>
       <p className={`${frame} py-12 text-lg leading-relaxed text-slate-800`}>
-        <span className="block max-w-[68ch]">Ordre de grandeur pour un 40 pieds après la franchise, d&apos;après les barèmes 2026 de CMA CGM, MSC et Maersk. Détention et stockage s&apos;y ajoutent.</span>
+        <span className="block max-w-[68ch]">Pour un 40 pieds, après la franchise, au barème public de CMA CGM en 2026. Détention et stockage s&apos;y ajoutent.</span>
       </p>
     </main>
   );

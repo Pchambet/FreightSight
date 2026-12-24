@@ -4,22 +4,27 @@ import { useState, useSyncExternalStore } from "react";
 import { Check, Link2 } from "lucide-react";
 
 /**
- * Order-of-magnitude demurrage for a 40' dry container, calendar days after free time, from the
- * 2026 public import tariffs of the main carriers calling at these ports (CMA CGM, MSC, Maersk).
- * Detention (the container not returned to the depot) and terminal storage come on top. This is
- * the single source of truth for any demurrage tariff quoted on the site.
+ * Demurrage on a 40' dry container, by calendar day after free time: CMA CGM's import tariffs as
+ * published for each country, in force since 1 January 2026. Each step is [last day it covers, € a day].
+ * Free time is 5 days in France and Belgium, 4 in the Netherlands. Detention (the container not
+ * returned to the depot) and terminal storage come on top.
+ * https://www.cma-cgm.com/assets/public/documents/DD_Tarifs_FR_2026-05-01_1.pdf
+ * https://www.cma-cgm.com/assets/public/documents/DD_Tarifs_BE_2026-01-01.pdf
+ * https://www.cma-cgm.com/assets/public/documents/DD_Tarifs_NL_2026-01-01.pdf
  */
+const FRANCE = [[3, 80], [6, 130], [Infinity, 210]] as const;
 const PORTS = {
-  ANR: { label: "Anvers", tiers: [60, 95, 145] },
-  LEH: { label: "Le Havre", tiers: [55, 85, 130] },
-  RTM: { label: "Rotterdam", tiers: [65, 100, 150] },
-  MRS: { label: "Marseille-Fos", tiers: [55, 85, 130] },
+  LEH: { label: "Le Havre", steps: FRANCE },
+  MRS: { label: "Marseille-Fos", steps: FRANCE },
+  ANR: { label: "Anvers", steps: [[6, 40], [23, 60], [Infinity, 100]] },
+  RTM: { label: "Rotterdam", steps: [[7, 40], [24, 80], [Infinity, 120]] },
 } as const;
 type PortCode = keyof typeof PORTS;
+type Steps = (typeof PORTS)[PortCode]["steps"];
 
-function perContainer(days: number, tiers: readonly number[]): number {
+function perContainer(days: number, steps: Steps): number {
   let total = 0;
-  for (let d = 1; d <= days; d++) total += d <= 5 ? tiers[0] : d <= 10 ? tiers[1] : tiers[2];
+  for (let d = 1; d <= days; d++) total += steps.find(([last]) => d <= last)![1];
   return total;
 }
 
@@ -34,7 +39,7 @@ function fromQuery(search: string): Figures {
   const c = Number(q.get("c"));
   const d = Number(q.get("d"));
   return {
-    port: port && port in PORTS ? (port as PortCode) : "ANR",
+    port: port && port in PORTS ? (port as PortCode) : "LEH",
     containers: c >= 1 && c <= 200 ? c : 3,
     days: d >= 1 && d <= 60 ? d : 6,
   };
@@ -62,8 +67,8 @@ function Calculator({ initial }: { initial: Figures }) {
   const [days, setDays] = useState(initial.days);
   const [copied, setCopied] = useState(false);
 
-  const tiers = PORTS[port].tiers;
-  const total = perContainer(days, tiers) * containers;
+  const steps = PORTS[port].steps;
+  const total = perContainer(days, steps) * containers;
 
   async function share() {
     const url = new URL(window.location.href);
@@ -74,7 +79,7 @@ function Calculator({ initial }: { initial: Figures }) {
 
   const field = "mt-1.5 w-full rounded-sm bg-slate-100 px-3 py-2.5 text-xl font-semibold outline-none hover:bg-slate-200/70 focus:ring-2 focus:ring-blue-600";
   const label = "block text-sm text-slate-700";
-  const warned = perContainer(Math.max(0, days - 3), tiers) * containers;
+  const warned = perContainer(Math.max(0, days - 3), steps) * containers;
 
   return (
     <div data-ui className="grid gap-8 lg:grid-cols-12 lg:gap-10">
