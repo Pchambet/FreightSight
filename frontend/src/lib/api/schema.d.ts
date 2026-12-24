@@ -3551,7 +3551,8 @@ export interface components {
         /**
          * EstimateSkip
          * @description Why a cost type got no estimate. `code`: SCOPE_NOT_APPLIED (with `scope`), NEEDS_SHIPMENT,
-         *     ALREADY_RECORDED, ON_SHIPMENT, ON_SHIPMENT_CONTAINER, NO_BASIS (with `basis`), NO_TARIFF_RATE.
+         *     ALREADY_RECORDED, ON_SHIPMENT, ON_SHIPMENT_CONTAINER, NO_BASIS (with `basis`), NO_TARIFF_RATE,
+         *     DUTY_FREE.
          */
         EstimateSkip: {
             /** Code */

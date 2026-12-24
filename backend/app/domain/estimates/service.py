@@ -135,7 +135,8 @@ def duty_rate_for(line_hs_code: str | None, cards: list[RateCard]) -> Decimal | 
 
 
 def theoretical_duty(comp: Computation, container_id: UUID, cards: list[RateCard]) -> Decimal | None:
-    """Duty on the customs value: the tariff rate of each line applied to its CIF share.
+    """Duty on the customs value: the tariff rate of each line applied to its CIF share. None when a rate
+    is missing and the others give nothing; 0 when every line enters free, which is a rate like another.
 
     The CIF basis is the engine's, not a second implementation of it — the same rule that will be
     used when the real customs invoice arrives.
@@ -144,17 +145,17 @@ def theoretical_duty(comp: Computation, container_id: UUID, cards: list[RateCard
     if not loads or not all(ld.value_known for ld in loads):
         return None  # no customs value without the goods' value
     duty = Decimal("0.00")
-    seen_rate = False
+    unrated = False
     for load in loads:
         rate = load.duty_rate if load.duty_rate is not None else duty_rate_for(_hs_code(comp, load), cards)
         if rate is None:
+            unrated = True
             continue
-        seen_rate = True
         # Each line's customs value as the engine gives it after its first pass: its FOB and what it
         # received of the freight and insurance, spread by their own methods — by weight, by volume —
         # not by a share of FOB, which is the same only when the organization spreads by value.
         duty += comp.result.cif[load.id] * rate
-    return q2(duty) if seen_rate and duty > 0 else None
+    return None if unrated and not duty else q2(duty)
 
 
 def _hs_code(comp: Computation, load: engine.Load) -> str | None:
@@ -253,7 +254,11 @@ def estimate_container(
         duty = theoretical_duty(
             comp, container.id, [c for c in cards if c.cost_type is CostType.CUSTOMS_DUTY]
         )
-        if duty is not None:
+        if duty is None:
+            skipped[CostType.CUSTOMS_DUTY.value] = Skip("NO_TARIFF_RATE")
+        elif not duty:
+            skipped[CostType.CUSTOMS_DUTY.value] = Skip("DUTY_FREE")
+        else:
             created.append(
                 _estimate(
                     db,
@@ -270,8 +275,6 @@ def estimate_container(
                     comp=comp,
                 )
             )
-        else:
-            skipped[CostType.CUSTOMS_DUTY.value] = Skip("NO_TARIFF_RATE")
     else:
         skipped[CostType.CUSTOMS_DUTY.value] = Skip("ALREADY_RECORDED")
 

@@ -12,11 +12,16 @@ What the files are built to make the application find, on purpose:
 - chairs are bulky and cheap: their real coefficient is far above 1.12 (the CFO's surprise);
 - parasols and solar lamps share containers: freight split by value or by volume gives two prices;
 - container H6 has its terminal handling billed twice by the same forwarder (a sure finding);
-- container H5 has a delivery at two and a half times the route's usual price (a question);
-- container H7 stayed nine days at the terminal and paid demurrage;
+- container H5 has a delivery at 1.7 times the route's usual price: hours of waiting at the warehouse, a
+  second presentation, or a mistake — nothing in the ledger says which, so it is a question;
+- container H7 stayed nine days at the terminal, five past its free time, and paid demurrage;
 - the ledger holds a credit note, which the import sets aside and says so;
 - container L1 was discharged three days ago and is not out: its last free day is tomorrow;
 - container L2 is at sea, with no invoice yet: the rate cards estimate it.
+
+The orders of magnitude are those of 2026, for someone in the trade to recognise: about 1 080 € to truck
+a 40' from Le Havre to the Nantes area (385 km), six weeks at sea round the Cape of Good Hope, the EU
+tariff's own duty rates, CMA CGM's published demurrage scale.
 
 Every date is computed from the day this runs (the ledger covers the last closed quarter, so the run
 refuses the first four days of a quarter, when L1 would still land in it); no amount depends on the
@@ -60,7 +65,10 @@ FORWARDER, HAULIER, CLIENT = "MARÉE HAUTE LOGISTIQUE SAS", "TRANSPORTS KERVADEC
 GREENLEAF, SUNCRAFT = "Ningbo Greenleaf Outdoor Co., Ltd", "Ningbo Suncraft Furniture Co., Ltd"
 TEAK = "Saigon Teak Craft Co., Ltd"
 THC, BROKERAGE = D("285.00"), D("145.00")
-SAILING_DAYS = {"Ningbo": 34, "Ho Chi Minh": 30}
+#: CMA CGM's French import demurrage for a 40' in 2026: days 6 to 8 at 80 €, days 9 to 11 at 130 €.
+CMA_CGM_FIVE_DAYS_LATE = 3 * D("80.00") + 2 * D("130.00")
+#: Round the Cape of Good Hope, the way the lines sail in 2026.
+SAILING_DAYS = {"Ningbo": 42, "Ho Chi Minh": 38}
 #: The organisation's default is five free days counted from the discharge day, so the last one is the fourth after it.
 LAST_FREE_DAY_OFFSET = 4
 GUIDE_STAMP = re.compile(r"(<!-- kit-dates -->\n).*?(\n<!-- /kit-dates -->)", re.DOTALL)
@@ -76,13 +84,16 @@ class Product:
     sale_price: Decimal
 
 
+#: Codes and third-country rates as the EU tariff gives them (read on 24 December 2026). Metal chairs and
+#: wooden dining tables come in free of duty, so a box of either has no duty line on its invoice. The
+#: lamp is a metal one: in plastic it would be 9405 41 31, at 4.7 %.
 # fmt: off
 PRODUCTS = {
     "PAR-300-BEI":  Product("Parasol déporté 3 m beige",        "66011000", D("4.7"), D("14"),  D("0.085"), D("89.00")),
-    "LAM-SOL-4":    Product("Lampe solaire LED (lot de 4)",     "94054900", D("4.7"), D("1.2"), D("0.006"), D("14.90")),
-    "COU-45-ANT":   Product("Coussin outdoor 45x45 anthracite", "94049000", D("3.7"), D("0.5"), D("0.014"), D("9.90")),
-    "CHA-ALU-ANT":  Product("Chaise empilable alu anthracite",  "94017900", D("2.7"), D("4.8"), D("0.110"), D("39.00")),
-    "TAB-TECK-180": Product("Table teck 180x90",                "94036010", D("2.7"), D("38"),  D("0.320"), D("549.00")),
+    "LAM-SOL-4":    Product("Lampe solaire LED (lot de 4)",     "94054139", D("2.7"), D("1.2"), D("0.006"), D("14.90")),
+    "COU-45-ANT":   Product("Coussin outdoor 45x45 anthracite", "94049090", D("3.7"), D("0.5"), D("0.014"), D("9.90")),
+    "CHA-ALU-ANT":  Product("Chaise empilable alu anthracite",  "94017900", D("0"), D("4.8"), D("0.110"), D("39.00")),
+    "TAB-TECK-180": Product("Table teck 180x90",                "94036010", D("0"), D("38"),  D("0.320"), D("549.00")),
 }
 # fmt: on
 
@@ -139,31 +150,31 @@ def order(number: int, supplier: str, *lines: tuple[str, int, str]) -> Order:
 HISTORY = (
     (6, "0412", Box("H1", "MSCU6614208", "MSC", "MEDUNB2601184", "Ningbo",
                     (order(41, GREENLEAF, ("PAR-300-BEI", 600, "38.00")), order(42, GREENLEAF, ("LAM-SOL-4", 1500, "6.50"))),
-                    D("3480.00"), D("430.00"))),
+                    D("3480.00"), D("1060.00"))),
     (14, "0427", Box("H2", "MSCU6627740", "MSC", "MEDUNB2601302", "Ningbo",
-                     (order(43, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.00")),), D("3520.00"), D("445.00"))),
+                     (order(43, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.00")),), D("3520.00"), D("1085.00"))),
     (22, "0436", Box("H3", "CMAU4410585", "CMA CGM", "CMDUSGN0884512", "Ho Chi Minh",
-                     (order(44, TEAK, ("TAB-TECK-180", 180, "185.00")),), D("3950.00"), D("470.00"))),
+                     (order(44, TEAK, ("TAB-TECK-180", 180, "185.00")),), D("3950.00"), D("1110.00"))),
     (33, "0451", Box("H4", "MSCU6639016", "MSC", "MEDUNB2601577", "Ningbo",
                      (order(46, GREENLEAF, ("PAR-300-BEI", 560, "38.00"), ("COU-45-ANT", 900, "3.20")),),
-                     D("3610.00"), D("420.00"),
+                     D("3610.00"), D("1040.00"),
                      extras=(Charge(20, "AV-{yy}-0031", "Avoir geste commercial fret", "Fret maritime", D("-80.00")),))),
     (45, "0466", Box("H5", "MSCU6651475", "MSC", "MEDUNB2601790", "Ningbo",
-                     (order(47, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.00")),), D("3590.00"), D("1150.00"), days_late=4)),
+                     (order(47, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.00")),), D("3590.00"), D("1790.00"), days_late=4)),
     (55, "0480", Box("H6", "MSCU6662309", "MSC", "MEDUNB2601926", "Ningbo",
                      (order(49, GREENLEAF, ("PAR-300-BEI", 600, "38.50"), ("LAM-SOL-4", 1500, "6.50")),),
-                     D("3700.00"), D("435.00"),
+                     D("3700.00"), D("1070.00"),
                      extras=(Charge(9, "MHL-{yy}-0498", "THC destination Le Havre", "Manutention portuaire (THC)", THC),))),
     (66, "0503", Box("H7", "CMAU4437293", "CMA CGM", "CMDUSGN0891276", "Ho Chi Minh",
-                     (order(50, TEAK, ("TAB-TECK-180", 180, "185.00")),), D("4020.00"), D("465.00"), days_at_terminal=9,
+                     (order(50, TEAK, ("TAB-TECK-180", 180, "185.00")),), D("4020.00"), D("1120.00"), days_at_terminal=9,
                      extras=(Charge(12, "MHL-{yy}-0521", "Surestaries 5 jours refacturées armateur", "Surestaries",
-                                    D("380.00")),))),
+                                    CMA_CGM_FIVE_DAYS_LATE),))),
     (78, "0517", Box("H8", "MSCU6678835", "MSC", "MEDUNB2602215", "Ningbo",
-                     (order(52, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.50")),), D("3640.00"), D("450.00"))),
+                     (order(52, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.50")),), D("3640.00"), D("1095.00"))),
 )
 #: Discharged three days ago, still at the terminal: its forwarder's invoice (number 0571) is the one to upload.
 L1 = Box("L1", "MSCU6702211", "MSC", "MEDUNB2602688", "Ningbo",
-         (order(55, GREENLEAF, ("PAR-300-BEI", 560, "38.50"), ("COU-45-ANT", 900, "3.20")),), D("3780.00"), D("440.00"))
+         (order(55, GREENLEAF, ("PAR-300-BEI", 560, "38.50"), ("COU-45-ANT", 900, "3.20")),), D("3780.00"), D("1080.00"))
 #: At sea, due in nine days: nothing invoiced yet.
 L2 = Box("L2", "MSCU6715564", "MSC", "MEDUNB2602841", "Ningbo", (order(58, SUNCRAFT, ("CHA-ALU-ANT", 520, "21.50")),))
 # fmt: on
@@ -230,11 +241,12 @@ def ledger_lines(box: Box, number: str, discharged: date) -> list[tuple[date, Ch
     """What the accountant's purchase journal holds for one box, by date: the forwarder's invoice, the
     haulier's, and whatever else the box was billed. Each invoice is numbered in the year of its own
     date, as the PDF copy of it is."""
+    duty = box.duty()
     lines = [
         Charge(2, "MHL-{yy}-" + number, f"Fret maritime {box.origin} - Le Havre", "Fret maritime", box.freight),
         Charge(2, "MHL-{yy}-" + number, "THC destination Le Havre", "Manutention portuaire (THC)", THC),
         Charge(2, "MHL-{yy}-" + number, "Dédouanement import", "Frais de dédouanement", BROKERAGE),
-        Charge(2, "MHL-{yy}-" + number, "Débours droits de douane", "Droits de douane", box.duty()),
+        *([Charge(2, "MHL-{yy}-" + number, "Débours droits de douane", "Droits de douane", duty)] if duty else []),
         Charge(box.days_at_terminal, "TK{yy}" + number, "Camionnage Le Havre - Carquefou", "Camionnage / livraison",
                box.drayage),
         *box.extras,
@@ -249,12 +261,13 @@ def invoice_lines(box: Box, dates: Dates, number: str, issued: date, delivery: b
     """The forwarder's invoice as text, one row per line: how the PDF is drawn, and what the rule-based
     reader expects of a table. `delivery`: the forwarder bills the haulage too (else the haulier does)."""
     route = "CNNGB / FRLEH" if box.origin == "Ningbo" else "VNSGN / FRLEH"
+    duty = box.duty()
     rows = [
         (f"Fret maritime {route}", box.freight),
         ("THC destination Le Havre", THC),
         ("Dedouanement import", BROKERAGE),
         *([("Camionnage Le Havre - Carquefou", box.drayage)] if delivery else []),
-        ("Debours droits de douane", box.duty()),
+        *([("Debours droits de douane", duty)] if duty else []),
     ]
     total = sum((amount for _, amount in rows), ZERO)
     pad = " " * 61
@@ -360,7 +373,8 @@ def write_kit(today: date, out: Path, chrome: str) -> None:
     if l1_arrived < this_quarter:
         # L1 would land in the quarter the ledger covers, and the audit would count it.
         raise SystemExit(f"Too early in the quarter: run this from {this_quarter + timedelta(days=4)} on.")
-    l2 = Dates(today - timedelta(days=25), today + timedelta(days=9))
+    l2_due = today + timedelta(days=9)
+    l2 = Dates(l2_due - timedelta(days=SAILING_DAYS[L2.origin]), l2_due)
     boxes = [(box, dates) for box, _, dates in history] + [(L1, l1), (L2, l2)]
     if (out / "GUIDE.md").exists():
         stamp_guide(out / "GUIDE.md", guide_stamp(today, quarter, l1, l2))

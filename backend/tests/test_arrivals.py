@@ -62,7 +62,7 @@ def read(client: TestClient, content: bytes = INVOICE) -> Any:
 
 
 GOODS = [
-    {"label": "Pneu 205/55 R16", "quantity": "750", "unit_price": "14", "sale_price": "24.90"},
+    {"label": "Glacière 12 V 25 L", "quantity": "750", "unit_price": "14", "sale_price": "24.90"},
     {"label": "Tapis EVA", "quantity": "500", "unit_price": "20", "sale_price": "34.90"},
 ]
 WITH_VOLUMES = [GOODS[0] | {"volume_m3": "52.3"}, GOODS[1] | {"volume_m3": "4.7"}]
@@ -85,8 +85,8 @@ def test_a_stranger_reads_an_invoice_and_nothing_is_kept(stranger: TestClient, d
         ("OCEAN_FREIGHT", "3915.40"),
         ("THC", "268.00"),
         ("CUSTOMS_BROKERAGE", "142.50"),
-        ("DRAYAGE", "396.00"),
-        ("CUSTOMS_DUTY", "1336.89"),
+        ("DRAYAGE", "866.00"),
+        ("CUSTOMS_DUTY", "1049.27"),
     ]
     assert reading["checked"] is True and reading["difference"] is None and reading["credit_note"] is False
     after = [db.scalar(select(func.count()).select_from(m)) for m in (Document, Invoice, Organization)]
@@ -157,15 +157,15 @@ def test_the_charges_go_by_value_until_every_volume_is_known(stranger: TestClien
     invoices = [invoice_of(read(stranger).json())]
     by_value = preview(stranger, goods=GOODS, invoices=invoices)
     assert by_value["spread"] == "BY_VALUE"
-    # By value every article carries the same coefficient; by volume, the tyres carry the ship.
-    assert by_value["goods"][0]["coefficient"] == by_value["goods"][1]["coefficient"] == "1.2956"
+    # By value every article carries the same coefficient; by volume, the cool boxes carry the ship.
+    assert by_value["goods"][0]["coefficient"] == by_value["goods"][1]["coefficient"] == "1.3044"
     one_missing = preview(stranger, goods=[WITH_VOLUMES[0], GOODS[1]], invoices=invoices)
     assert one_missing["goods"] == by_value["goods"]
     by_volume = preview(stranger, goods=WITH_VOLUMES, invoices=invoices)
     assert by_volume["spread"] == "BY_VOLUME"
-    tyre, mat = by_volume["goods"]
-    assert Decimal(tyre["coefficient"]) > Decimal("1.4") > Decimal("1.2") > Decimal(mat["coefficient"])
-    assert by_volume["fees"] == by_value["fees"] == "6058.79"
+    cooler, mat = by_volume["goods"]
+    assert Decimal(cooler["coefficient"]) > Decimal("1.4") > Decimal("1.2") > Decimal(mat["coefficient"])
+    assert by_volume["fees"] == by_value["fees"] == "6241.17"
     assert by_volume["goods_value"] == "20500.00"
 
 
@@ -256,7 +256,7 @@ def test_two_invoices_may_charge_the_same_thing(client: TestClient) -> None:
     kept = record(client, body, INVOICE, second)
     assert kept.status_code == 201, kept.text
     report = client.get(f"/api/v1/landed-costs/containers/{kept.json()['container_id']}").json()
-    assert Decimal(report["totals"]["allocated"]) == Decimal("6138.79")
+    assert Decimal(report["totals"]["allocated"]) == Decimal("6321.17")
     # The same invoice twice in one arrival is another matter: it would be paid for twice.
     twice = arrival(client, GOODS, container_number="TGHU7245081")
     twice["invoices"][0] |= {"invoice_number": "D-78", "file": None}

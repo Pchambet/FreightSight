@@ -1364,6 +1364,7 @@
       "NO_TARIFF_RATE": "aucun taux de droits sur les lignes de ce conteneur",
       "other": "motif non reconnu ({code})"
     },
+    "dutyFree": "Ce conteneur entre sans droits de douane.",
     "noRateCards": "Aucun barème : ajoutez-en dans les réglages pour estimer avant la facture.",
     "failed": "Impossible d'appliquer les barèmes",
     "apply": "Estimer les frais manquants"

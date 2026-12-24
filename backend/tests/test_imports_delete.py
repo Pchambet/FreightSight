@@ -125,7 +125,7 @@ def test_the_kit_taken_back_file_by_file_leaves_nothing_and_loads_again(client: 
 
     jobs = load_all()
     first = {kind: job["report"] for kind, job in jobs.items()}
-    assert (first["CONTAINERS"]["containers_created"], first["COSTS"]["costs_created"]) == (10, 42)
+    assert (first["CONTAINERS"]["containers_created"], first["COSTS"]["costs_created"]) == (10, 37)
     assert len(client.get("/api/v1/alerts").json()) == 1  # L1, still at the terminal
 
     # Nothing is pulled from under what stands on it: the file that does is named, one step at a time.
@@ -135,7 +135,7 @@ def test_the_kit_taken_back_file_by_file_leaves_nothing_and_loads_again(client: 
     assert (held["code"], held["files"]) == ("IMPORT_RELIED_ON", [FILES["COSTS"]])
     assert len(numbers(client)) == 10
 
-    assert taken_back(client, jobs["COSTS"]) == NOTHING | {"costs_deleted": 42}
+    assert taken_back(client, jobs["COSTS"]) == NOTHING | {"costs_deleted": 37}
     assert taken_back(client, jobs["CONTAINERS"]) == NOTHING | {
         "containers_deleted": 10,
         "shipments_deleted": 10,

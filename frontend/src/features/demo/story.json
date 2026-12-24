@@ -8,8 +8,8 @@
         "quantity": "520.0000",
         "volume_m3": "57.2",
         "fob": "10920.00",
-        "fees": "4784.88",
-        "coefficient": "1.4382"
+        "fees": "5035.00",
+        "coefficient": "1.4611"
       },
       "tables": {
         "container_number": "CMAU4410585",
@@ -17,15 +17,15 @@
         "quantity": "180.0000",
         "volume_m3": "57.6",
         "fob": "33300.00",
-        "fees": "5855.75",
-        "coefficient": "1.1758"
+        "fees": "5490.00",
+        "coefficient": "1.1649"
       }
     },
     "invoice": {
       "vendor": "MARÉE HAUTE LOGISTIQUE SAS",
       "number": "MHL-26-0571",
-      "date": "2026-11-22",
-      "total": "5943.09",
+      "date": "2026-12-22",
+      "total": "6583.09",
       "container_number": "MSCU6702211",
       "lines": [
         {
@@ -46,7 +46,7 @@
         {
           "description": "Camionnage Le Havre - Carquefou",
           "cost_type": "DRAYAGE",
-          "amount": "440.00"
+          "amount": "1080.00"
         },
         {
           "description": "Debours droits de douane",
@@ -58,12 +58,12 @@
         {
           "description": "Parasol déporté 3 m beige",
           "unit_fob": "38.5",
-          "unit_landed": "47.9145"
+          "unit_landed": "48.9226"
         },
         {
           "description": "Coussin outdoor 45x45 anthracite",
           "unit_fob": "3.2",
-          "unit_landed": "3.9455"
+          "unit_landed": "4.0293"
         }
       ]
     },
@@ -77,21 +77,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "30.9618",
+          "cost": "31.4327",
           "quantity": "520.0000",
           "bought": "21.5000",
           "estimated": false,
-          "margin_unit": "8.0382",
-          "margin_pct": "20.6",
+          "margin_unit": "7.5673",
+          "margin_pct": "19.4",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "45.88",
-          "advised_margin_unit": "14.9182",
-          "advised_margin_pct": "32.5",
-          "to_recover": "3578.54"
+          "advised_price": "46.35",
+          "advised_margin_unit": "14.9173",
+          "advised_margin_pct": "32.2",
+          "to_recover": "3823.40"
         }
       },
       {
@@ -103,21 +103,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "3.9455",
+          "cost": "4.0293",
           "quantity": "900.0000",
           "bought": "3.2000",
           "estimated": false,
-          "margin_unit": "5.9545",
-          "margin_pct": "60.1",
+          "margin_unit": "5.8707",
+          "margin_pct": "59.3",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "10.26",
-          "advised_margin_unit": "6.3145",
-          "advised_margin_pct": "61.5",
-          "to_recover": "325.39"
+          "advised_price": "10.35",
+          "advised_margin_unit": "6.3207",
+          "advised_margin_pct": "61.1",
+          "to_recover": "400.81"
         }
       },
       {
@@ -129,21 +129,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "7.7996",
+          "cost": "7.7806",
           "quantity": "1500.0000",
           "bought": "6.5000",
           "estimated": false,
-          "margin_unit": "7.1004",
-          "margin_pct": "47.7",
+          "margin_unit": "7.1194",
+          "margin_pct": "47.8",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "15.42",
-          "advised_margin_unit": "7.6204",
-          "advised_margin_pct": "49.4",
-          "to_recover": "779.36"
+          "advised_price": "15.40",
+          "advised_margin_unit": "7.6194",
+          "advised_margin_pct": "49.5",
+          "to_recover": "750.87"
         }
       },
       {
@@ -155,21 +155,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "47.9145",
+          "cost": "48.9226",
           "quantity": "560.0000",
           "bought": "38.5000",
           "estimated": false,
-          "margin_unit": "41.0855",
-          "margin_pct": "46.2",
+          "margin_unit": "40.0774",
+          "margin_pct": "45.0",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "93.79",
-          "advised_margin_unit": "45.8755",
-          "advised_margin_pct": "48.9",
-          "to_recover": "2684.90"
+          "advised_price": "94.80",
+          "advised_margin_unit": "45.8774",
+          "advised_margin_pct": "48.4",
+          "to_recover": "3249.48"
         }
       },
       {
@@ -181,21 +181,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "220.0147",
+          "cost": "218.7222",
           "quantity": "180.0000",
           "bought": "185.0000",
           "estimated": false,
-          "margin_unit": "328.9853",
-          "margin_pct": "59.9",
+          "margin_unit": "330.2778",
+          "margin_pct": "60.2",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "561.81",
-          "advised_margin_unit": "341.7953",
-          "advised_margin_pct": "60.8",
-          "to_recover": "2306.64"
+          "advised_price": "560.52",
+          "advised_margin_unit": "341.7978",
+          "advised_margin_pct": "61.0",
+          "to_recover": "2074.00"
         }
       }
     ],
@@ -215,12 +215,12 @@
       {
         "code": "OUTLIER_CHARGE",
         "confidence": "to_check",
-        "amount": "715.00",
+        "amount": "720.00",
         "container_number": "MSCU6651475",
         "params": {
-          "amount": "1150.00",
-          "median": "435.00",
-          "ratio": "2.6",
+          "amount": "1790.00",
+          "median": "1070.00",
+          "ratio": "1.7",
           "route": "CNNGB-FRLEH",
           "size": "40"
         }
@@ -231,15 +231,15 @@
     "base_currency": "EUR",
     "period_from": "2026-07-01",
     "period_to": "2026-09-30",
-    "as_of": "2026-11-24",
+    "as_of": "2026-12-24",
     "headline": {
-      "margin_overstated": "45758.53",
+      "margin_overstated": "47355.54",
       "priced_skus": 5,
       "unpriced_skus": 0,
-      "gap_vs_assumed": "23056.93",
+      "gap_vs_assumed": "24653.94",
       "recoverable_sure": "285.00",
-      "recoverable_to_check": "715.00",
-      "demurrage_paid": "380.00"
+      "recoverable_to_check": "720.00",
+      "demurrage_paid": "500.00"
     },
     "margins": [
       {
@@ -247,15 +247,15 @@
         "description": "Chaise empilable alu anthracite",
         "quantity": "1560.0000",
         "fob": "33020.00",
-        "landed": "48286.79",
+        "landed": "49030.00",
         "unit_fob": "21.1667",
-        "unit_landed": "30.9531",
-        "approach_costs": "15266.79",
-        "gap_vs_assumed": "11304.39",
+        "unit_landed": "31.4295",
+        "approach_costs": "16010.00",
+        "gap_vs_assumed": "12047.60",
         "sale_price": "39.0000",
         "margin_on_fob_pct": "45.7",
-        "margin_real_pct": "20.6",
-        "points_lost": "25.1",
+        "margin_real_pct": "19.4",
+        "points_lost": "26.3",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -266,15 +266,15 @@
         "description": "Parasol déporté 3 m beige",
         "quantity": "1760.0000",
         "fob": "67180.00",
-        "landed": "81102.62",
+        "landed": "82536.54",
         "unit_fob": "38.1705",
-        "unit_landed": "46.0810",
-        "approach_costs": "13922.62",
-        "gap_vs_assumed": "5861.02",
+        "unit_landed": "46.8958",
+        "approach_costs": "15356.54",
+        "gap_vs_assumed": "7294.94",
         "sale_price": "89.0000",
         "margin_on_fob_pct": "57.1",
-        "margin_real_pct": "48.2",
-        "points_lost": "8.9",
+        "margin_real_pct": "47.3",
+        "points_lost": "9.8",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -285,15 +285,15 @@
         "description": "Table teck 180x90",
         "quantity": "360.0000",
         "fob": "66600.00",
-        "landed": "78758.39",
+        "landed": "78160.00",
         "unit_fob": "185.0000",
-        "unit_landed": "218.7733",
-        "approach_costs": "12158.39",
-        "gap_vs_assumed": "4166.39",
+        "unit_landed": "217.1111",
+        "approach_costs": "11560.00",
+        "gap_vs_assumed": "3568.00",
         "sale_price": "549.0000",
         "margin_on_fob_pct": "66.3",
-        "margin_real_pct": "60.2",
-        "points_lost": "6.1",
+        "margin_real_pct": "60.5",
+        "points_lost": "5.8",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -304,15 +304,15 @@
         "description": "Lampe solaire LED (lot de 4)",
         "quantity": "3000.0000",
         "fob": "19500.00",
-        "landed": "23256.60",
+        "landed": "23200.97",
         "unit_fob": "6.5000",
-        "unit_landed": "7.7522",
-        "approach_costs": "3756.60",
-        "gap_vs_assumed": "1416.60",
+        "unit_landed": "7.7337",
+        "approach_costs": "3700.97",
+        "gap_vs_assumed": "1360.97",
         "sale_price": "14.9000",
         "margin_on_fob_pct": "56.4",
-        "margin_real_pct": "48.0",
-        "points_lost": "8.4",
+        "margin_real_pct": "48.1",
+        "points_lost": "8.3",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -323,15 +323,15 @@
         "description": "Coussin outdoor 45x45 anthracite",
         "quantity": "900.0000",
         "fob": "2880.00",
-        "landed": "3534.13",
+        "landed": "3608.03",
         "unit_fob": "3.2000",
-        "unit_landed": "3.9268",
-        "approach_costs": "654.13",
-        "gap_vs_assumed": "308.53",
+        "unit_landed": "4.0089",
+        "approach_costs": "728.03",
+        "gap_vs_assumed": "382.43",
         "sale_price": "9.9000",
         "margin_on_fob_pct": "67.7",
-        "margin_real_pct": "60.3",
-        "points_lost": "7.4",
+        "margin_real_pct": "59.5",
+        "points_lost": "8.2",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -361,7 +361,7 @@
       {
         "code": "OUTLIER_CHARGE",
         "confidence": "to_check",
-        "amount": "715.00",
+        "amount": "720.00",
         "container_id": "MSCU6651475",
         "container_number": "MSCU6651475",
         "cost_type": "DRAYAGE",
@@ -370,9 +370,9 @@
         "cost_ids": [],
         "basis": 5,
         "params": {
-          "amount": "1150.00",
-          "median": "435.00",
-          "ratio": "2.6",
+          "amount": "1790.00",
+          "median": "1070.00",
+          "ratio": "1.7",
           "route": "CNNGB-FRLEH",
           "size": "40"
         },
@@ -383,14 +383,14 @@
       {
         "container_id": "CMAU4437293",
         "container_number": "CMAU4437293",
-        "paid": "380.00",
+        "paid": "500.00",
         "avoided": null,
         "rule_code": "DND_AVOIDED_NO_ALERT",
         "days": null,
         "daily_rate": null,
         "days_over": 5,
         "quantity": "180.0000",
-        "per_unit": "2.1111"
+        "per_unit": "2.7778"
       }
     ],
     "coefficient_by_month": [
@@ -398,8 +398,8 @@
         "key": "2026-07",
         "label": "2026-07",
         "fob": "76770.00",
-        "landed": "93444.04",
-        "coefficient": "1.2172",
+        "landed": "93742.56",
+        "coefficient": "1.2211",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -409,8 +409,8 @@
         "key": "2026-08",
         "label": "2026-08",
         "fob": "67930.00",
-        "landed": "85791.71",
-        "coefficient": "1.2629",
+        "landed": "87077.98",
+        "coefficient": "1.2819",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -420,8 +420,8 @@
         "key": "2026-09",
         "label": "2026-09",
         "fob": "44480.00",
-        "landed": "55702.78",
-        "coefficient": "1.2523",
+        "landed": "55715.00",
+        "coefficient": "1.2526",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -433,8 +433,8 @@
         "key": "Ningbo Greenleaf Outdoor Co., Ltd",
         "label": "Ningbo Greenleaf Outdoor Co., Ltd",
         "fob": "89560.00",
-        "landed": "107893.35",
-        "coefficient": "1.2047",
+        "landed": "109345.54",
+        "coefficient": "1.2209",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -444,8 +444,8 @@
         "key": "Ningbo Suncraft Furniture Co., Ltd",
         "label": "Ningbo Suncraft Furniture Co., Ltd",
         "fob": "33020.00",
-        "landed": "48286.79",
-        "coefficient": "1.4623",
+        "landed": "49030.00",
+        "coefficient": "1.4849",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -455,27 +455,27 @@
         "key": "Saigon Teak Craft Co., Ltd",
         "label": "Saigon Teak Craft Co., Ltd",
         "fob": "66600.00",
-        "landed": "78758.39",
-        "coefficient": "1.1826",
+        "landed": "78160.00",
+        "coefficient": "1.1736",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
         "containers_held": 0
       }
     ],
-    "coefficient": "1.2419",
+    "coefficient": "1.2503",
     "assumed_coefficient": "1.1200",
     "completeness": {
       "containers": 8,
       "fob": "189180.00",
-      "landed": "234938.53",
+      "landed": "236535.54",
       "estimated": "0.00",
       "estimated_share_pct": "0.0",
       "invoices_to_review": 0,
       "containers_without_cost": 0,
       "containers_held": 0,
       "fx_sources": {
-        "same": 42
+        "same": 37
       },
       "containers_not_compared": 0,
       "containers_without_date": 0,

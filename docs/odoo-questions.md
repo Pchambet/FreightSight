@@ -119,7 +119,7 @@ Recréer une base du même nom pendant que le serveur tourne lui laisse un regis
 `stock_landed_costs` est nécessaire pour l'écriture retour ; `purchase` seul suffit pour la lecture.
 
 `scripts/odoo_seed.py` amène l'instance à l'état exact d'où une landed cost est poussable, en
-XML-RPC uniquement (aucun écran) : catégorie `fifo` + `real_time`, produit `TYR-20555R16` avec SKU,
+XML-RPC uniquement (aucun écran) : catégorie `fifo` + `real_time`, produit `COOL-12V-25L` avec SKU,
 commande confirmée, réception **validée**. Il est idempotent — deux exécutions donnent le même état
 et le même résumé — et il imprime le numéro de commande, le SKU et la quantité à recréer côté
 FreightSight. Sur une base `fstest` fraîche il redonne les identifiants des fixtures (produit 37,

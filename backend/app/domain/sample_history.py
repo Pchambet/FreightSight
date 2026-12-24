@@ -17,8 +17,10 @@ Goods are bought in USD and in EUR and the freight is invoiced in USD. Rates are
 in one call over the whole period; with the provider unreachable the seed falls back to one indicative
 rate, recorded as `manual` — it never labels a rate it made up as the ECB's.
 
-Prices, weights and tariff rates are plausible, not authoritative: nobody should read a duty rate
-here and declare goods with it.
+Tariff codes and rates are the EU tariff's third-country ones, read on 24 December 2026, and none of the
+articles carries an anti-dumping duty that day — which is why this importer sells no tyres: new Chinese
+car tyres owe one since July 2026. Prices and weights are plausible, not authoritative: nobody should
+declare goods with what is written here.
 """
 
 from __future__ import annotations
@@ -65,6 +67,8 @@ from app.domain.sample_data import SampleData
 from app.domain.sample_registry import register
 from app.domain.tracking.state import derive_dnd
 
+#: China to Northern Europe round the Cape of Good Hope, the way the lines sail in 2026.
+SAILING_DAYS = 42
 FREE_DAYS_DEMURRAGE = 7
 DEMURRAGE_DAILY_RATE = Decimal("85.00")
 
@@ -87,7 +91,7 @@ class _Article:
 
 #: name, country, currency the supplier quotes in
 SUPPLIERS: dict[str, tuple[str, str, str]] = {
-    "tyres": ("Zhejiang Kaiyuan Tyre Co.", "CN", "USD"),
+    "coolers": ("Zhejiang Kaiyuan Appliance Co.", "CN", "USD"),
     "house": ("Ningbo Hanwei Housewares", "CN", "EUR"),
     "parts": ("Shanghai Lianhe Auto Parts", "CN", "USD"),
 }
@@ -95,8 +99,8 @@ SUPPLIERS: dict[str, tuple[str, str, str]] = {
 #: sku, description, HS code, supplier, unit price, kg, m³, duty rate
 # fmt: off
 _ARTICLE_ROWS = (
-    ("TYR-20555R16-91V", "Pneu 205/55 R16 91V", "40111000", "tyres", "15.20", "9", "0.050", "0.045"),
-    ("TYR-22545R17-94W", "Pneu 225/45 R17 94W", "40111000", "tyres", "19.80", "10.5", "0.058", "0.045"),
+    ("COOL-12V-25L", "Glacière 12 V 25 L", "84186900", "coolers", "16.20", "4.2", "0.050", "0.022"),
+    ("COOL-12V-40L", "Glacière 12 V 40 L", "84186900", "coolers", "25.50", "6.4", "0.085", "0.022"),
     ("MAT-EVA-6040-GY", "Tapis de sol EVA 60x40 gris", "39269097", "house", "18.50", "1.5", "0.010", "0.065"),
     ("WIP-BLADE-600", "Balai d'essuie-glace 600 mm", "85124000", "house", "1.75", "0.25", "0.0012", "0.027"),
     # Heavy for its size: by weight it carries a container's freight, by volume almost none.
@@ -105,7 +109,7 @@ _ARTICLE_ROWS = (
     ("BOX-ROOF-420L", "Coffre de toit 420 L", "87082990", "parts", "62.00", "14", "0.32", "0.045"),
     # Duty-free, which is a rate (0) and not a missing one.
     ("JACK-HYD-2T", "Cric hydraulique 2 t", "84254200", "parts", "16.40", "8.2", "0.012", "0"),
-    ("CHAIN-SNOW-9MM", "Chaînes à neige 9 mm", "73158200", "parts", "11.20", "3.8", "0.006", "0.027"),
+    ("CHAIN-SNOW-9MM", "Chaînes à neige 9 mm", "73152000", "parts", "11.20", "3.8", "0.006", "0.027"),
 )
 # fmt: on
 
@@ -118,8 +122,8 @@ ARTICLES: dict[str, _Article] = {
 #: and what turns a landed unit cost into a margin. Two articles have a sheet and no price, on purpose:
 #: a report has to say what it cannot measure rather than leave it out.
 SALE_PRICES_EUR: dict[str, Decimal] = {
-    "TYR-20555R16-91V": Decimal("24.90"),
-    "TYR-22545R17-94W": Decimal("32.90"),
+    "COOL-12V-25L": Decimal("27.90"),
+    "COOL-12V-40L": Decimal("44.90"),
     "MAT-EVA-6040-GY": Decimal("34.90"),
     "WIP-BLADE-600": Decimal("4.90"),
     "BAT-12V-70AH": Decimal("69.00"),
@@ -128,10 +132,10 @@ SALE_PRICES_EUR: dict[str, Decimal] = {
 
 #: What a container is filled with. Quantities are those of a 40'HC that closes by volume or by weight.
 RECIPES: dict[str, tuple[tuple[str, int], ...]] = {
-    "tyres": (("TYR-20555R16-91V", 800), ("TYR-22545R17-94W", 300)),
+    "coolers": (("COOL-12V-25L", 720), ("COOL-12V-40L", 280)),
     "access": (("MAT-EVA-6040-GY", 2000), ("WIP-BLADE-600", 8000), ("JACK-HYD-2T", 900)),
     "heavy": (("BAT-12V-70AH", 900), ("BOX-ROOF-420L", 150)),
-    "mixed": (("TYR-20555R16-91V", 600), ("BAT-12V-70AH", 400), ("CHAIN-SNOW-9MM", 500)),
+    "mixed": (("COOL-12V-25L", 600), ("BAT-12V-70AH", 400), ("CHAIN-SNOW-9MM", 500)),
 }
 
 #: carrier SCAC, container owner prefix, bill of lading prefix, origin, destination, forwarder
@@ -154,26 +158,26 @@ class _Voyage:
 #: Oldest first. The freight quote climbs from spring to midsummer and eases off, which is what the
 #: unit-cost curve of every article then shows. Antwerp is a little dearer than Le Havre.
 VOYAGES: tuple[_Voyage, ...] = (
-    _Voyage(172, "msc", "tyres", 2100, "closed"),
+    _Voyage(172, "msc", "coolers", 2100, "closed"),
     _Voyage(165, "hapag", "access", 2300, "closed"),
     _Voyage(151, "cma", "heavy", 2300, "closed"),
     _Voyage(144, "msc", "mixed", 2350, "closed"),
-    _Voyage(130, "msc", "tyres", 2800, "closed"),
+    _Voyage(130, "msc", "coolers", 2800, "closed"),
     _Voyage(121, "hapag", "access", 3100, "closed"),
     _Voyage(109, "cma", "heavy", 3300, "closed"),
-    _Voyage(100, "msc", "tyres", 3400, "closed"),
+    _Voyage(100, "msc", "coolers", 3400, "closed"),
     _Voyage(88, "hapag", "mixed", 3500, "closed"),
     _Voyage(79, "msc", "access", 3150, "paid:2"),
-    _Voyage(67, "cma", "tyres", 2950, "closed"),
+    _Voyage(67, "cma", "coolers", 2950, "closed"),
     _Voyage(58, "hapag", "heavy", 2950, "closed"),
     _Voyage(46, "msc", "mixed", 2700, "avoided"),
-    _Voyage(37, "cma", "tyres", 2650, "closed"),
+    _Voyage(37, "cma", "coolers", 2650, "closed"),
     _Voyage(26, "hapag", "access", 2750, "closed"),
     _Voyage(17, "msc", "heavy", 2700, "paid:3"),
-    _Voyage(9, "cma", "tyres", 2750, "overdue"),
+    _Voyage(9, "cma", "coolers", 2750, "overdue"),
     _Voyage(4, "msc", "mixed", 2800, "at_risk"),
     _Voyage(-8, "hapag", "access", 3050, "sailing"),
-    _Voyage(-20, "msc", "tyres", 2950, "sailing"),
+    _Voyage(-20, "msc", "coolers", 2950, "sailing"),
 )
 
 #: What the invoice added to (or took off) the freight quote, in USD: bunker and peak-season
@@ -183,20 +187,20 @@ FREIGHT_SURPRISES = (0, 120, -60, 240, 0, 85, -40, 310, 0, 150)
 ACTUALS: dict[CostType, tuple[str, ...]] = {
     CostType.THC: ("268.00", "255.00", "262.00", "250.00"),
     CostType.CUSTOMS_BROKERAGE: ("120.00", "142.50", "120.00", "135.00"),
-    CostType.DRAYAGE: ("396.00", "480.00", "450.00", "520.00", "465.00"),
+    CostType.DRAYAGE: ("852.00", "930.00", "900.00", "960.00", "915.00"),
 }
 #: The duty paid against the theoretical one: customs values the goods slightly differently.
 DUTY_DRIFT = ("1.000", "1.012", "0.994", "1.021", "1.000", "1.007")
 
 #: Three things that go wrong in a real year, placed so that the audit has something to find:
 #: a terminal handling billed twice by two invoices (voyage 5), a haulier's own invoice for a second
-#: delivery that puts the haulage of one box at three times the going rate of its route (voyage 13 —
+#: delivery that puts the haulage of one box at twice the going rate of its route (voyage 13 —
 #: nobody quoted it, so it is a question, not a claim), and a clearance the forwarder never invoiced
 #: (voyage 9, whose estimate still stands). Everything else about those boxes is as clean as the
 #: rest; the invoices above their quotes are the dataset's ordinary surcharges, as on the variance
 #: screen.
 DUPLICATE_THC_ON = 5
-OUTLIER_DRAYAGE_ON, OUTLIER_DRAYAGE_EXTRA = 13, Decimal("1000.00")
+OUTLIER_DRAYAGE_ON, OUTLIER_DRAYAGE_EXTRA = 13, Decimal("980.00")
 NEVER_INVOICED_ON, NEVER_INVOICED_TYPE = 9, CostType.CUSTOMS_BROKERAGE
 
 
@@ -263,7 +267,7 @@ def seed_history(db: Session, fx: FxService, store: DocumentStore, org: Organiza
             for cost_type, amount, notes in (
                 (CostType.THC, "250.00", "Manutention terminal, port de destination"),
                 (CostType.CUSTOMS_BROKERAGE, "120.00", "Honoraires de déclaration en douane"),
-                (CostType.DRAYAGE, "450.00", "Camionnage terminal → entrepôt"),
+                (CostType.DRAYAGE, "900.00", "Camionnage terminal → entrepôt"),
             )
         ]
     )
@@ -285,7 +289,8 @@ def seed_history(db: Session, fx: FxService, store: DocumentStore, org: Organiza
             )
         db.flush()
 
-        booked_on = today - timedelta(days=voyage.arrived_days_ago + 35)
+        # Ten days before the ship leaves.
+        booked_on = today - timedelta(days=voyage.arrived_days_ago + SAILING_DAYS + 10)
         _cost(
             db,
             org,
@@ -440,7 +445,7 @@ def _container(db: Session, org: Organization, voyage: _Voyage, index: int, now:
         incoterm=Incoterm.FOB,
         origin_unlocode=origin,
         destination_unlocode=destination,
-        etd=arrived.date() - timedelta(days=37),
+        etd=arrived.date() - timedelta(days=SAILING_DAYS),
         eta=arrived.date(),
     )
     db.add(shipment)
@@ -580,8 +585,8 @@ def _invoice(
         )
     if index == OUTLIER_DRAYAGE_ON:
         # The truck found the warehouse closed and came back the next day; the haulier billed the
-        # second run directly. Nobody quoted it, so it is not "above the quote": it is a haulage
-        # three times the going rate of its route, and the audit can only ask.
+        # second run directly, a whole trip and the waiting. Nobody quoted it, so it is not "above the
+        # quote": it is a haulage twice the going rate of its route, and the audit can only ask.
         _cost(
             db,
             org,
@@ -677,7 +682,7 @@ def _invoice_to_review(
         (f"Fret maritime {origin} / {destination}", Decimal("2412.60")),
         ("THC destination Le Havre", Decimal("262.00")),
         ("Dedouanement import", Decimal("135.00")),
-        ("Camionnage Le Havre - entrepot", Decimal("465.00")),
+        ("Camionnage Le Havre - entrepot", Decimal("915.00")),
     ]
     subtotal = sum((amount for _, amount in charges), Decimal(0))
     vat = q2(subtotal * Decimal("0.20"))

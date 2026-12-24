@@ -19,12 +19,12 @@ purchase-order line, in Decimal, to the cent, with the method written on each co
 
 - **The question.** An importer pays one forwarder invoice for a container that carries several
   products. What did *each* product actually cost, landed? The allocation key alone (value, volume,
-  weight…) can move a product's unit cost by double-digit percentages (+13 % / −14 % in the example
+  weight…) can move a product's unit cost by double-digit percentages (+14 % / −14 % in the example
   below), and a spreadsheet split pro rata of value never makes that choice explicit.
-- **Worked example below, run on the real engine:** on the same 26,558.79 € container, charging freight
-  by volume instead of by value moves a tyre's landed cost from 17.98 € to 20.34 € (+2.36 €, +13 %) and
-  a floor mat's from 26.16 € to 22.61 € (−3.55 €, −14 %). Totals are identical; the margin per product
-  is not.
+- **Worked example below, run on the real engine:** on the same 26,741.17 € container, charging freight
+  by volume instead of by value moves a cool box's landed cost from 17.91 € to 20.47 € (+2.56 €, +14 %)
+  and a floor mat's from 26.61 € to 22.77 € (−3.84 €, −14 %). Totals are identical; the margin per
+  product is not.
 - **Allocation engine:** a pure function (no I/O), two passes because EU customs duty is assessed on the
   CIF value, largest-remainder rounding so the parts of every charge sum exactly to the charge, and
   anything that cannot be allocated is reported with its cause, never guessed.
@@ -32,38 +32,38 @@ purchase-order line, in Decimal, to the cent, with the method written on each co
   994 pass locally in 2 to 5 minutes, 2 skip (no live Odoo; the backup round-trip needs a directly
   reachable Postgres and a `pg_dump` 18 client, both provided in CI). CI also type-checks (mypy, strict
   on the costing core), audits dependencies, checks migrations and runs gitleaks.
-- **Invoice reading bench:** a rule-based PDF reader scored on 55 generated forwarder invoices
-  (9 layout families + 7 traps written blind): 302 / 302 lines, 0 invented, **0 silent errors**. The
-  first blind run of the traps scored 79 % with 2 silent errors; the [bench write-up](docs/invoice-reading-bench.md)
-  explains what changed and what these numbers do not prove.
+- **Invoice reading bench:** a rule-based PDF reader, scored on 24 invoices drawn by someone who had not
+  seen it: 71 % of the lines read on the first run, 85 % after the fixes, **0 silent errors**. It reads
+  every line of the 88 invoices written with it in mind, which proves little; the
+  [bench write-up](docs/invoice-reading-bench.md) says why.
 
 ## Worked example
 
-Container `MSCU4821990` from the bundled sample dataset (Ningbo → Le Havre, 40' high cube): 750 tyres
-and 500 EVA floor mats from two purchase orders, and the five actual lines of the demo forwarder invoice
-(ocean freight 3,915.40 €, THC 268.00 €, customs brokerage 142.50 €, haulage 396.00 €, customs duty
-1,336.89 €). Landed cost per unit = (FOB + allocated charges) / quantity:
+Container `MSCU4821990` from the bundled sample dataset (Ningbo → Le Havre, 40' high cube): 750 cool
+boxes and 500 EVA floor mats from two purchase orders, and the five actual lines of the demo forwarder
+invoice (ocean freight 3,915.40 €, THC 268.00 €, customs brokerage 142.50 €, haulage 866.00 €, customs
+duty 1,049.27 €). Landed cost per unit = (FOB + allocated charges) / quantity:
 
 <!-- worked-example:start -->
 | SKU | Qty | FOB / unit | Spreadsheet | FreightSight default | Freight by volume |
 |---|--:|--:|--:|--:|--:|
-| `TYR-20555R16-91V` (Tyre 205/55 R16, 0.050 m³) | 750 | 14.00 € | 18.14 € | 17.98 € | 20.34 € |
-| `MAT-EVA-6040-GY` (EVA floor mat, 0.010 m³) | 500 | 20.00 € | 25.91 € | 26.16 € | 22.61 € |
+| `COOL-12V-25L` (12 V cool box, 0.050 m³) | 750 | 14.00 € | 18.26 € | 17.91 € | 20.47 € |
+| `MAT-EVA-6040-GY` (EVA floor mat, 0.010 m³) | 500 | 20.00 € | 26.09 € | 26.61 € | 22.77 € |
 
 - **Spreadsheet**: every charge pro rata of FOB value.
 - **FreightSight default**: value pro rata, duty on each line's rate times CIF value (second pass).
 - **Freight by volume**: freight, THC and haulage by m³, duty on rate times CIF value.
 
-Container landed cost: **26,558.79 €** under all three policies (the parts of every charge sum to the cent).
+Container landed cost: **26,741.17 €** under all three policies (the parts of every charge sum to the cent).
 <!-- worked-example:end -->
 
-The tyres fill 37.5 of the 42.5 m³ loaded but only 51 % of the value. If space is what drives the freight
-charge, a value split has the mats subsidise the tyres' freight; a volume split puts it on the tyres, and
-because ocean freight enters the customs value, they also carry more of the duty. Which policy is right
+The cool boxes fill 37.5 of the 42.5 m³ loaded but only 51 % of the value. If space is what drives the
+freight charge, a value split has the mats subsidise the cool boxes' freight; a volume split puts it on
+the cool boxes, and because ocean freight enters the customs value, they also carry more of the duty. Which policy is right
 is a business decision (what drives the charge?), which is why FreightSight writes the method on each
 cost and shows a "what if" preview before anything is saved. The "FreightSight default" column is
 exactly what the application displays for this container: `backend/tests/test_demo_story.py` pins
-17.9750 € and 26.1550 € through the API and a real database, and `backend/tests/test_worked_example.py`
+17.9125 € and 26.6136 € through the API and a real database, and `backend/tests/test_worked_example.py`
 fails if this table drifts from `backend/scripts/worked_example.py`.
 
 ```bash
@@ -257,8 +257,8 @@ docs/                      invoice bench write-up, engineering question logs, op
 - **The method choice is not learned.** FreightSight computes exactly what a chosen method implies; it
   does not decide which method reflects what drives each charge. The default (value) is the
   conventional one, not a recommendation.
-- **The invoice bench is self-written.** 100 % means the 9 families and 7 traps are covered, not that
-  any forwarder's invoice will be read; the first blind traps scored 79 %.
+- **The reader does not cope with any invoice yet.** On templates it had never met it read 5 of 24 whole;
+  the others reach a person with a warning. No real customer invoice has been measured.
 - **Single-developer, pre-alpha product.**
 
 ## License and contact

@@ -25,18 +25,18 @@ from typing import Any
 
 # The SKU is the only identifier Odoo and FreightSight share, so it is what the container's cost
 # lines must carry on our side. Keep these three in step with whatever you create in FreightSight —
-# same SKU and unit price as the tyre PO line in `app.domain.sample_data` (the write-back test reuses
+# same SKU and unit price as the cool box PO line in `app.domain.sample_data` (the write-back test reuses
 # that sample data rather than inventing a second story; the steps are in docs/odoo-questions.md,
 # section 5; an organization not running the sample data should seed this into its own, separate
 # organization).
-SKU = "TYR-20555R16-91V"
-PRODUCT_NAME = "Pneu tourisme 205/55 R16 91V"
+SKU = "COOL-12V-25L"
+PRODUCT_NAME = "Glacière 12 V 25 L"
 QUANTITY = 100.0
 UNIT_PRICE = 14.0
 
 CATEGORY_NAME = "FreightSight FIFO"
 FREIGHT_SKU = "FS-FREIGHT"
-VENDOR_NAME = "Zhejiang Kaiyuan Tyre Co."
+VENDOR_NAME = "Zhejiang Kaiyuan Appliance Co."
 
 
 class Odoo:

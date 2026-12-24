@@ -12,8 +12,8 @@ test("an example shows the margin at once, then gives the screen back", async ({
   await page.goto("/essayer");
   await page.getByRole("button", { name: "Essayer avec un exemple" }).click();
   const result = page.getByTestId("arrival-result");
-  await expect(result).toContainText(/2\s696\s€/);
-  await expect(result).toContainText(/8,33\s€de marge, au lieu de 15,48\s€/);
+  await expect(result).toContainText(/2\s637\s€/);
+  await expect(result).toContainText(/7,86\s€de marge, au lieu de 15,48\s€/);
   await expect(page.getByText("Total de la facture retrouvé")).toBeVisible();
   // Nobody keeps an example: the next step is one's own invoice, on an empty screen.
   await expect(page.getByRole("button", { name: "Garder ce calcul" })).toHaveCount(0);
@@ -35,10 +35,10 @@ test("one's own invoice and a block pasted from Excel, taken away or kept", asyn
     field.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
   }, ROWS);
   const result = page.getByTestId("arrival-result");
-  await expect(result).toContainText(/30,67\s€/); // no usual coefficient given: the margin of the box leads
+  await expect(result).toContainText(/31,14\s€/); // no usual coefficient given: the margin of the box leads
   await expect(result).toContainText("de marge sur ce conteneur");
   await page.getByLabel("Votre coefficient habituel").fill("1,12");
-  await expect(result).toContainText(/2\s696\s€/);
+  await expect(result).toContainText(/2\s637\s€/);
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Télécharger pour Excel" }).click();
@@ -83,8 +83,8 @@ test("nothing is asked for until it can be calculated, and a missed charge is me
   const reading = recorded.reading as never;
   const file = new File(["%PDF-"], "f.pdf");
   const invoice = fromReading(reading, file);
-  expect(invoice.expected).toBe(534903);
-  expect(fromReading({ ...(reading as object), checked: false, difference: "-100.00" } as never, file).expected).toBe(544903);
+  expect(invoice.expected).toBe(529000);
+  expect(fromReading({ ...(reading as object), checked: false, difference: "-100.00" } as never, file).expected).toBe(539000);
   expect(fromReading({ ...(reading as object), checked: false, difference: null } as never, file).expected).toBeNull();
 
   const unnamed = (n: number) => `Article ${n}`;
@@ -129,20 +129,20 @@ test("a second copy, a file too many or a failed one is named, and stays named",
   // The figures arrive, and do not take the warning away.
   await page.getByLabel("Quantité").first().fill("260");
   await page.getByLabel("Prix d'achat").first().fill("21");
-  await expect(page.getByTestId("arrival-result")).toContainText(/30,67\s€/);
+  await expect(page.getByTestId("arrival-result")).toContainText(/31,14\s€/);
   await expect(left).toBeVisible();
   await page.getByRole("button", { name: "Fermer" }).click();
   await expect(left).toHaveCount(0);
   // Taking the uncounted scan away changes no figure, and loses none.
   await page.getByRole("button", { name: "Retirer scan.pdf" }).click();
   await expect(page.getByText("Pas encore comptée")).toHaveCount(0);
-  await expect(page.getByTestId("arrival-result")).toContainText(/30,67\s€/);
+  await expect(page.getByTestId("arrival-result")).toContainText(/31,14\s€/);
 });
 
 test("one's own invoice takes the example's place", async ({ page }) => {
   await page.goto("/essayer");
   await page.getByRole("button", { name: "Essayer avec un exemple" }).click();
-  await expect(page.getByTestId("arrival-result")).toContainText(/2\s696\s€/);
+  await expect(page.getByTestId("arrival-result")).toContainText(/2\s637\s€/);
   await page.locator('input[type="file"]').setInputFiles(PDF);
   await expect(page.getByText("Total de la facture retrouvé")).toHaveCount(1);
   await expect(page.getByLabel("Article", { exact: true }).first()).toHaveValue("");
@@ -181,5 +181,5 @@ test("the example's answer stays on screen while a changed figure is computed", 
   await coefficient.fill("");
   await coefficient.pressSequentially("1,15", { delay: 40 });
   await expect(coefficient).toHaveValue("1,15"); // the field was taken away after the first key
-  await expect(page.getByTestId("arrival-result")).toContainText(/30,67\s€/);
+  await expect(page.getByTestId("arrival-result")).toContainText(/31,14\s€/);
 });

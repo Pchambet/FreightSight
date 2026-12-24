@@ -99,4 +99,4 @@ def test_an_invoice_is_waiting_to_be_reviewed_with_its_lines_read(
     detail = client.get(f"/api/v1/invoices/{invoices[0]['id']}").json()
     assert len(detail["lines"]) == 4
     assert detail["extractor"] == "regex"
-    assert Decimal(detail["subtotal_amount"]) == Decimal("3274.60")
+    assert Decimal(detail["subtotal_amount"]) == Decimal("3724.60")

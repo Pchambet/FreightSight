@@ -26,8 +26,10 @@ export default function EstimateButton({ containerId }: { containerId: string })
     start(async () => {
       const r = await applyEstimates(containerId);
       if (!r.ok) return void toast.error(r.error);
-      const skipped = Object.entries(r.data.skipped);
-      if (!r.data.created && !skipped.length) toast.info(t("noRateCards"));
+      // Goods that owe no duty lack nothing: worth a word only when there was nothing else to estimate.
+      const all = Object.entries(r.data.skipped);
+      const skipped = all.filter(([, s]) => s.code !== "DUTY_FREE");
+      if (!r.data.created && !skipped.length) toast.info(t(all.length ? "dutyFree" : "noRateCards"));
       else if (skipped.length)
         toast.warning(t("appliedSkipped", { created: r.data.created, skipped: skipped.length }), {
           description: <ul className="space-y-0.5">{skipped.map(([code, s]) => <li key={code}>{t("skippedLine", { type: type.has(code as never) ? type(code as never) : code, reason: reason(s) })}</li>)}</ul>,

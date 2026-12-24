@@ -108,17 +108,17 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
     assert [w["code"] for w in tracking["warnings"]] == ["CLOCK_LEFT_RUNNING"]  # L1, still at the terminal
     ledger = load(client, "COSTS", "4-frais-trimestre.csv")
     assert (ledger["costs_created"], ledger["money"]["total_base"], ledger["credit_notes_skipped_base"]) == (
-        42,
-        "45758.53",
+        37,
+        "47355.54",
         "-80.00",
     )
     assert {t["cost_type"]: t["total_base"] for t in ledger["money"]["by_type"]} == {
         "OCEAN_FREIGHT": "29510.00",
-        "CUSTOMS_DUTY": "7878.53",
-        "DRAYAGE": "4265.00",
+        "CUSTOMS_DUTY": "4250.54",
+        "DRAYAGE": "9370.00",
         "THC": "2565.00",
         "CUSTOMS_BROKERAGE": "1160.00",
-        "DEMURRAGE": "380.00",
+        "DEMURRAGE": "500.00",
     }
 
     # Act 2 — L1 counts its free days from the import on: its last free day is shown, and it is at risk.
@@ -132,19 +132,19 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
     # Act 3 — L1's invoice: five lines read, each typed and on its container, confirmed whole.
     invoice = read(client, db, org, f"5-facture-transitaire-{L1}.pdf")
     issued = date.fromisoformat(invoice["invoice_date"])
-    assert (invoice["invoice_number"], invoice["total_amount"]) == (f"MHL-{issued:%y}-0571", "5943.09")
+    assert (invoice["invoice_number"], invoice["total_amount"]) == (f"MHL-{issued:%y}-0571", "6583.09")
     assert [(line["cost_type"], line["amount"]) for line in invoice["lines"]] == [
         ("OCEAN_FREIGHT", "3780.00"),
         ("THC", "285.00"),
         ("CUSTOMS_BROKERAGE", "145.00"),
-        ("DRAYAGE", "440.00"),
+        ("DRAYAGE", "1080.00"),
         ("CUSTOMS_DUTY", "1293.09"),
     ]
     assert {line["target_id"] for line in invoice["lines"]} == {boxes[L1]["id"]}
     assert client.post(f"/api/v1/invoices/{invoice['id']}/confirm").status_code == 200
     l1 = client.get(f"/api/v1/landed-costs/containers/{boxes[L1]['id']}").json()
-    assert (l1["totals"]["fob"], l1["totals"]["landed"]) == ("24440.00", "30383.09")
-    assert unit_costs(l1) == {"PAR-300-BEI": "47.9145", "COU-45-ANT": "3.9455"}  # the parasol: +24 % on 38,50
+    assert (l1["totals"]["fob"], l1["totals"]["landed"]) == ("24440.00", "31023.09")
+    assert unit_costs(l1) == {"PAR-300-BEI": "48.9226", "COU-45-ANT": "4.0293"}  # the parasol: +27 % on 38,50
 
     # The copy of an invoice the accountant already booked: every line flagged, confirmation refused.
     copy = read(client, db, org, "6-facture-transitaire-MSCU6678835.pdf")
@@ -156,12 +156,12 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
     # Act 4 — freight by volume instead of value: the bulky parasol pays more, the dense lamp less.
     h1 = {"container_id": boxes[H1]["id"]}
     assert unit_costs(client.get(f"/api/v1/landed-costs/containers/{boxes[H1]['id']}").json()) == {
-        "PAR-300-BEI": "45.0436",
-        "LAM-SOL-4": "7.7048",
+        "PAR-300-BEI": "45.7791",
+        "LAM-SOL-4": "7.6867",
     }
     by_volume = dict.fromkeys(("OCEAN_FREIGHT", "THC", "DRAYAGE", "CUSTOMS_BROKERAGE"), "BY_VOLUME")
     preview = client.post("/api/v1/landed-costs/preview", json=h1 | {"method_overrides": by_volume}).json()
-    assert unit_costs(preview) == {"PAR-300-BEI": "46.1661", "LAM-SOL-4": "7.2559"}
+    assert unit_costs(preview) == {"PAR-300-BEI": "47.0444", "LAM-SOL-4": "7.1806"}
 
     # Act 5 — the audit of the quarter the ledger covers, with the coefficient the company applies.
     first = min(day(r["Date du coût"]) for r in rows("4-frais-trimestre.csv"))
@@ -179,50 +179,52 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
     ) == (
         8,
         "189180.00",
-        "234938.53",
+        "236535.54",
     )
-    assert (audit["coefficient"], audit["assumed_coefficient"]) == ("1.2419", "1.1200")
+    assert (audit["coefficient"], audit["assumed_coefficient"]) == ("1.2503", "1.1200")
     assert {s["label"]: s["coefficient"] for s in audit["coefficient_by_supplier"]} == {
-        "Ningbo Greenleaf Outdoor Co., Ltd": "1.2047",
-        "Ningbo Suncraft Furniture Co., Ltd": "1.4623",
-        "Saigon Teak Craft Co., Ltd": "1.1826",
+        "Ningbo Greenleaf Outdoor Co., Ltd": "1.2209",
+        "Ningbo Suncraft Furniture Co., Ltd": "1.4849",
+        "Saigon Teak Craft Co., Ltd": "1.1736",
     }
     chairs = next(m for m in audit["margins"] if m["sku"] == "CHA-ALU-ANT")
     assert (chairs["unit_landed"], chairs["margin_on_fob_pct"], chairs["margin_real_pct"]) == (
-        "30.9531",
+        "31.4295",
         "45.7",
-        "20.6",
+        "19.4",
     )
     assert [(f["code"], f["confidence"], f["container_number"], f["amount"]) for f in audit["findings"]] == [
         ("DUPLICATE_CHARGE", "sure", "MSCU6662309", "285.00"),
-        ("OUTLIER_CHARGE", "to_check", "MSCU6651475", "715.00"),
+        ("OUTLIER_CHARGE", "to_check", "MSCU6651475", "720.00"),
     ]
-    assert [(d["container_number"], d["paid"]) for d in audit["demurrage"]] == [("CMAU4437293", "380.00")]
+    assert [(d["container_number"], d["paid"]) for d in audit["demurrage"]] == [("CMAU4437293", "500.00")]
     # What a flat 1.12 left out of the quarter's cost: the sentence that sells the audit.
-    assert audit["headline"]["gap_vs_assumed"] == "23056.93"
+    assert audit["headline"]["gap_vs_assumed"] == "24653.94"
 
     # Act 6 — L2, still at sea: four rate cards, one click, a unit cost before any invoice.
     for cost_type, amount in (
         ("OCEAN_FREIGHT", "3650"),
         ("THC", "285"),
         ("CUSTOMS_BROKERAGE", "145"),
-        ("DRAYAGE", "440"),
+        ("DRAYAGE", "1080"),
     ):
         card = {"cost_type": cost_type, "amount": amount, "currency": "EUR"}
         assert client.post("/api/v1/organization/rate-cards", json=card).status_code == 201
     estimated = client.post(f"/api/v1/containers/{boxes[L2]['id']}/estimates").json()
     assert sorted(c["cost_type"] for c in estimated["created"]) == [
         "CUSTOMS_BROKERAGE",
-        "CUSTOMS_DUTY",
         "DRAYAGE",
         "OCEAN_FREIGHT",
         "THC",
     ]
+    assert {code: skip["code"] for code, skip in estimated["skipped"].items()} == {
+        "CUSTOMS_DUTY": "DUTY_FREE"
+    }
     l2 = client.get(f"/api/v1/landed-costs/containers/{boxes[L2]['id']}").json()
     assert (l2["totals"]["estimated"], l2["totals"]["actual"], unit_costs(l2)) == (
-        "4920.41",
+        "5160.00",
         "0.00",
-        {"CHA-ALU-ANT": "30.9623"},
+        {"CHA-ALU-ANT": "31.4231"},
     )
 
 
@@ -259,7 +261,7 @@ def test_the_kit_is_written_relative_to_the_day_and_its_amounts_never_move(
     ledger = rows_in(folder, "4-frais-trimestre.csv")
     assert all(quarter[0] <= day(r["Date du coût"]) <= quarter[1] for r in ledger)
     amounts = (Decimal(r["Montant HT"].replace(" ", "").replace(",", ".")) for r in ledger)
-    assert sum(amounts, Decimal(0)) == Decimal("45678.53")  # the 45 758,53 of costs, less the 80 credit note
+    assert sum(amounts, Decimal(0)) == Decimal("47275.54")  # the 47 355,54 of costs, less the 80 credit note
     tracking = {r["N° conteneur"]: r for r in rows_in(folder, "3-suivi-conteneurs.csv")}
     assert day(tracking[L1]["Déchargé le"]) == today - timedelta(days=3)
     assert tracking[L1]["Sorti du terminal le"] == ""

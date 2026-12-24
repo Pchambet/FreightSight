@@ -347,6 +347,17 @@ def test_no_rate_anywhere_says_so_instead_of_inventing_one(client: TestClient, o
     assert result["skipped"]["CUSTOMS_DUTY"]["code"] == "NO_TARIFF_RATE"
 
 
+def test_goods_that_enter_free_of_duty_are_not_said_to_lack_a_rate(
+    client: TestClient, org: Organization
+) -> None:
+    """Metal chairs are at 0 %: no duty to estimate, and no missing rate to complain of."""
+    add_card(client, cost_type="CUSTOMS_DUTY", amount="0", hs_code="9401")
+    free = seed_container(client, hs_code="94017900")
+    result = estimates(client, free)
+    assert result["created"] == []
+    assert result["skipped"]["CUSTOMS_DUTY"]["code"] == "DUTY_FREE"
+
+
 # ---------------------------------------------------------------------------- isolation
 
 

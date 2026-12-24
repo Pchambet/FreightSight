@@ -34,7 +34,7 @@ CONTAINER = uuid5(NS, "MSCU4821990")
 
 #: (sku, label, PO number, quantity, unit price €, kg/unit, m³/unit, duty rate) — the seed's two lines.
 LINES = [
-    ("TYR-20555R16-91V", "Tyre 205/55 R16", "PO-2026-014", "750", "14.00", "9", "0.050", seed.TYRE_DUTY_RATE),
+    ("COOL-12V-25L", "12 V cool box", "PO-2026-014", "750", "14.00", "4.2", "0.050", seed.COOLER_DUTY_RATE),
     ("MAT-EVA-6040-GY", "EVA floor mat", "PO-2026-015", "500", "20.00", "1.5", "0.010", seed.MAT_DUTY_RATE),
 ]
 

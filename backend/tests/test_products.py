@@ -103,8 +103,8 @@ def test_the_catalogue_can_be_started_from_the_orders_already_there(client: Test
     built = client.post("/api/v1/products/from-orders").json()
     assert built == {"created": 1, "skipped": 1}
     products = {p["sku"]: p for p in client.get("/api/v1/products").json()["products"]}
-    assert products["TYR-20555R16-91V"]["hs_code"] == "40111000"
-    assert products["TYR-20555R16-91V"]["duty_rate"] == "0.045"
+    assert products["COOL-12V-25L"]["hs_code"] == "84186900"
+    assert products["COOL-12V-25L"]["duty_rate"] == "0.022"
     assert products["MAT-EVA-6040-GY"]["hs_code"] is None  # an entry that exists is left as it is
     assert client.post("/api/v1/products/from-orders").json() == {"created": 0, "skipped": 2}
 

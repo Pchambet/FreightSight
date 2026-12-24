@@ -34,14 +34,14 @@ def test_default_policy_matches_the_figures_the_api_returns() -> None:
     ex = _example()
     default = next(p for p in ex.POLICIES if p.name == "FreightSight default")
     assert ex.unit_landed_costs(default) == {
-        "TYR-20555R16-91V": Decimal("17.9750"),
-        "MAT-EVA-6040-GY": Decimal("26.1550"),
+        "COOL-12V-25L": Decimal("17.9125"),
+        "MAT-EVA-6040-GY": Decimal("26.6136"),
     }
 
 
 def test_every_policy_reconciles_to_the_same_container_total() -> None:
     ex = _example()
-    assert {ex.container_total(p) for p in ex.POLICIES} == {Decimal("26558.79")}
+    assert {ex.container_total(p) for p in ex.POLICIES} == {Decimal("26741.17")}
 
 
 def test_readme_block_is_what_the_script_prints() -> None:

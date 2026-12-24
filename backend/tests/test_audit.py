@@ -529,7 +529,7 @@ def test_the_six_month_dataset_carries_the_three_flaws_that_were_put_in_it_and_n
         "40",
     )
     assert outlier["vendor"] == "TRANSPORTS LEMAIRE"  # the largest of the invoices behind the sum
-    assert outlier["basis"] >= 4 and Decimal(outlier["params"]["ratio"]) >= 3
+    assert outlier["basis"] >= 4 and Decimal(outlier["params"]["ratio"]) >= 2
     (forgotten,) = by_code["ESTIMATE_NEVER_INVOICED"]
     assert forgotten["cost_type"] == "CUSTOMS_BROKERAGE" and int(forgotten["params"]["days"]) >= 60
     (no_rate,) = by_code["DUTY_RATE_MISSING"]

@@ -1364,6 +1364,7 @@
       "NO_TARIFF_RATE": "no duty rate on this container's lines",
       "other": "unrecognised reason ({code})"
     },
+    "dutyFree": "This container enters duty-free.",
     "noRateCards": "No rate card: add some in the settings to estimate before the invoice.",
     "failed": "Could not apply the rate cards",
     "apply": "Estimate the missing fees"

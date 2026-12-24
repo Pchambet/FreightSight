@@ -57,7 +57,7 @@ def test_the_home_page_announces_the_figure_the_arrival_announced(client: TestCl
     charges = [{k: c[k] for k in ("amount", "currency", "cost_type")} for c in recorded["reading"]["charges"]]
     goods = [{k: v.replace(",", ".") for k, v in g.items()} for g in example["goods"]]
     body = {
-        "container_number": "MSCU6714430",
+        "container_number": "MSCU6714439",
         "goods": goods,
         "invoices": [{"charges": charges, "invoice_date": recorded["reading"]["invoice_date"]}],
         "assumed_coefficient": example["coefficient"].replace(",", "."),

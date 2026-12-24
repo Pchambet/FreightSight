@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-TYRE = "TYR-20555R16-91V"
+COOLER = "COOL-12V-25L"
 
 
 @pytest.fixture
@@ -30,21 +30,21 @@ def test_every_article_that_travelled_is_listed_with_its_weighted_unit_cost(seed
     assert body["base_currency"] == "EUR"
     skus = {s["sku"]: s for s in body["skus"]}
     assert len(skus) == 8
-    tyre = skus[TYRE]
-    assert tyre["description"] == "Pneu 205/55 R16 91V"
-    assert Decimal(tyre["unit_landed"]) == (Decimal(tyre["landed"]) / Decimal(tyre["quantity"])).quantize(
-        Decimal("0.0001")
-    )
-    assert Decimal(tyre["unit_landed"]) > Decimal(tyre["unit_fob"]) > 0
-    assert tyre["arrivals"] >= 8 and tyre["has_estimates"] is True  # two of its boxes are not invoiced
-    # the demo's catalogue prices the tyre; the jack has a sheet and no price, so no margin either
-    assert tyre["product_id"] is not None and Decimal(tyre["sale_price"]) == Decimal("24.90")
+    cooler = skus[COOLER]
+    assert cooler["description"] == "Glacière 12 V 25 L"
+    assert Decimal(cooler["unit_landed"]) == (
+        Decimal(cooler["landed"]) / Decimal(cooler["quantity"])
+    ).quantize(Decimal("0.0001"))
+    assert Decimal(cooler["unit_landed"]) > Decimal(cooler["unit_fob"]) > 0
+    assert cooler["arrivals"] >= 8 and cooler["has_estimates"] is True  # two of its boxes are not invoiced
+    # the demo's catalogue prices the cool box; the jack has a sheet and no price, so no margin either
+    assert cooler["product_id"] is not None and Decimal(cooler["sale_price"]) == Decimal("27.90")
     jack = skus["JACK-HYD-2T"]
     assert jack["product_id"] is not None and jack["sale_price"] is None and jack["margin_unit"] is None
 
 
 def test_an_arrival_is_a_container_and_its_cost_types_add_up(seeded: TestClient) -> None:
-    body = detail(seeded, TYRE)
+    body = detail(seeded, COOLER)
     arrivals = body["arrivals"]
     assert isinstance(arrivals, list) and len(arrivals) >= 8
     dates = [a["arrived_on"] for a in arrivals]
@@ -59,7 +59,7 @@ def test_an_arrival_is_a_container_and_its_cost_types_add_up(seeded: TestClient)
 
 
 def test_the_change_compares_the_two_last_boxes_that_landed_not_one_still_at_sea(seeded: TestClient) -> None:
-    body = detail(seeded, TYRE)
+    body = detail(seeded, COOLER)
     summary, arrivals = body["summary"], body["arrivals"]
     landed = [a for a in arrivals if not a["arrival_is_estimate"]]
     last, previous = Decimal(landed[-1]["unit_landed"]), Decimal(landed[-2]["unit_landed"])
@@ -70,14 +70,14 @@ def test_the_change_compares_the_two_last_boxes_that_landed_not_one_still_at_sea
     assert summary["last_arrival_on"] == landed[-1]["arrived_on"]
 
 
-def test_the_freight_of_the_summer_shows_in_the_unit_cost_of_a_tyre(seeded: TestClient) -> None:
-    freight = [Decimal(a["unit_by_cost_type"]["OCEAN_FREIGHT"]) for a in detail(seeded, TYRE)["arrivals"]]
+def test_the_freight_of_the_summer_shows_in_the_unit_cost_of_a_cool_box(seeded: TestClient) -> None:
+    freight = [Decimal(a["unit_by_cost_type"]["OCEAN_FREIGHT"]) for a in detail(seeded, COOLER)["arrivals"]]
     assert max(freight) > min(freight) * Decimal("1.3")
 
 
 def test_a_selling_price_in_the_organizations_currency_gives_a_margin(seeded: TestClient) -> None:
-    seeded.post("/api/v1/products", json={"sku": TYRE, "sale_price": "39.90"})
-    summary = detail(seeded, TYRE)["summary"]
+    seeded.post("/api/v1/products", json={"sku": COOLER, "sale_price": "39.90"})
+    summary = detail(seeded, COOLER)["summary"]
     unit = Decimal(summary["unit_landed"])
     assert Decimal(summary["margin_unit"]) == Decimal("39.90") - unit
     expected = ((Decimal("39.90") - unit) / Decimal("39.90") * 100).quantize(Decimal("0.1"))
@@ -90,8 +90,8 @@ def test_a_selling_price_in_the_organizations_currency_gives_a_margin(seeded: Te
     ).quantize(Decimal("0.1"))
 
     # a price in dollars is shown, and no margin is made up from it
-    seeded.post("/api/v1/products", json={"sku": TYRE, "sale_price": "45.00", "sale_currency": "USD"})
-    dollars = detail(seeded, TYRE)["summary"]
+    seeded.post("/api/v1/products", json={"sku": COOLER, "sale_price": "45.00", "sale_currency": "USD"})
+    dollars = detail(seeded, COOLER)["summary"]
     assert dollars["sale_price"] == "45.0000" and dollars["margin_unit"] is None
     assert dollars["last_margin_unit"] is None
 
@@ -99,9 +99,9 @@ def test_a_selling_price_in_the_organizations_currency_gives_a_margin(seeded: Te
 def test_the_list_can_be_searched_and_narrowed_to_a_period(seeded: TestClient) -> None:
     found = seeded.get("/api/v1/reports/skus", params={"q": "chaines"}).json()["skus"]
     assert [s["sku"] for s in found] == ["CHAIN-SNOW-9MM"]
-    everything = detail(seeded, TYRE)["arrivals"]
+    everything = detail(seeded, COOLER)["arrivals"]
     first_landing = everything[0]["arrived_on"]
-    only = detail(seeded, TYRE, period_from=first_landing, period_to=first_landing)
+    only = detail(seeded, COOLER, period_from=first_landing, period_to=first_landing)
     assert len(only["arrivals"]) == 1
     assert only["summary"]["previous_unit_landed"] is None
 

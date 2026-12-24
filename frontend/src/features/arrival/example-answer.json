@@ -2,12 +2,12 @@
   "reading": {
     "vendor": "MARÉE HAUTE LOGISTIQUE SAS",
     "invoice_number": "MHL-26-0588",
-    "invoice_date": "2026-12-04",
+    "invoice_date": "2026-12-23",
     "currency": "EUR",
-    "total": "5349.03",
-    "subtotal": "5349.03",
+    "total": "5290.00",
+    "subtotal": "5290.00",
     "container_numbers": [
-      "MSCU6714430"
+      "MSCU6714439"
     ],
     "charges": [
       {
@@ -30,15 +30,9 @@
       },
       {
         "description": "Camionnage Le Havre - Carquefou",
-        "amount": "440.00",
+        "amount": "1080.00",
         "currency": "EUR",
         "cost_type": "DRAYAGE"
-      },
-      {
-        "description": "Debours droits de douane",
-        "amount": "699.03",
-        "currency": "EUR",
-        "cost_type": "CUSTOMS_DUTY"
       }
     ],
     "checked": true,
@@ -51,33 +45,33 @@
         "label": "Chaise empilable alu",
         "quantity": "260.0000",
         "unit_price": "21.0000",
-        "unit_fees": "9.6737",
-        "unit_landed": "30.6737",
-        "coefficient": "1.4607",
+        "unit_fees": "10.1376",
+        "unit_landed": "31.1376",
+        "coefficient": "1.4827",
         "sale_price": "39.0000",
-        "unit_margin": "8.33",
-        "margin_pct": "21.3",
+        "unit_margin": "7.86",
+        "margin_pct": "20.2",
         "believed_margin": "15.48"
       },
       {
         "label": "Table teck 180x90",
         "quantity": "90.0000",
         "unit_price": "185.0000",
-        "unit_fees": "31.4874",
-        "unit_landed": "216.4874",
-        "coefficient": "1.1702",
+        "unit_fees": "29.4913",
+        "unit_landed": "214.4913",
+        "coefficient": "1.1594",
         "sale_price": "549.0000",
-        "unit_margin": "332.51",
-        "margin_pct": "60.6",
+        "unit_margin": "334.51",
+        "margin_pct": "60.9",
         "believed_margin": "341.80"
       }
     ],
     "goods_value": "22110.00",
-    "fees": "5349.03",
+    "fees": "5290.00",
     "recoverable_vat": "0.00",
-    "coefficient": "1.2419",
-    "margin": "32090.97",
-    "forgotten": "2695.83",
+    "coefficient": "1.2393",
+    "margin": "32150.00",
+    "forgotten": "2636.80",
     "spread": "BY_VOLUME",
     "goods_rate": "1"
   }

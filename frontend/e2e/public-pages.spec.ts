@@ -90,15 +90,15 @@ test("the legal notice and the terms exist only once their identity fields are f
 test("the demurrage calculator computes and reads its state from the URL", async ({ page }) => {
   await page.goto("/surestaries");
   const total = page.getByTestId("demurrage-total");
-  await expect(page.locator("#dd-port")).toHaveValue("ANR");
+  await expect(page.locator("#dd-port")).toHaveValue("LEH");
 
-  // Le Havre, 2 containers, 8 days: 5 x 55 + 3 x 85 = 530 each, 1060 in total.
+  // Le Havre, 2 containers, 8 days: 3 x 80 + 3 x 130 + 2 x 210 = 1050 each, 2100 in total.
   // The calculator was a section of the home page: a link shared then still opens on its figures.
   await page.goto("/?port=LEH&c=2&d=8");
   await expect(page).toHaveURL(/\/surestaries\?port=LEH&c=2&d=8$/);
   await expect(page.locator("#dd-port")).toHaveValue("LEH");
   await expect(page.locator("#dd-c")).toHaveValue("2");
-  await expect(total).toHaveText(/1\D?060/);
+  await expect(total).toHaveText(/2\D?100/);
 
   // One calculator, no id twice. The calculator's own Suspense boundary left a hidden copy with the
   // same ids after </main> when the page loaded in a background tab: React 19.2 reveals a streamed
@@ -112,9 +112,9 @@ test("the demurrage calculator computes and reads its state from the URL", async
   });
   expect(repeated).toEqual([]);
 
-  // Three more days, one of them at Le Havre's third tier: 275 + 425 + 130 = 830 each, 1660 in total.
+  // Three more days, all on Le Havre's last step: 1050 + 3 x 210 = 1680 each, 3360 in total.
   await page.locator("#dd-d").fill("11");
-  await expect(total).toHaveText(/1\D?660/);
+  await expect(total).toHaveText(/3\D?360/);
 });
 
 test("the home page opens on the gain, and its calculator gives the engine's own coefficient", async ({ page }) => {
@@ -240,7 +240,7 @@ test("the demo goes from the hook to the visitor's own invoice with one button, 
   await expect(next).toHaveText("Voir la vraie marge");
   const at = (await page.getByRole("heading", { level: 1 }).boundingBox())!.y;
   await next.click();
-  await expect(screen).toContainText(/Vous gagnez8,04\s€/);
+  await expect(screen).toContainText(/Vous gagnez7,57\s€/);
   await expect(page).toHaveURL(/\/demo$/); // revealed first, left second
 
   await next.click();
@@ -248,11 +248,11 @@ test("the demo goes from the hook to the visitor's own invoice with one button, 
   expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y).toBe(at); // the titles do not jump
   await expect(next).toHaveText("Lire la facture");
   await next.click();
-  await expect(screen).toContainText(/47,91\s€/);
+  await expect(screen).toContainText(/48,92\s€/);
   await next.click();
   await expect(page).toHaveURL(/#prix$/);
-  await expect(screen.getByRole("heading", { level: 1 })).toContainText(/9\s675\s€/);
-  await expect(screen).toContainText(/47,91\s€/); // the cost just read on the invoice
+  await expect(screen.getByRole("heading", { level: 1 })).toContainText(/10\s299\s€/);
+  await expect(screen).toContainText(/48,92\s€/); // the cost just read on the invoice
   await expect(next).toHaveText("Appliquer les prix");
   await next.click();
   await expect(screen).toContainText("de marge retrouvée");
@@ -271,19 +271,19 @@ test("the demo goes from the hook to the visitor's own invoice with one button, 
 test("in the demo a price is applied, typed or taken away as in the application", async ({ page }) => {
   await page.goto("/demo#prix");
   const title = page.locator("main section:not([hidden]) h1");
-  await page.getByRole("button", { name: /^Passer Chaise empilable alu anthracite à 45,88\s€$/ }).click();
-  await expect(title).toContainText(/6\s096\s€/);
-  await expect(title).toContainText(/3\s579\s€ déjà retrouvés/);
+  await page.getByRole("button", { name: /^Passer Chaise empilable alu anthracite à 46,35\s€$/ }).click();
+  await expect(title).toContainText(/6\s475\s€/);
+  await expect(title).toContainText(/3\s823\s€ déjà retrouvés/);
   await expect(page.getByRole("row", { name: /^Chaise/ })).toContainText(/14,92\s€/); // the margin of the first screen
   const table = page.getByLabel(/^Prix de vente HT de Table teck/);
   await table.fill("555");
   await table.press("Enter");
-  await expect(title).toContainText(/4\s659\s€ déjà retrouvés/); // 6 euros more on each of the 180 tables
+  await expect(title).toContainText(/4\s903\s€ déjà retrouvés/); // 6 euros more on each of the 180 tables
   await expect(page.getByRole("button", { name: /^Passer Table teck/ })).toHaveCount(0); // decided
   await table.fill("");
   await table.press("Enter");
   await expect(page.getByRole("row", { name: /^Table teck/ })).toContainText("—");
-  await expect(title).toContainText(/3\s579\s€ déjà retrouvés/);
+  await expect(title).toContainText(/3\s823\s€ déjà retrouvés/);
 });
 
 test("the largest importer's amount stays in its panel", async ({ page }) => {
@@ -325,7 +325,7 @@ test("the demo is driven from the keyboard on a call", async ({ page }) => {
 
 test("an address sent when the demo had five screens still opens on the right one", async ({ page }) => {
   await page.goto("/demo#gains");
-  await expect(page.locator("main section:not([hidden]) h1")).toContainText(/9\s675\s€/);
+  await expect(page.locator("main section:not([hidden]) h1")).toContainText(/10\s299\s€/);
   await demoButton(page).click();
   await demoButton(page).click();
   await expect(page).toHaveURL(/#vous$/);
@@ -366,7 +366,7 @@ test("the demo's audit is the customer's own document, and leads back to a next 
   const response = await page.goto("/demo/audit");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Audit");
-  await expect(page.getByText(/23\s056,93\s€/).first()).toBeVisible();
+  await expect(page.getByText(/24\s653,94\s€/).first()).toBeVisible();
   const rule = page.getByText("Un même euro n'est jamais compté par deux règles.").last();
   await expect(rule).toBeHidden(); // folded on a screen
   await page.emulateMedia({ media: "print" });

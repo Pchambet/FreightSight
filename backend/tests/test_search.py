@@ -39,7 +39,7 @@ def test_a_container_is_found_the_way_it_is_typed_from_memory(seeded: TestClient
 def test_an_order_comes_with_its_supplier(seeded: TestClient) -> None:
     first = hits(seeded, "po2026 014")[0]
     assert (first["kind"], first["label"]) == ("purchase_order", "PO-2026-014")
-    assert first["sublabel"] == "Zhejiang Kaiyuan Tyre Co."
+    assert first["sublabel"] == "Zhejiang Kaiyuan Appliance Co."
 
 
 def test_an_article_is_found_by_what_it_is_and_has_no_id(seeded: TestClient) -> None:
@@ -49,7 +49,7 @@ def test_an_article_is_found_by_what_it_is_and_has_no_id(seeded: TestClient) -> 
 
 
 def test_accents_do_not_matter_either_way(seeded: TestClient) -> None:
-    assert [h["label"] for h in hits(seeded, "zhèjiang")] == ["Zhejiang Kaiyuan Tyre Co."]
+    assert [h["label"] for h in hits(seeded, "zhèjiang")] == ["Zhejiang Kaiyuan Appliance Co."]
 
 
 def test_the_beginning_of_a_reference_comes_before_a_match_inside_one(seeded: TestClient) -> None:
@@ -58,8 +58,8 @@ def test_the_beginning_of_a_reference_comes_before_a_match_inside_one(seeded: Te
         "PO-2026-014",
         "PO-2026-015",
     ]
-    # "tyr" begins the SKU; the order of the same supplier only has it nowhere
-    assert hits(seeded, "tyr")[0]["label"] == "TYR-20555R16-91V"
+    # "cool" begins the SKU; the order of the same supplier only has it nowhere
+    assert hits(seeded, "cool")[0]["label"] == "COOL-12V-25L"
     shipment_first = hits(seeded, "medush2604417")
     assert shipment_first[0]["kind"] == "shipment"
 

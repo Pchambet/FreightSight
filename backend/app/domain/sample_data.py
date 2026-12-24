@@ -1,5 +1,5 @@
-"""Demo dataset: a tyre-and-accessories importer's reference case, with figures a forwarder or a CFO
-would accept (a tyre importer's landed-cost story).
+"""Demo dataset: a car-accessories importer's reference case, with figures a forwarder or a CFO would
+accept.
 
 Everything is priced in the organization's base currency, so the seed never needs a live FX lookup.
 Freight, THC, customs clearance and haulage are seeded as ESTIMATES, one rate card per cost type,
@@ -54,17 +54,19 @@ FREE_DAYS_DEMURRAGE = 7
 #: Rate cards, one FLAT amount per container — realistic 2026 forwarder pricing for a Ningbo → Le Havre
 #: FCL move (~4 000 $ Shanghai-Rotterdam per 40', ≈ 3 700 € at a
 #: ~0.925 USD/EUR rate assumed for the demo, not looked up live). THC, customs clearance and haulage
-#: sit mid-band of the ranges assumed for this lane (200-300 € / 80-150 € / 300-600 €).
+#: sit in the ranges assumed for this lane (200-300 € / 80-150 € / 800-1 100 € for an inland warehouse
+#: some 200 km from the port).
 OCEAN_FREIGHT_RATE = Decimal("3700.00")
 THC_RATE = Decimal("250.00")
 CUSTOMS_BROKERAGE_RATE = Decimal("120.00")
-DRAYAGE_RATE = Decimal("450.00")
+DRAYAGE_RATE = Decimal("900.00")
 #: €/day, in line with the landing calculator's own Le Havre middle tier — not a coincidence, both are
 #: order-of-magnitude figures for the same trade lane.
 DEMURRAGE_DAILY_RATE = Decimal("85.00")
 
-#: Tyres: HS 4011.10, new pneumatic tyres for passenger cars — 4.5 % is the standard EU MFN rate.
-TYRE_DUTY_RATE = Decimal("0.045")
+#: 12 V cool boxes: HS 8418.69, other refrigerating equipment — 2.2 % is the EU's third-country rate, and
+#: Chinese ones owe no anti-dumping duty (EU tariff, read on 24 December 2026).
+COOLER_DUTY_RATE = Decimal("0.022")
 #: EVA floor mats: not a continuous floor covering (heading 3918), but a cut-to-shape moulded article,
 #: which EU customs practice classifies under 3926.90 ("other articles of plastics"), MFN 6.5 %. Marked
 #: as an assumption because no binding tariff information was sought for a demo fixture — worth a real
@@ -82,12 +84,12 @@ DEMO_INVOICE_VENDOR = "TRANSDEMO SAS"
 DEMO_INVOICE_OCEAN_FREIGHT = Decimal("3915.40")
 DEMO_INVOICE_THC = Decimal("268.00")
 DEMO_INVOICE_CUSTOMS_BROKERAGE = Decimal("142.50")
-DEMO_INVOICE_DRAYAGE = Decimal("396.00")
-#: Droits de douane: the tyre and mat lines' own rates (4,5 % / 6,5 %) applied to each line's real CIF
+DEMO_INVOICE_DRAYAGE = Decimal("866.00")
+#: Droits de douane: the cool box and mat lines' own rates (2,2 % / 6,5 %) applied to each line's real CIF
 #: value once the actual freight above is known — the same "second pass on CIF" the theoretical
 #: estimate above uses, worked out by hand because a customs broker's invoice states a number, it does
 #: not run FreightSight's allocator. backend/tests/test_demo_story.py checks the total this produces.
-DEMO_INVOICE_CUSTOMS_DUTY = Decimal("1336.89")
+DEMO_INVOICE_CUSTOMS_DUTY = Decimal("1049.27")
 DEMO_INVOICE_SUBTOTAL = (
     DEMO_INVOICE_OCEAN_FREIGHT
     + DEMO_INVOICE_THC
@@ -168,15 +170,17 @@ def seed_sample_data(db: Session, org: Organization) -> SampleData:
     today = now.date()
     currency = org.base_currency
 
-    tyres = Supplier(org_id=org.id, name="Zhejiang Kaiyuan Tyre Co.", country="CN", default_currency=currency)
+    coolers = Supplier(
+        org_id=org.id, name="Zhejiang Kaiyuan Appliance Co.", country="CN", default_currency=currency
+    )
     mats = Supplier(org_id=org.id, name="Ningbo Hanwei Housewares", country="CN", default_currency=currency)
-    db.add_all([tyres, mats])
+    db.add_all([coolers, mats])
     db.flush()
 
     po_a = PurchaseOrder(
         org_id=org.id,
         po_number="PO-2026-014",
-        supplier_id=tyres.id,
+        supplier_id=coolers.id,
         currency=currency,
         fx_rate=Decimal("1"),
         fx_source="same",
@@ -186,14 +190,14 @@ def seed_sample_data(db: Session, org: Organization) -> SampleData:
     line_a = PurchaseOrderLine(
         org_id=org.id,
         line_no=1,
-        sku="TYR-20555R16-91V",
-        description="Pneu tourisme 205/55 R16 91V",
-        hs_code="40111000",
+        sku="COOL-12V-25L",
+        description="Glacière 12 V 25 L",
+        hs_code="84186900",
         quantity=Decimal("1950"),
         unit_price=Decimal("14.00"),
-        unit_weight_kg=Decimal("9"),
+        unit_weight_kg=Decimal("4.2"),
         unit_volume_cbm=Decimal("0.050"),
-        duty_rate=TYRE_DUTY_RATE,
+        duty_rate=COOLER_DUTY_RATE,
     )
     po_a.lines.append(line_a)
 
@@ -229,7 +233,7 @@ def seed_sample_data(db: Session, org: Organization) -> SampleData:
         incoterm=Incoterm.FOB,
         origin_unlocode="CNNGB",
         destination_unlocode="FRLEH",
-        etd=today - timedelta(days=42),
+        etd=today - timedelta(days=47),
         eta=today - timedelta(days=5),
     )
     db.add(shipment)
@@ -267,8 +271,8 @@ def seed_sample_data(db: Session, org: Organization) -> SampleData:
     db.add_all([cnt1, cnt2])
     db.flush()
 
-    # PO-A is split 750 / 1200 over the two containers (both a realistic fill for a 40'HC of loose
-    # tyres — see the volume comment below), PO-B travels whole in CNT1.
+    # PO-A is split 750 / 1200 over the two containers (the second is 60 m³ of cool boxes, a full 40'HC),
+    # PO-B travels whole in CNT1.
     db.add_all(
         [
             ContainerLoad(org_id=org.id, container_id=cnt1.id, po_line_id=line_a.id, quantity=Decimal("750")),

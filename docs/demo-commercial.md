@@ -16,13 +16,13 @@ tais-toi, puis avance.
 
 | Écran | Ta question | Ce qui se passe | Ce que tu dis |
 |---|---|---|---|
-| **La marge** | « Vous la vendez 39 €. À votre avis, vous gagnez combien ? » | Il répond, tu dévoiles : 14,92 € prévus, **8,04 €** en vrai | « Près de la moitié de la marge n'existe pas. » |
-| **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, le parasol à 38,50 € revient à 47,91 € | « Rien ne compte tant que vous n'avez pas validé. » |
-| **Le prix** | « Quand un conteneur vous coûte plus cher, qui refait les prix ? » | L'écran de l'application : 9 675 € à retrouver sur les derniers arrivages, et le prix à appliquer sur chaque article. Le parasol y est à 47,91 €, le coût qu'on vient de lire. Clique sur celui de la chaise, puis laisse-lui la souris | « C'est votre premier écran, chaque matin. » |
+| **La marge** | « Vous la vendez 39 €. À votre avis, vous gagnez combien ? » | Il répond, tu dévoiles : 14,92 € prévus, **7,57 €** en vrai | « Près de la moitié de la marge n'existe pas. » |
+| **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, le parasol à 38,50 € revient à 48,92 € | « Rien ne compte tant que vous n'avez pas validé. » |
+| **Le prix** | « Quand un conteneur vous coûte plus cher, qui refait les prix ? » | L'écran de l'application : 10 299 € à retrouver sur les derniers arrivages, et le prix à appliquer sur chaque article. Le parasol y est à 48,92 €, le coût qu'on vient de lire. Clique sur celui de la chaise, puis laisse-lui la souris | « C'est votre premier écran, chaque matin. » |
 | **Chez vous** | « Vous importez pour combien par an ? » | Tu tapes **son** chiffre, puis tu te tais | « On fait le même calcul sur une de vos factures ? » |
 
-Le rapport du trimestre s'ouvre depuis l'écran du prix : sur huit conteneurs, 23 057 € de frais que le coefficient
-ne couvre pas, 285 € facturés deux fois, 715 € de camion à vérifier.
+Le rapport du trimestre s'ouvre depuis l'écran du prix : sur huit conteneurs, 24 654 € de frais que le coefficient
+ne couvre pas, 285 € facturés deux fois, 720 € de camion à vérifier.
 
 Pour mettre **son** coefficient, ou un de ses articles : le calculateur de la page d'accueil, « Et sur vos articles ? ».
 
@@ -49,7 +49,7 @@ avec **une facture de transitaire et la commande correspondante**, ou une date.
 | « Vous gardez ma facture ? » | Sur `/essayer`, non : elle est lue en mémoire et effacée. Dans un compte, oui, avec les coûts qu'elle justifie. |
 | « Une IA voit mes factures ? » | Non : elles sont lues par des règles. À vérifier le jour même dans Paramètres → État du service. |
 | « Vous prévenez avant les retards au port ? » | L'alerte existe dans l'application. L'envoi par e-mail et le suivi automatique des navires ne sont pas encore activés. |
-| « La chaise à 45,88 € ? Je ne peux pas augmenter de 18 %. » | C'est une façon de garder la marge, pas la seule : renégocier l'achat, mieux remplir le conteneur, ou arrêter l'article. Dans tous les cas il faut connaître le chiffre. |
+| « La chaise à 46,35 € ? Je ne peux pas augmenter de 19 %. » | C'est une façon de garder la marge, pas la seule : renégocier l'achat, mieux remplir le conteneur, ou arrêter l'article. Dans tous les cas il faut connaître le chiffre. |
 | « Et si mon coefficient est juste ? » | Alors une facture suffit pour le confirmer, et on s'arrête là. |
 
 ## S'il veut voir l'application elle-même

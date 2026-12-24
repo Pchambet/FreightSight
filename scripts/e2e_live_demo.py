@@ -94,10 +94,10 @@ def main() -> int:
     with Step("Landed cost before invoice"):
         report = client.get(f"/api/v1/landed-costs/containers/{mscu['id']}").json()
         lines = {ln["po_number"]: ln["unit_landed_cost"] for ln in report["lines"]}
-        before_pneu = lines.get("PO-2026-014")
-        if not before_pneu:
+        before_unit = lines.get("PO-2026-014")
+        if not before_unit:
             fail(f"no PO-2026-014 line in report: {lines}")
-        print(f"  PO-2026-014 unit before invoice: {before_pneu}")
+        print(f"  PO-2026-014 unit before invoice: {before_unit}")
 
     with Step("Upload demo invoice PDF"):
         if not PDF.is_file():
@@ -166,12 +166,12 @@ def main() -> int:
     with Step("Landed cost after invoice (unit cost should rise)"):
         report = client.get(f"/api/v1/landed-costs/containers/{mscu['id']}").json()
         lines_after = {ln["po_number"]: ln["unit_landed_cost"] for ln in report["lines"]}
-        after_pneu = lines_after.get("PO-2026-014")
-        if not after_pneu:
+        after_unit = lines_after.get("PO-2026-014")
+        if not after_unit:
             fail(f"no PO-2026-014 after confirm: {lines_after}")
-        print(f"  PO-2026-014 unit after:  {after_pneu} (was {before_pneu})")
-        if float(after_pneu) <= float(before_pneu):
-            fail(f"expected unit cost to increase: {before_pneu} → {after_pneu}")
+        print(f"  PO-2026-014 unit after:  {after_unit} (was {before_unit})")
+        if float(after_unit) <= float(before_unit):
+            fail(f"expected unit cost to increase: {before_unit} → {after_unit}")
 
     with Step("Reports integrity"):
         r = client.get("/api/v1/reports/integrity")

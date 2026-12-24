@@ -24,7 +24,7 @@ La base `fstest` des fixtures tient ses comptes en USD : une organisation en EUR
 l'écriture (`erp_currency_mismatch`), ce qui est voulu mais gâche la scène.
 
 **Organisation** : utilisez une organisation Clerk dédiée à cette recette (pas l'org « démo commerciale »
-avec le jeu d'exemple pneus) — `odoo_seed.py` ne contrôle que le produit et le fournisseur qu'il crée
+avec le jeu d'exemple) — `odoo_seed.py` ne contrôle que le produit et le fournisseur qu'il crée
 lui-même ; si votre instance Odoo jetable a aussi la démo mobilier standard d'Odoo (vendeurs « Wood
 Corner », « Gemini Furniture »…), synchroniser dessus mélangerait deux histoires dans les Commandes.
 Réinstaller Odoo sans les données de démo (`--without-demo=all` à la création de la base) l'évite.
@@ -45,10 +45,10 @@ curl -sf http://localhost:8169/web/login > /dev/null && echo "Odoo OK"
 | --- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | A1  | Paramètres → Connexion Odoo → « Tester et connecter »             | Version Odoo et société affichées                                                                   |
 | A2  | « Synchroniser maintenant »                                       | Commandes importées, dont P00012                                                                    |
-| A3  | Nouveau conteneur, charger P00012 / TYR-20555R16-91V × 100        | FOB 1 400,00 €                                                                                       |
+| A3  | Nouveau conteneur, charger P00012 / COOL-12V-25L × 100            | FOB 1 400,00 €                                                                                       |
 | A4  | Ajouter un coût **réel** Fret maritime 180,00 €                   | Ventilé > 0, entrée « Coût créé » dans l'historique                                                 |
 | A5  | Carte « Écriture dans l'ERP », sans cliquer                       | Réception WH/IN/00007, total 180,00 €, bouton actif                                                 |
-| A6  | Ajouter un second coût réel (camionnage 130,00 €)                 | La carte se met à jour seule : 2 coûts, 310,00 € (coût rendu 17,10 €/pneu, soit +22 % du FOB)       |
+| A6  | Ajouter un second coût réel (camionnage 130,00 €)                 | La carte se met à jour seule : 2 coûts, 310,00 € (coût rendu 17,10 € pièce, soit +22 % du FOB)      |
 | A7  | « Créer le brouillon dans Odoo »                                  | Toast avec le nom du brouillon, bannière « Déjà poussé », entrée « Écriture ERP créée (brouillon) » |
 | A8  | Odoo → Inventaire → Opérations → Ajustements → Coûts de réception | Brouillon « FreightSight MSCU… », deux lignes, **non validé**                                       |
 | A9  | Recliquer le bouton                                               | Grisé ; un second push par l'API renverrait le même document                                        |

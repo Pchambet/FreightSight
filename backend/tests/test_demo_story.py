@@ -10,7 +10,7 @@ duplicate):
   * after the invoice — MSCU4821990's five estimates are superseded by Transdemo's five actual
     lines, and the estimated -> actual -> variance screen has a real, non-zero variance to show.
     TGHU7245081 is never invoiced in the demo, so it stays at its estimate throughout — the two
-    containers' tyre unit cost is intentionally different.
+    containers' cool box unit cost is intentionally different.
 """
 
 from __future__ import annotations
@@ -51,13 +51,13 @@ def test_estimate_figures_before_any_invoice(client: TestClient) -> None:
 
     mscu = client.get(f"/api/v1/landed-costs/containers/{containers['MSCU4821990']}").json()
     by_sku = {ln["sku"]: ln for ln in mscu["lines"]}
-    assert by_sku["TYR-20555R16-91V"]["unit_landed_cost"] == "17.8305"  # "~17,83 €"
-    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "25.9444"  # "~25,94 €"
-    assert mscu["totals"]["landed"] == "26345.10"
+    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "17.7577"
+    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "26.3834"
+    assert mscu["totals"]["landed"] == "26510.01"
     assert mscu["completeness"] == "0.00"  # nothing invoiced yet
 
     tghu = client.get(f"/api/v1/landed-costs/containers/{containers['TGHU7245081']}").json()
-    assert tghu["lines"][0]["unit_landed_cost"] == "18.5354"  # "~18,54 €" — different container mix
+    assert tghu["lines"][0]["unit_landed_cost"] == "18.5175"  # a different container mix
 
 
 def test_confirming_the_whole_invoice_produces_a_real_variance(
@@ -113,18 +113,18 @@ def test_confirming_the_whole_invoice_produces_a_real_variance(
         + DEMO_INVOICE_CUSTOMS_DUTY
     )
     assert report["totals"]["estimated"] == "0.00"  # every estimate on this container was superseded
-    assert report["totals"]["landed"] == "26558.79"
-    assert report["totals"]["variance"] == "213.69"
+    assert report["totals"]["landed"] == "26741.17"
+    assert report["totals"]["variance"] == "231.16"
     assert report["completeness"] == "1.00"
 
     by_sku = {ln["sku"]: ln for ln in report["lines"]}
-    assert by_sku["TYR-20555R16-91V"]["unit_landed_cost"] == "17.9750"  # README: 17.98 €
-    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "26.1550"  # README: 26.16 €
+    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "17.9125"  # README: 17.91 €
+    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "26.6136"  # README: 26.61 €
 
     # TGHU never saw this invoice: it is exactly where it was before, still an estimate.
     tghu = client.get(f"/api/v1/landed-costs/containers/{containers['TGHU7245081']}").json()
-    assert tghu["totals"]["allocated"] == "5442.50"
-    assert tghu["totals"]["estimated"] == "5442.50"
+    assert tghu["totals"]["allocated"] == "5421.00"
+    assert tghu["totals"]["estimated"] == "5421.00"
 
     # Variance report: the invoice date sample_data.py chooses (a few days before "today") falls in
     # the current month, so the estimate/actual pairs this confirm() just created show up here, and
@@ -132,14 +132,14 @@ def test_confirming_the_whole_invoice_produces_a_real_variance(
     period = datetime.now(UTC).date().strftime("%Y-%m")
     variance = client.get(f"/api/v1/reports/variance?period={period}").json()
     assert variance["pairs"] == 5
-    assert variance["estimated"] == "5845.10"
-    assert variance["actual"] == "6058.79"
-    assert variance["variance"] == "213.69"
+    assert variance["estimated"] == "6010.01"
+    assert variance["actual"] == "6241.17"
+    assert variance["variance"] == "231.16"
     # The duty estimate was taken on the customs value with the estimated freight in it, so the duty
-    # moves only by what the dearer real freight adds to that value: 11.79 €, not the freight's whole
+    # moves only by what the dearer real freight adds to that value: 9.26 €, not the freight's whole
     # share of it.
     by_type = {row["key"]: row["variance"] for row in variance["by_cost_type"]}
-    assert (by_type["OCEAN_FREIGHT"], by_type["CUSTOMS_DUTY"]) == ("215.40", "11.79")
+    assert (by_type["OCEAN_FREIGHT"], by_type["CUSTOMS_DUTY"]) == ("215.40", "9.26")
 
 
 def test_demo_invoice_arithmetic_holds() -> None:
@@ -155,7 +155,7 @@ def test_demo_invoice_arithmetic_holds() -> None:
         )
         * Decimal("0.20")
     ).quantize(Decimal("0.01")) == DEMO_INVOICE_VAT
-    assert Decimal("7270.55") == DEMO_INVOICE_TOTAL
+    assert Decimal("7489.40") == DEMO_INVOICE_TOTAL
 
 
 def test_at_risk_container_stays_at_risk_whatever_today_is(client: TestClient) -> None:

@@ -4,11 +4,11 @@
 **Durée :** 45 min. **Il vous faut :** les 6 fichiers de ce dossier et un compte sur le site.
 
 <!-- kit-dates -->
-> **Ce kit a été préparé le 24/11/2026.** Ses dates en dépendent, le guide y renvoie :
+> **Ce kit a été préparé le 24/12/2026.** Ses dates en dépendent, le guide y renvoie :
 >
 > - le journal des frais (fichier 4) couvre le trimestre **du 01/07/2026 au 30/09/2026** : c'est la période de l'audit (étape 6) ;
-> - **MSCU6702211** a été déchargé le **21/11/2026**, son dernier jour franc est le **25/11/2026** (étape 2) ;
-> - **MSCU6715564** est attendu le **03/12/2026** (étape 7).
+> - **MSCU6702211** a été déchargé le **21/12/2026**, son dernier jour franc est le **25/12/2026** (étape 2) ;
+> - **MSCU6715564** est attendu le **02/01/2027** (étape 7).
 >
 > Ces dates passées, rien ne casse : un dernier jour franc dépassé, ce sont des surestaries qui
 > courent, et l'audit se lit sur la période ci-dessus. Les montants, eux, ne changent jamais.
@@ -87,8 +87,8 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
 - [ ] `3-suivi-conteneurs.csv`, **Suivi des conteneurs** → **10 conteneurs, 14 chargements**, et un
   avertissement sur **MSCU6702211** : déchargé, jamais sorti du terminal, ses surestaries courent.
   Retenez-le.
-- [ ] `4-frais-trimestre.csv`, **Frais** → l'aperçu montre l'argent : **42 coûts pour 45 758,53 € HT**, par
-  type (fret 29 510 €, droits 7 878,53 €, camionnage 4 265 €…), et **« 1 avoir écarté (80,00 €) »** : un
+- [ ] `4-frais-trimestre.csv`, **Frais** → l'aperçu montre l'argent : **37 coûts pour 47 355,54 € HT**, par
+  type (fret 29 510 €, camionnage 9 370 €, droits 4 250,54 €…), et **« 1 avoir écarté (80,00 €) »** : un
   avoir n'est pas un coût.
 
 > **Vous vous êtes trompé ?** Si un fichier est mal reconnu, *Contenu*, en haut de son aperçu, le relit
@@ -113,7 +113,7 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
 
 - [ ] Menu **Factures** → y déposer `5-facture-transitaire-MSCU6702211.pdf`. Attendre quelques secondes la
   lecture.
-- [ ] La facture **n° 0571** de Marée Haute Logistique (5 943,09 € HT, TVA 0 % : transport international
+- [ ] La facture **n° 0571** de Marée Haute Logistique (6 583,09 € HT, TVA 0 % : transport international
   exonéré) est lue en
   **5 lignes**, chacune typée et rattachée au conteneur **MSCU6702211** :
 
@@ -122,14 +122,14 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
   | Fret maritime | 3 780,00 € |
   | THC destination Le Havre | 285,00 € |
   | Dedouanement import | 145,00 € |
-  | Camionnage Le Havre – Carquefou | 440,00 € |
+  | Camionnage Le Havre – Carquefou | 1 080,00 € |
   | Debours droits de douane | 1 293,09 € |
 
 - [ ] La somme des lignes égale le total HT de la facture : l'écran le dit. Cliquer *Valider*. Rien n'est
   devenu un coût avant ce clic ; *Corriger* ouvre les lignes si l'une d'elles est mal lue.
 - [ ] Ouvrir le conteneur **MSCU6702211** (la page de la facture y mène) : le **coût réel** de chaque
   article à bord s'affiche.
-  **Parasol 3 m : 47,91 €** pour un prix d'achat de 38,50 € (+24 %) ; **coussin : 3,95 €** pour 3,20 €.
+  **Parasol 3 m : 48,92 €** pour un prix d'achat de 38,50 € (+27 %) ; **coussin : 4,03 €** pour 3,20 €.
 
 ### Étape 4 — La facture déjà payée (3 min)
 
@@ -148,10 +148,10 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
 
 - [ ] Ouvrir le conteneur **MSCU6614208** (600 parasols + 1 500 lots de lampes solaires) : menu
   **Conteneurs**, sous « Livrés », ou la recherche en haut de l'écran.
-  Coût unitaire : **parasol 45,04 €**, **lampe 7,70 €** — les frais sont répartis à la valeur, comme dans
+  Coût unitaire : **parasol 45,78 €**, **lampe 7,69 €** — les frais sont répartis à la valeur, comme dans
   la plupart des tableurs.
-- [ ] Déplier **Répartition des frais** et choisir *Répartir* **au volume**. **Parasol 46,17 €**, **lampe
-  7,26 €**. C'est une simulation, rien n'est enregistré.
+- [ ] Déplier **Répartition des frais** et choisir *Répartir* **au volume**. **Parasol 47,04 €**, **lampe
+  7,18 €**. C'est une simulation, rien n'est enregistré.
 
 > **Valeur :** le parasol remplit le conteneur, la lampe presque pas. Répartir le fret à la valeur
 > sous-estime le coût des articles encombrants et surestime celui des petits articles chers.
@@ -163,21 +163,21 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
 - [ ] Le coefficient de l'audit est celui de l'accueil : dans **Vos marges**, *Votre coefficient*, saisir
   **1,12**, puis revenir à l'audit.
 - [ ] Lire le bandeau du haut :
-  - **23 056,93 € de frais que votre coefficient ne couvre pas** sur le trimestre ;
-  - votre coefficient : 1,12 ; **le vrai : 1,24** ;
-  - **285 € à faire justifier, et 715 € à vérifier** ;
-  - **380 € de surestaries**.
-- [ ] En bas, *Périmètre et règles de calcul* dit ce que couvre l'audit : **8 conteneurs**, **234 938,53 € de coût réel**.
-- [ ] Coefficient **par fournisseur** : Ningbo Suncraft (les chaises) **1,46** — contre 1,20 pour Greenleaf
-  et 1,18 pour les tables en teck.
-- [ ] La réponse au patron, ligne **Chaise empilable alu** : achetée 21,17 €, elle coûte en réalité **30,95 €**. La
-  **marge réelle est de 20,6 %**, et 11 304,39 € de frais dépassent ce que 1,12 prévoyait.
+  - **24 653,94 € de frais que votre coefficient ne couvre pas** sur le trimestre ;
+  - votre coefficient : 1,12 ; **le vrai : 1,25** ;
+  - **285 € à faire justifier, et 720 € à vérifier** ;
+  - **500 € de surestaries**.
+- [ ] En bas, *Périmètre et règles de calcul* dit ce que couvre l'audit : **8 conteneurs**, **236 535,54 € de coût réel**.
+- [ ] Coefficient **par fournisseur** : Ningbo Suncraft (les chaises) **1,48** — contre 1,22 pour Greenleaf
+  et 1,17 pour les tables en teck.
+- [ ] La réponse au patron, ligne **Chaise empilable alu** : achetée 21,17 €, elle coûte en réalité **31,43 €**. La
+  **marge réelle est de 19,4 %**, et 12 047,60 € de frais dépassent ce que 1,12 prévoyait.
 - [ ] *À faire justifier* et *Surestaries et détention* :
   - **MSCU6662309** — la manutention portuaire (THC, 285 €) facturée **deux fois** par Marée Haute
     Logistique, sur deux factures ;
-  - **MSCU6651475** — camionnage à 1 150 € quand la médiane de la ligne Ningbo → Le Havre est à 435 € :
-    *à vérifier* (une question à poser, pas une économie promise) ;
-  - **CMAU4437293** — resté 9 jours au terminal, soit 5 jours après son dernier jour franc : 380 € de
+  - **MSCU6651475** — camionnage à 1 790 € quand la médiane de la ligne Ningbo → Le Havre est à 1 070 € :
+    *à vérifier* (attente à l'entrepôt, seconde présentation ? Une question à poser, pas une économie promise) ;
+  - **CMAU4437293** — resté 9 jours au terminal, soit 5 jours après son dernier jour franc : 500 € de
     surestaries.
 - [ ] Essayer *Partager*, puis le menu *Exporter* : impression ou PDF, et les constats en CSV.
 
@@ -188,10 +188,11 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
 
 - [ ] **Paramètres → Tarifs d'estimation** : ajouter quatre tarifs, par conteneur, au forfait, en
   EUR — **Fret maritime 3 650**, **Manutention portuaire (THC) 285**, **Frais de dédouanement 145**,
-  **Camionnage / livraison 440**. (N'ajoutez pas de tarif de surestaries pour ce test.)
+  **Camionnage / livraison 1 080**. (N'ajoutez pas de tarif de surestaries pour ce test.)
 - [ ] Ouvrir le conteneur **MSCU6715564** (520 chaises, arrivée prévue à la date de l'encadré) →
-  *Estimer les frais manquants*. Les droits de douane s'estiment seuls à partir du tarif.
-- [ ] Coût réel **estimé de la chaise : 30,96 €** pour un prix d'achat de 21,50 € — avant toute facture.
+  *Estimer les frais manquants*. Les chaises entrent sans droits de douane (taux 0 % au tarif) : il n'y a
+  que ces quatre frais à estimer.
+- [ ] Coût réel **estimé de la chaise : 31,42 €** pour un prix d'achat de 21,50 € — avant toute facture.
   Quand la vraie facture arrivera, elle remplacera chaque estimé un pour un, et l'écart sera mesuré.
 
 ### Étape 8 — Se promener (libre)
