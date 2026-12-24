@@ -160,6 +160,7 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
     </li>
   );
 
+  const asides = ([["claims", h.recoverable_sure], ["toCheck", h.recoverable_to_check], ["demurrage", h.demurrage_paid]] as const).filter(([, amount]) => Number(amount) > 0);
   const method = (
     <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-600">
       {/* A rule is said only by the documents computed with it: links created before a rule
@@ -211,10 +212,12 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
                 <p className="mt-3 text-lg text-slate-200">{main.says}</p>
                 {audit.coefficient !== null && main.coefficients ? <p className="mt-6 text-lg">{main.coefficients}</p> : null}
               </div>
-              <dl className="space-y-5 md:self-center">
-                <div className="flex flex-col-reverse"><dt className="text-base text-slate-300">{t("essentials.claims", { toCheck: eur(h.recoverable_to_check) })}</dt><dd className="text-2xl font-semibold figure-proportional">{eur(h.recoverable_sure)}</dd></div>
-                <div className="flex flex-col-reverse"><dt className="text-base text-slate-300">{t("essentials.demurrage")}</dt><dd className="text-2xl font-semibold figure-proportional">{eur(h.demurrage_paid)}</dd></div>
-              </dl>
+              {/* Nothing to have justified, nothing paid late: nothing is said, rather than three zeros. */}
+              {asides.length ? (
+                <dl className="space-y-5 md:min-w-56 md:self-center">
+                  {asides.map(([what, amount]) => <div key={what} className="flex flex-col-reverse"><dt className="text-base text-slate-300">{t(`essentials.${what}`)}</dt><dd className="text-2xl font-semibold figure-proportional">{eur(amount)}</dd></div>)}
+                </dl>
+              ) : null}
             </div>
           </section>
 

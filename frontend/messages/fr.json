@@ -2239,13 +2239,14 @@
       "essentials": {
         "title": "L'essentiel",
         "margin": "de frais que le prix d'achat ne dit pas{unpriced, plural, =0 {} one {. # article sans prix de vente n'est pas compté} other {. # articles sans prix de vente ne sont pas comptés}}",
-        "claims": "à faire justifier, et {toCheck} à vérifier",
+        "claims": "à faire justifier",
         "demurrage": "de surestaries et détention",
         "coefficient": "Votre coefficient réel",
         "coefficientOnly": "Coefficient réel : {real}",
         "coefficients": "Votre coefficient : {assumed}. Le vrai : {real}.",
         "gapUncovered": "de frais que votre coefficient ne couvre pas",
-        "gapCovered": "de marge de sécurité dans votre coefficient"
+        "gapCovered": "de marge de sécurité dans votre coefficient",
+        "toCheck": "à vérifier"
       },
       "margins": {
         "title": "Article par article",

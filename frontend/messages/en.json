@@ -2239,13 +2239,14 @@
       "essentials": {
         "title": "The essentials",
         "margin": "of charges the purchase price does not show{unpriced, plural, =0 {} one {. # article without a selling price is not counted} other {. # articles without a selling price are not counted}}",
-        "claims": "to have justified, and {toCheck} to check",
+        "claims": "to have justified",
         "demurrage": "of demurrage and detention",
         "coefficient": "Your real coefficient",
         "coefficientOnly": "Real coefficient: {real}",
         "coefficients": "Your coefficient: {assumed}. The real one: {real}.",
         "gapUncovered": "of charges your coefficient does not cover",
-        "gapCovered": "of safety margin in your coefficient"
+        "gapCovered": "of safety margin in your coefficient",
+        "toCheck": "to check"
       },
       "margins": {
         "title": "Article by article",
