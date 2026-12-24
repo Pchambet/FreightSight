@@ -144,7 +144,7 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
     assert client.post(f"/api/v1/invoices/{invoice['id']}/confirm").status_code == 200
     l1 = client.get(f"/api/v1/landed-costs/containers/{boxes[L1]['id']}").json()
     assert (l1["totals"]["fob"], l1["totals"]["landed"]) == ("24440.00", "31023.09")
-    assert unit_costs(l1) == {"PAR-300-BEI": "48.9226", "COU-45-ANT": "4.0293"}  # the parasol: +27 % on 38,50
+    assert unit_costs(l1) == {"PAR-300-BEI": "48.0351", "COU-45-ANT": "4.5816"}  # the cushion: +43 % on 3,20
 
     # The copy of an invoice the accountant already booked: every line flagged, confirmation refused.
     copy = read(client, db, org, "6-facture-transitaire-MSCU6678835.pdf")
@@ -153,15 +153,15 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
     assert (refused.status_code, refused.json()["code"]) == (422, "INVOICE_ALREADY_RECORDED")
     assert client.post(f"/api/v1/invoices/{copy['id']}/reject").is_success
 
-    # Act 4 — freight by volume instead of value: the bulky parasol pays more, the dense lamp less.
+    # Act 4 — freight by value instead of volume: the bulky parasol pays less, the dense lamp more.
     h1 = {"container_id": boxes[H1]["id"]}
     assert unit_costs(client.get(f"/api/v1/landed-costs/containers/{boxes[H1]['id']}").json()) == {
-        "PAR-300-BEI": "45.7791",
-        "LAM-SOL-4": "7.6867",
+        "PAR-300-BEI": "47.0444",
+        "LAM-SOL-4": "7.1806",
     }
-    by_volume = dict.fromkeys(("OCEAN_FREIGHT", "THC", "DRAYAGE", "CUSTOMS_BROKERAGE"), "BY_VOLUME")
-    preview = client.post("/api/v1/landed-costs/preview", json=h1 | {"method_overrides": by_volume}).json()
-    assert unit_costs(preview) == {"PAR-300-BEI": "47.0444", "LAM-SOL-4": "7.1806"}
+    by_value = dict.fromkeys(("OCEAN_FREIGHT", "THC", "DRAYAGE", "CUSTOMS_BROKERAGE"), "BY_VALUE")
+    preview = client.post("/api/v1/landed-costs/preview", json=h1 | {"method_overrides": by_value}).json()
+    assert unit_costs(preview) == {"PAR-300-BEI": "45.7791", "LAM-SOL-4": "7.6867"}
 
     # Act 5 — the audit of the quarter the ledger covers, with the coefficient the company applies.
     first = min(day(r["Date du coût"]) for r in rows("4-frais-trimestre.csv"))

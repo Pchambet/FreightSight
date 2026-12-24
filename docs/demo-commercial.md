@@ -17,8 +17,8 @@ tais-toi, puis avance.
 | Écran | Ta question | Ce qui se passe | Ce que tu dis |
 |---|---|---|---|
 | **La marge** | « Vous la vendez 39 €. À votre avis, vous gagnez combien ? » | Il répond, tu dévoiles : 14,92 € prévus, **7,57 €** en vrai | « Près de la moitié de la marge n'existe pas. » |
-| **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, le parasol à 38,50 € revient à 48,92 € | « Rien ne compte tant que vous n'avez pas validé. » |
-| **Le prix** | « Quand un conteneur vous coûte plus cher, qui refait les prix ? » | L'écran de l'application : 10 299 € à retrouver sur les derniers arrivages, et le prix à appliquer sur chaque article. Le parasol y est à 48,92 €, le coût qu'on vient de lire. Clique sur celui de la chaise, puis laisse-lui la souris | « C'est votre premier écran, chaque matin. » |
+| **La facture** | « Qui recopie les factures du transitaire, chez vous ? » | Cinq lignes lues, le parasol à 38,50 € revient à 48,04 € | « Rien ne compte tant que vous n'avez pas validé. » |
+| **Le prix** | « Quand un conteneur vous coûte plus cher, qui refait les prix ? » | L'écran de l'application : 9 548 € à retrouver sur les derniers arrivages, et le prix à appliquer sur chaque article. Le parasol y est à 48,04 €, le coût qu'on vient de lire. Clique sur celui de la chaise, puis laisse-lui la souris | « C'est votre premier écran, chaque matin. » |
 | **Chez vous** | « Vous importez pour combien par an ? » | Tu tapes **son** chiffre, puis tu te tais | « On fait le même calcul sur une de vos factures ? » |
 
 Le rapport du trimestre s'ouvre depuis l'écran du prix : sur huit conteneurs, 24 654 € de frais que le coefficient

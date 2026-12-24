@@ -51,9 +51,9 @@ def test_estimate_figures_before_any_invoice(client: TestClient) -> None:
 
     mscu = client.get(f"/api/v1/landed-costs/containers/{containers['MSCU4821990']}").json()
     by_sku = {ln["sku"]: ln for ln in mscu["lines"]}
-    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "17.7577"
-    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "26.3834"
-    assert mscu["totals"]["landed"] == "26510.01"
+    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "20.2508"
+    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "22.5260"
+    assert mscu["totals"]["landed"] == "26451.12"
     assert mscu["completeness"] == "0.00"  # nothing invoiced yet
 
     tghu = client.get(f"/api/v1/landed-costs/containers/{containers['TGHU7245081']}").json()
@@ -114,12 +114,12 @@ def test_confirming_the_whole_invoice_produces_a_real_variance(
     )
     assert report["totals"]["estimated"] == "0.00"  # every estimate on this container was superseded
     assert report["totals"]["landed"] == "26741.17"
-    assert report["totals"]["variance"] == "231.16"
+    assert report["totals"]["variance"] == "290.05"
     assert report["completeness"] == "1.00"
 
     by_sku = {ln["sku"]: ln for ln in report["lines"]}
-    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "17.9125"  # README: 17.91 €
-    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "26.6136"  # README: 26.61 €
+    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "20.5433"  # README: 20.54 €
+    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "22.6674"  # README: 22.67 €
 
     # TGHU never saw this invoice: it is exactly where it was before, still an estimate.
     tghu = client.get(f"/api/v1/landed-costs/containers/{containers['TGHU7245081']}").json()
@@ -132,14 +132,14 @@ def test_confirming_the_whole_invoice_produces_a_real_variance(
     period = datetime.now(UTC).date().strftime("%Y-%m")
     variance = client.get(f"/api/v1/reports/variance?period={period}").json()
     assert variance["pairs"] == 5
-    assert variance["estimated"] == "6010.01"
+    assert variance["estimated"] == "5951.12"
     assert variance["actual"] == "6241.17"
-    assert variance["variance"] == "231.16"
-    # The duty estimate was taken on the customs value with the estimated freight in it, so the duty
-    # moves only by what the dearer real freight adds to that value: 9.26 €, not the freight's whole
-    # share of it.
+    assert variance["variance"] == "290.05"
+    # The duty estimate was taken on the customs value with the estimated freight in it, by the room each
+    # article takes; the broker of the invoice declared the freight by value, which puts more of it on the
+    # mats and their 6.5 %. The dearer freight and that choice make 68.15 €, not the freight's whole share.
     by_type = {row["key"]: row["variance"] for row in variance["by_cost_type"]}
-    assert (by_type["OCEAN_FREIGHT"], by_type["CUSTOMS_DUTY"]) == ("215.40", "9.26")
+    assert (by_type["OCEAN_FREIGHT"], by_type["CUSTOMS_DUTY"]) == ("215.40", "68.15")
 
 
 def test_demo_invoice_arithmetic_holds() -> None:

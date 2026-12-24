@@ -36,6 +36,7 @@ from app.core.errors import Conflict, Unprocessable
 from app.core.tenancy import TenantSession
 from app.domain.costing.service import recompute_org
 from app.domain.imports.containers import UNKNOWN_CONTAINER
+from app.domain.imports.service import LENT
 from app.domain.invoices.checks import note_field
 from app.domain.invoices.service import _live_pushes_carrying
 from app.domain.models import (
@@ -56,6 +57,7 @@ from app.domain.models import (
     Supplier,
 )
 from app.domain.periods.service import frozen_periods
+from app.domain.products.service import take_back
 
 #: How many containers, orders or invoices a refusal names before it only counts them.
 NAMED = 5
@@ -406,6 +408,7 @@ def _take_back_rows(t: TenantSession, job: ImportJob) -> TakenBack:
             db.delete(line)
     for order in orders:
         db.delete(order)  # with its lines, all of them the file's
+    take_back(db, t.org_id, products, (job.created or {}).get(LENT, {}))
     for product in products:
         # Order lines keep what they copied: deleting an entry moves no landed cost.
         db.delete(product)

@@ -35,7 +35,7 @@ def test_sample_data_seeds_the_reference_case(client: TestClient) -> None:
     assert cnt2["dnd_risk"] == "LOW"
 
     # Everything here is an ESTIMATE (rate cards), not yet an invoice — see sample_data.py.
-    assert cnt1["allocated_base"] == "6010.01"
+    assert cnt1["allocated_base"] == "5951.12"
     assert cnt1["po_numbers"] == ["PO-2026-014", "PO-2026-015"]
     assert cnt1["cost_types_present"] == [
         "CUSTOMS_BROKERAGE",
@@ -48,19 +48,19 @@ def test_sample_data_seeds_the_reference_case(client: TestClient) -> None:
     report = client.get(f"/api/v1/landed-costs/containers/{cnt1['id']}").json()
     assert report["warnings"] == []
     assert report["totals"]["fob"] == "20500.00"
-    assert report["totals"]["allocated"] == "6010.01"
-    assert report["totals"]["landed"] == "26510.01"
+    assert report["totals"]["allocated"] == "5951.12"
+    assert report["totals"]["landed"] == "26451.12"
     assert report["totals"]["vat"] == "0.00"
     # Nothing has been invoiced yet: every euro on this container is still an estimate, so the
     # completeness gauge the front shows as "postes facturés" reads 0, honestly.
-    assert report["totals"]["estimated"] == "6010.01"
+    assert report["totals"]["estimated"] == "5951.12"
     assert report["totals"]["actual"] == "0.00"
     assert report["totals"]["variance"] == "0.00"
     assert report["completeness"] == "0.00"
     by_sku = {ln["sku"]: ln for ln in report["lines"]}
-    # The duty goes by each line's own rate: the cool box at 2.2 % carries less of it than the mat at 6.5 %.
-    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "17.7577"
-    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "26.3834"
+    # The freight goes by the room each takes, the duty by each line's own rate.
+    assert by_sku["COOL-12V-25L"]["unit_landed_cost"] == "20.2508"
+    assert by_sku["MAT-EVA-6040-GY"]["unit_landed_cost"] == "22.5260"
 
     report2 = client.get(f"/api/v1/landed-costs/containers/{cnt2['id']}").json()
     assert report2["totals"]["fob"] == "16800.00"
@@ -69,7 +69,7 @@ def test_sample_data_seeds_the_reference_case(client: TestClient) -> None:
 
     po_id = client.get("/api/v1/purchase-orders").json()[0]["id"]
     po = client.get(f"/api/v1/landed-costs/purchase-orders/{po_id}").json()
-    assert po["totals"]["allocated"] == "8239.30" and po["totals"]["landed"] == "35539.30"
+    assert po["totals"]["allocated"] == "10109.12" and po["totals"]["landed"] == "37409.12"
 
     integrity = client.get("/api/v1/reports/integrity").json()
     assert integrity["ok"] and integrity["costs_checked"] == 10

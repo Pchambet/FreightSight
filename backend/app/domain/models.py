@@ -276,8 +276,10 @@ class Organization(Timestamped, Base):
     slug: Mapped[str | None] = mapped_column(String, unique=True)
     external_id: Mapped[str | None] = mapped_column(String, unique=True)  # Clerk organization id
     base_currency: Mapped[str] = mapped_column(CHAR(3), nullable=False, default="EUR")
+    #: A ship bills room: by volume, until somebody says otherwise. `entry.spread_method` falls back on
+    #: the value where a volume is unknown.
     default_allocation_method: Mapped[AllocationMethod] = mapped_column(
-        Enum(AllocationMethod, name="allocation_method"), nullable=False, default=AllocationMethod.BY_VALUE
+        Enum(AllocationMethod, name="allocation_method"), nullable=False, default=AllocationMethod.BY_VOLUME
     )
     default_incoterm: Mapped[Incoterm | None] = mapped_column(Enum(Incoterm, name="incoterm"))
     free_days_demurrage: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
@@ -630,7 +632,8 @@ class ImportJob(Timestamped, OrgScoped, Base):
     #: A file taken back: what it wrote is gone, the job stays as the record that it came and went.
     undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     #: The rows the file created, by table (`{"containers": [id, …], …}`): what taking it back
-    #: deletes. A cost names its import itself and is not listed. None on a file committed before
+    #: deletes. A cost names its import itself and is not listed. Under "lent", the order lines whose
+    #: blank weight or volume a price list filled, by field. None on a file committed before
     #: this was kept: nothing says what it wrote, so it cannot be taken back.
     created: Mapped[dict[str, Any] | None] = mapped_column()
     #: The rows the file found already there and spoke about — an order it changed, an article it

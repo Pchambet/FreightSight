@@ -265,7 +265,14 @@ def _allocate_manual(
     slices = split_largest_remainder(cost.amount_base, merged, order)
     out: list[Allocation] = []
     for key in order:
-        out += _allocate_proportional(cost.id, slices[key], groups[key], fallback, cif, zero_basis)
+        try:
+            out += _allocate_proportional(cost.id, slices[key], groups[key], fallback, cif, zero_basis)
+        except MissingBasisError:
+            # The percentages are a person's; inside one of them, the value stands in for a measure
+            # nobody entered, as it does for a cost with no percentages (`entry.spread_method`).
+            if fallback == "BY_VALUE":
+                raise
+            out += _allocate_proportional(cost.id, slices[key], groups[key], "BY_VALUE", cif)
     return out
 
 

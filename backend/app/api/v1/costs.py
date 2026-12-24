@@ -295,10 +295,13 @@ def update_cost(cost_id: UUID, payload: schemas.CostUpdate, t: TenantDep, fx: Fx
             AllocationMethod.BY_CIF_VALUE,
             AllocationMethod.BY_THEORETICAL_DUTY,
         )
+        target = cost.container_id or cost.shipment_id or cost.po_id or cost.po_line_id
+        assert target is not None
         was_default = (
             duty_like
             if before_type is CostType.CUSTOMS_DUTY
-            else cost.allocation_method is t.org.default_allocation_method
+            # The value stands in for a missing measure, which may have been given since.
+            else cost.allocation_method in (t.org.default_allocation_method, AllocationMethod.BY_VALUE)
         )
         unsuited = duty_like and cost.cost_type is not CostType.CUSTOMS_DUTY
         if (
@@ -307,8 +310,6 @@ def update_cost(cost_id: UUID, payload: schemas.CostUpdate, t: TenantDep, fx: Fx
             and cost.allocation_method is not AllocationMethod.MANUAL
             and (was_default or unsuited)
         ):
-            target = cost.container_id or cost.shipment_id or cost.po_id or cost.po_line_id
-            assert target is not None
             with t.db.no_autoflush:
                 cost.allocation_method = entry.default_method(
                     t.db, t.org, cost.scope, target, cost.cost_type, cost.amount_base, exclude=cost.id

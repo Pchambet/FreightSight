@@ -5,8 +5,9 @@ what spread a duty by what each line owes; the unit weight and volume, what spre
 One row per article, written on its reference.
 
 A cell left empty says nothing: it never blanks what the catalogue already knows. And the order lines
-already written keep what they said — the catalogue lends only to a line being written
-(`products.fill_blanks`), so a landed cost already shown does not move because the tariff did. That is
+already written keep what they said — the catalogue lends to a line being written
+(`products.fill_blanks`), then only a weight or a volume to a line no charge has reached
+(`products.lend_measures`), so a landed cost already shown does not move because the tariff did. That is
 why the tariff comes first when a quarter is loaded.
 """
 
@@ -18,7 +19,7 @@ from app.core.tenancy import TenantSession
 from app.domain.imports.parsing import ColumnNumbers, Table
 from app.domain.imports.service import ImportReport, RowIssue, _Row
 from app.domain.models import Product
-from app.domain.products.service import write
+from app.domain.products.service import MEASURES, Measures, lend_measures, write
 
 #: What a row may say of an article, besides its reference.
 FIELDS = (
@@ -42,6 +43,7 @@ def apply_products(
     catalogue = {product.sku: product for product in t.db.scalars(t.q(Product))}
     counters = {"products_created": 0, "products_updated": 0}
     seen: set[str] = set()
+    before: dict[str, Measures] = {}
     priced_without_currency = False
     for idx, raw in enumerate(table.rows, start=table.header_row + 1):
         r = _Row(idx, raw, mapping, report, conventions)
@@ -80,6 +82,7 @@ def apply_products(
         }
         known = {name: said for name, said in values.items() if said is not None}
         product = catalogue.get(sku)
+        before[sku] = {name: getattr(product, name, None) for name in MEASURES}
         if product is None:
             catalogue[sku] = t.add(Product(sku=sku, **known))
             counters["products_created"] += 1
@@ -89,7 +92,7 @@ def apply_products(
                 write(product, known, t.org.base_currency)
                 counters["products_updated"] += 1
         report.valid_rows += 1
-    t.db.flush()
+    report.internal["lent"] = lend_measures(t.db, t.org_id, before)
     if priced_without_currency:
         report.warnings.append(
             RowIssue(

@@ -67,7 +67,7 @@ def test_me_and_organization(client: TestClient, org_id: uuid.UUID) -> None:
     me = client.get("/api/v1/me").json()
     assert me["org_id"] == str(org_id) and me["role"] == "OWNER" and me["via"] == "dev"
     org = client.get("/api/v1/organization").json()
-    assert org["base_currency"] == "EUR" and org["default_allocation_method"] == "BY_VALUE"
+    assert org["base_currency"] == "EUR" and org["default_allocation_method"] == "BY_VOLUME"
     res = client.patch(
         "/api/v1/organization", json={"name": "ACME Import", "default_allocation_method": "MANUAL"}
     )

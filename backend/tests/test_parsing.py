@@ -656,3 +656,43 @@ def test_a_column_nothing_settles_follows_the_convention_another_column_proves()
     # and the other way round: a column that proves the English reading settles its neighbours
     english = parse_table(b'po_number;sku;unit_price;weight\nPO-1;A;"1,250.50";"1,250"\n')
     assert infer_comma_conventions(english, {"unit_price", "weight"})["weight"].comma == "thousands"
+
+
+def test_the_titles_an_importer_s_own_files_carry_are_read() -> None:
+    """The files of a small importer: an ERP's article export and a tracking sheet kept by hand."""
+    articles = ["Code article", "Libellé", "Famille", "Nomenclature douanière", "Taux DD (%)", "Poids net",
+                "Volume (m3)", "PV HT", "Stock"]  # fmt: skip
+    assert suggest_mapping(ImportKind.PRODUCTS, articles) == {
+        "sku": "Code article",
+        "description": "Libellé",
+        "hs_code": "Nomenclature douanière",
+        "duty_rate": "Taux DD (%)",
+        "unit_weight_kg": "Poids net",
+        "unit_volume_cbm": "Volume (m3)",
+        "sale_price": "PV HT",
+    }
+    sheet = parse_table(
+        "Conteneur;Commande;Port départ;Départ;Arrivée prévue;Arrivée réelle;Déchargé;Sorti port;Rendu vide\n"
+        "MSCU1234567;PO-1;Shanghai;08/10/2026;18/11/2026;20/11/2026;21/11/2026;30/11/2026;07/12/2026\n".encode()
+    )
+    mapping = suggest_mapping(ImportKind.CONTAINERS, sheet.columns, sheet)
+    assert {
+        field: mapping[field] for field in ("etd", "discharged_at", "gate_out_at", "empty_returned_at")
+    } == {
+        "etd": "Départ",
+        "discharged_at": "Déchargé",
+        "gate_out_at": "Sorti port",
+        "empty_returned_at": "Rendu vide",
+    }
+
+
+def test_a_milestone_column_that_holds_no_date_is_left_out() -> None:
+    """« Départ » is a port as often as a day, and « Vide rendu » a yes or a no: read as dates, they
+    refused every row of the file."""
+    sheet = parse_table(
+        "Conteneur;Commande;Départ;Déchargé;Vide rendu;Vide rendu le\n"
+        "MSCU1234567;PO-1;Shanghai;21/11/2026;oui;28/11/2026\nTGHU7743018;PO-2;Ningbo;;non;\n".encode()
+    )
+    mapping = suggest_mapping(ImportKind.CONTAINERS, sheet.columns, sheet)
+    assert set(mapping) == {"container_number", "po_numbers", "discharged_at", "empty_returned_at"}
+    assert mapping["empty_returned_at"] == "Vide rendu le"  # the next title that says it

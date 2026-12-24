@@ -58,12 +58,12 @@
         {
           "description": "Parasol déporté 3 m beige",
           "unit_fob": "38.5",
-          "unit_landed": "48.9226"
+          "unit_landed": "48.0351"
         },
         {
           "description": "Coussin outdoor 45x45 anthracite",
           "unit_fob": "3.2",
-          "unit_landed": "4.0293"
+          "unit_landed": "4.5816"
         }
       ]
     },
@@ -103,21 +103,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "4.0293",
+          "cost": "4.5816",
           "quantity": "900.0000",
           "bought": "3.2000",
           "estimated": false,
-          "margin_unit": "5.8707",
-          "margin_pct": "59.3",
+          "margin_unit": "5.3184",
+          "margin_pct": "53.7",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "10.35",
-          "advised_margin_unit": "6.3207",
-          "advised_margin_pct": "61.1",
-          "to_recover": "400.81"
+          "advised_price": "10.90",
+          "advised_margin_unit": "6.3184",
+          "advised_margin_pct": "58.0",
+          "to_recover": "897.81"
         }
       },
       {
@@ -129,21 +129,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "7.7806",
+          "cost": "7.2327",
           "quantity": "1500.0000",
           "bought": "6.5000",
           "estimated": false,
-          "margin_unit": "7.1194",
-          "margin_pct": "47.8",
+          "margin_unit": "7.6673",
+          "margin_pct": "51.5",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "15.40",
-          "advised_margin_unit": "7.6194",
-          "advised_margin_pct": "49.5",
-          "to_recover": "750.87"
+          "advised_price": null,
+          "advised_margin_unit": null,
+          "advised_margin_pct": null,
+          "to_recover": "0.00"
         }
       },
       {
@@ -155,21 +155,21 @@
         "fob_missing": null,
         "containers_held": 0,
         "pricing": {
-          "cost": "48.9226",
+          "cost": "48.0351",
           "quantity": "560.0000",
           "bought": "38.5000",
           "estimated": false,
-          "margin_unit": "40.0774",
-          "margin_pct": "45.0",
+          "margin_unit": "40.9649",
+          "margin_pct": "46.0",
           "basis": "COEFFICIENT",
           "meant": {
             "price": null,
             "cost": null
           },
-          "advised_price": "94.80",
-          "advised_margin_unit": "45.8774",
-          "advised_margin_pct": "48.4",
-          "to_recover": "3249.48"
+          "advised_price": "93.92",
+          "advised_margin_unit": "45.8849",
+          "advised_margin_pct": "48.9",
+          "to_recover": "2752.48"
         }
       },
       {
@@ -243,6 +243,25 @@
     },
     "margins": [
       {
+        "sku": "PAR-300-BEI",
+        "description": "Parasol déporté 3 m beige",
+        "quantity": "1760.0000",
+        "fob": "67180.00",
+        "landed": "83647.54",
+        "unit_fob": "38.1705",
+        "unit_landed": "47.5270",
+        "approach_costs": "16467.54",
+        "gap_vs_assumed": "8405.94",
+        "sale_price": "89.0000",
+        "margin_on_fob_pct": "57.1",
+        "margin_real_pct": "46.6",
+        "points_lost": "10.5",
+        "fob_missing": null,
+        "fob_missing_lines": 0,
+        "containers_without_charge": 0,
+        "containers_held": 0
+      },
+      {
         "sku": "CHA-ALU-ANT",
         "description": "Chaise empilable alu anthracite",
         "quantity": "1560.0000",
@@ -256,25 +275,6 @@
         "margin_on_fob_pct": "45.7",
         "margin_real_pct": "19.4",
         "points_lost": "26.3",
-        "fob_missing": null,
-        "fob_missing_lines": 0,
-        "containers_without_charge": 0,
-        "containers_held": 0
-      },
-      {
-        "sku": "PAR-300-BEI",
-        "description": "Parasol déporté 3 m beige",
-        "quantity": "1760.0000",
-        "fob": "67180.00",
-        "landed": "82536.54",
-        "unit_fob": "38.1705",
-        "unit_landed": "46.8958",
-        "approach_costs": "15356.54",
-        "gap_vs_assumed": "7294.94",
-        "sale_price": "89.0000",
-        "margin_on_fob_pct": "57.1",
-        "margin_real_pct": "47.3",
-        "points_lost": "9.8",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -304,15 +304,15 @@
         "description": "Lampe solaire LED (lot de 4)",
         "quantity": "3000.0000",
         "fob": "19500.00",
-        "landed": "23200.97",
+        "landed": "21619.89",
         "unit_fob": "6.5000",
-        "unit_landed": "7.7337",
-        "approach_costs": "3700.97",
-        "gap_vs_assumed": "1360.97",
+        "unit_landed": "7.2066",
+        "approach_costs": "2119.89",
+        "gap_vs_assumed": "-220.11",
         "sale_price": "14.9000",
         "margin_on_fob_pct": "56.4",
-        "margin_real_pct": "48.1",
-        "points_lost": "8.3",
+        "margin_real_pct": "51.6",
+        "points_lost": "4.8",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,
@@ -323,15 +323,15 @@
         "description": "Coussin outdoor 45x45 anthracite",
         "quantity": "900.0000",
         "fob": "2880.00",
-        "landed": "3608.03",
+        "landed": "4078.11",
         "unit_fob": "3.2000",
-        "unit_landed": "4.0089",
-        "approach_costs": "728.03",
-        "gap_vs_assumed": "382.43",
+        "unit_landed": "4.5312",
+        "approach_costs": "1198.11",
+        "gap_vs_assumed": "852.51",
         "sale_price": "9.9000",
         "margin_on_fob_pct": "67.7",
-        "margin_real_pct": "59.5",
-        "points_lost": "8.2",
+        "margin_real_pct": "54.2",
+        "points_lost": "13.5",
         "fob_missing": null,
         "fob_missing_lines": 0,
         "containers_without_charge": 0,

@@ -248,11 +248,11 @@ test("the demo goes from the hook to the visitor's own invoice with one button, 
   expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y).toBe(at); // the titles do not jump
   await expect(next).toHaveText("Lire la facture");
   await next.click();
-  await expect(screen).toContainText(/48,92\s€/);
+  await expect(screen).toContainText(/48,04\s€/);
   await next.click();
   await expect(page).toHaveURL(/#prix$/);
-  await expect(screen.getByRole("heading", { level: 1 })).toContainText(/10\s299\s€/);
-  await expect(screen).toContainText(/48,92\s€/); // the cost just read on the invoice
+  await expect(screen.getByRole("heading", { level: 1 })).toContainText(/9\s548\s€/);
+  await expect(screen).toContainText(/48,04\s€/); // the cost just read on the invoice
   await expect(next).toHaveText("Appliquer les prix");
   await next.click();
   await expect(screen).toContainText("de marge retrouvée");
@@ -272,7 +272,7 @@ test("in the demo a price is applied, typed or taken away as in the application"
   await page.goto("/demo#prix");
   const title = page.locator("main section:not([hidden]) h1");
   await page.getByRole("button", { name: /^Passer Chaise empilable alu anthracite à 46,35\s€$/ }).click();
-  await expect(title).toContainText(/6\s475\s€/);
+  await expect(title).toContainText(/5\s724\s€/);
   await expect(title).toContainText(/3\s823\s€ déjà retrouvés/);
   await expect(page.getByRole("row", { name: /^Chaise/ })).toContainText(/14,92\s€/); // the margin of the first screen
   const table = page.getByLabel(/^Prix de vente HT de Table teck/);
@@ -325,7 +325,7 @@ test("the demo is driven from the keyboard on a call", async ({ page }) => {
 
 test("an address sent when the demo had five screens still opens on the right one", async ({ page }) => {
   await page.goto("/demo#gains");
-  await expect(page.locator("main section:not([hidden]) h1")).toContainText(/10\s299\s€/);
+  await expect(page.locator("main section:not([hidden]) h1")).toContainText(/9\s548\s€/);
   await demoButton(page).click();
   await demoButton(page).click();
   await expect(page).toHaveURL(/#vous$/);

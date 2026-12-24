@@ -129,7 +129,7 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
   devenu un coût avant ce clic ; *Corriger* ouvre les lignes si l'une d'elles est mal lue.
 - [ ] Ouvrir le conteneur **MSCU6702211** (la page de la facture y mène) : le **coût réel** de chaque
   article à bord s'affiche.
-  **Parasol 3 m : 48,92 €** pour un prix d'achat de 38,50 € (+27 %) ; **coussin : 4,03 €** pour 3,20 €.
+  **Parasol 3 m : 48,04 €** pour un prix d'achat de 38,50 € (+25 %) ; **coussin : 4,58 €** pour 3,20 € (+43 %).
 
 ### Étape 4 — La facture déjà payée (3 min)
 
@@ -148,10 +148,10 @@ partant du haut : *Continuer* ouvre son **aperçu** (**rien n'est encore écrit*
 
 - [ ] Ouvrir le conteneur **MSCU6614208** (600 parasols + 1 500 lots de lampes solaires) : menu
   **Conteneurs**, sous « Livrés », ou la recherche en haut de l'écran.
-  Coût unitaire : **parasol 45,78 €**, **lampe 7,69 €** — les frais sont répartis à la valeur, comme dans
-  la plupart des tableurs.
-- [ ] Déplier **Répartition des frais** et choisir *Répartir* **au volume**. **Parasol 47,04 €**, **lampe
-  7,18 €**. C'est une simulation, rien n'est enregistré.
+  Coût unitaire : **parasol 47,04 €**, **lampe 7,18 €** — les frais sont répartis au volume, puisque
+  c'est la place que le navire facture.
+- [ ] Déplier **Répartition des frais** et choisir *Répartir* **à la valeur**, comme la plupart des
+  tableurs. **Parasol 45,78 €**, **lampe 7,69 €**. C'est une simulation, rien n'est enregistré.
 
 > **Valeur :** le parasol remplit le conteneur, la lampe presque pas. Répartir le fret à la valeur
 > sous-estime le coût des articles encombrants et surestime celui des petits articles chers.

@@ -15,6 +15,7 @@ from app.core.money import q2
 from app.core.tenancy import TenantDep, TenantSession
 from app.domain.alerts.service import restate_dnd_risk
 from app.domain.audit.service import LOADS_REPLACED, record
+from app.domain.costing import entry
 from app.domain.costing.service import compute, recompute_org
 from app.domain.costing.value import missing_code, total
 from app.domain.models import (
@@ -262,6 +263,7 @@ def replace_loads(
             )
     if errors:
         raise Unprocessable("Some lines would be over-allocated", code="OVER_ALLOCATED", errors=errors)
+    waiting = entry.waiting_for_goods(t.db, t.org)
     before = {str(ld.po_line_id): str(ld.quantity) for ld in c.loads}
     existing = {ld.po_line_id: ld for ld in c.loads}
     for line_id, ld in existing.items():
@@ -285,6 +287,7 @@ def replace_loads(
         before=before,
         after={str(line_id): str(qty) for line_id, qty in wanted.items()},
     )
+    entry.settle(t.db, t.org, waiting)
     recompute_org(t.db, t.org)
     t.db.commit()
     return get_loads(container_id, t)

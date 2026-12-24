@@ -86,9 +86,9 @@ DEMO_INVOICE_THC = Decimal("268.00")
 DEMO_INVOICE_CUSTOMS_BROKERAGE = Decimal("142.50")
 DEMO_INVOICE_DRAYAGE = Decimal("866.00")
 #: Droits de douane: the cool box and mat lines' own rates (2,2 % / 6,5 %) applied to each line's real CIF
-#: value once the actual freight above is known — the same "second pass on CIF" the theoretical
-#: estimate above uses, worked out by hand because a customs broker's invoice states a number, it does
-#: not run FreightSight's allocator. backend/tests/test_demo_story.py checks the total this produces.
+#: value once the actual freight above is known, spread by value as a customs broker declares it: an
+#: invoice states a number, it does not run FreightSight's allocator, which spreads by volume.
+#: backend/tests/test_demo_story.py checks the total this produces.
 DEMO_INVOICE_CUSTOMS_DUTY = Decimal("1049.27")
 DEMO_INVOICE_SUBTOTAL = (
     DEMO_INVOICE_OCEAN_FREIGHT

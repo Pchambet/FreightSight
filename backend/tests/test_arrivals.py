@@ -280,6 +280,24 @@ def test_the_document_is_confirmed_and_kept(client: TestClient) -> None:
     assert client.get(f"/api/v1/invoices/{invoice['id']}/document").content == INVOICE
 
 
+def test_a_recorded_invoice_does_not_call_its_vat_a_missing_line(client: TestClient) -> None:
+    """The arrival keeps the total with its VAT but not the VAT: 1 000 of charges on a 1 200 invoice
+    are complete, and nothing may say that 200 are missing."""
+    body = arrival(client, GOODS)
+    invoice = body["invoices"][0]
+    charge = {
+        "description": "Fret maritime",
+        "amount": "1000.00",
+        "currency": "EUR",
+        "cost_type": "OCEAN_FREIGHT",
+    }
+    invoice |= {"charges": [charge], "currency": "EUR", "total": "1200.00", "subtotal": None}
+    (invoice_id,) = record(client, body, INVOICE).json()["invoice_ids"]
+    shown = client.get(f"/api/v1/invoices/{invoice_id}").json()
+    assert (shown["total_amount"], shown["subtotal_amount"], shown["vat_amount"]) == ("1200.00", None, None)
+    assert (shown["notes"], shown["adds_up"]) == ([], False)
+
+
 def test_an_invoice_waiting_in_the_inbox_is_the_one_recorded(client: TestClient, db: Session) -> None:
     sent = client.post("/api/v1/invoices", files={"file": ("facture.pdf", INVOICE, "application/pdf")})
     waiting = db.get(Invoice, uuid.UUID(sent.json()["id"]))

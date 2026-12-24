@@ -1078,6 +1078,7 @@ def _write(
     # a bill over its box — only a new computation knows its share, and one is made then, and only then.
     written_duty: dict[UUID, Decimal] = defaultdict(Decimal)
     duty_on_line: dict[UUID, UUID] = {}
+    unmeasured = entry.unmeasured_targets(t.db, t.org)
     # Duty last: the customs value it is weighed against includes the freight of this very file.
     for group in sorted(groups, key=lambda g: g.first.cost_type is DUTY):
         first, anchor = group.first, group.anchor
@@ -1133,7 +1134,9 @@ def _write(
             written_duty[first.target_id] += amount_base
             duty_on_line |= dict.fromkeys(loads, first.target_id)
         else:
-            method = entry.default_method(t.db, t.org, first.scope, first.target_id, first.cost_type)
+            method = entry.default_method(
+                t.db, t.org, first.scope, first.target_id, first.cost_type, unmeasured=unmeasured
+            )
         cost = Cost(
             id=uuid4(),
             scope=first.scope,

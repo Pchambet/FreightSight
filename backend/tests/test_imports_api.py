@@ -464,7 +464,12 @@ def test_an_order_no_rate_is_known_for_keeps_its_rate_missing_and_its_figures_sa
     report = validate(client, job)
     assert "FX_RATE_DEFAULTED" not in codes(report["warnings"])
     (fx,) = [w for w in report["warnings"] if w["code"] == "FX_RATE_MISSING"]
-    assert fx["params"] == {"currency": "XTS", "base_currency": "EUR", "rate_date": "2026-09-10"}
+    assert fx["params"] == {
+        "po_number": "PO-XTS",
+        "currency": "XTS",
+        "base_currency": "EUR",
+        "rate_date": "2026-09-10",
+    }
     res = client.post(f"/api/v1/imports/{job['id']}/commit", json={"on_error": "abort"})
     assert res.status_code == 200, res.text
 

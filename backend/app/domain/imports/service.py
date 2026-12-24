@@ -13,6 +13,7 @@ from sqlalchemy import ColumnElement, Numeric, func, select
 
 from app.core.errors import Conflict, Unprocessable
 from app.core.tenancy import TenantSession
+from app.domain.costing import entry
 from app.domain.costing.service import recompute_org
 from app.domain.fx.orders import IMPORT
 from app.domain.fx.service import FxService
@@ -198,15 +199,19 @@ class ImportReport:
         return common | self.extra
 
 
-def _first_mapping(t: TenantSession, kind: ImportKind, columns: list[str]) -> dict[str, str]:
+#: Beside the tables in `ImportJob.created`: the order lines a price list lent a measure to.
+LENT = "lent"
+
+
+def _first_mapping(t: TenantSession, kind: ImportKind, table: Table) -> dict[str, str]:
     """The mapping a file starts with: the one a person settled for these headers, else each header
     read as the field it is an alias of."""
     saved = t.db.scalar(
         t.q(ImportMapping).where(
-            ImportMapping.kind == kind, ImportMapping.header_signature == header_signature(columns)
+            ImportMapping.kind == kind, ImportMapping.header_signature == header_signature(table.columns)
         )
     )
-    return dict(saved.mapping) if saved else suggest_mapping(kind, columns)
+    return dict(saved.mapping) if saved else suggest_mapping(kind, table.columns, table)
 
 
 def _refuse_ledger_twice(t: TenantSession, sha256: str, kind: ImportKind) -> None:
@@ -288,7 +293,7 @@ def create_job(t: TenantSession, kind: ImportKind | None, content: bytes, filena
         refused.extra.update(e.params)  # the cap a refusal names, for the sentence
         raise refused from e
     kind = kind or _kind_of(t, table.columns)
-    mapping = _first_mapping(t, kind, table.columns)
+    mapping = _first_mapping(t, kind, table)
     sha256 = hashlib.sha256(content).hexdigest()
     _refuse_ledger_twice(t, sha256, kind)
     job = ImportJob(
@@ -314,7 +319,7 @@ def rekind(t: TenantSession, job: ImportJob, kind: ImportKind) -> None:
     ensure_not_done(job)
     _refuse_ledger_twice(t, job.sha256, kind)
     job.kind = kind
-    job.mapping = _first_mapping(t, kind, list(job.columns))
+    job.mapping = _first_mapping(t, kind, parse_table(bytes(job.content), job.original_filename))
     job.status = ImportStatus.PARSED
     job.report, job.options, job.error_count = {}, {}, 0
     t.db.flush()
@@ -384,6 +389,7 @@ def run_job(
     first_added, first_matched = len(t.added), len(t.matched)
     nested = t.db.begin_nested()
     try:
+        waiting = entry.waiting_for_goods(t.db, t.org)
         if job.kind is ImportKind.PURCHASE_ORDERS:
             _apply_purchase_orders(t, table, mapping, report, conventions, fx)
         elif job.kind is ImportKind.CONTAINERS:
@@ -412,6 +418,7 @@ def run_job(
                 code="PREVIEW_CHANGED",
                 report=report.to_dict(),
             )
+        entry.settle(t.db, t.org, waiting)
         recompute_org(t.db, t.org)
         if dry_run:
             nested.rollback()
@@ -429,6 +436,8 @@ def run_job(
     if not dry_run:
         job.committed_at = func.now()
         job.created = rows_by_table(t.added[first_added:])
+        if lent := report.internal.get("lent"):
+            job.created = {**job.created, LENT: lent}
         # An order the file created on one row and found again on the next is its own, not matched.
         matched = rows_by_table(t.matched[first_matched:])
         others = {table: sorted(set(ids) - set(job.created.get(table, []))) for table, ids in matched.items()}
@@ -768,6 +777,7 @@ def _set_order_rate(
             "fx_rate",
             "FX_RATE_FROM_FILE",
             f"PO in {po.currency}: rate {given} from the file applied",
+            po_number=po.po_number,
             currency=po.currency,
             base_currency=t.org.base_currency,
             rate=str(given),
@@ -787,6 +797,7 @@ def _set_order_rate(
             "FX_RATE_MISSING",
             f"PO in {po.currency}: no rate known for {on_date.isoformat()}; its value is missing "
             f"until a rate is set on the PO",
+            po_number=po.po_number,
             currency=po.currency,
             base_currency=t.org.base_currency,
             rate_date=on_date.isoformat(),
@@ -797,6 +808,7 @@ def _set_order_rate(
         "currency",
         "FX_RATE_APPLIED",
         f"PO in {po.currency}: ECB rate {resolved.rate} of {resolved.rate_date.isoformat()} applied",
+        po_number=po.po_number,
         currency=po.currency,
         base_currency=t.org.base_currency,
         rate=str(resolved.rate),

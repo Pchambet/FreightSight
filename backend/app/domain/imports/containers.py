@@ -37,7 +37,14 @@ from sqlalchemy.orm import selectinload
 from app.core.tenancy import TenantSession
 from app.domain.alerts.service import restate_dnd_risk
 from app.domain.boxes import is_container_number, iso_size_type, scac_of
-from app.domain.imports.parsing import ColumnDates, ImportError_, Table, infer_date_orders, parse_date
+from app.domain.imports.parsing import (
+    DATE_FIELDS,
+    ColumnDates,
+    ImportError_,
+    Table,
+    infer_date_orders,
+    parse_date,
+)
 from app.domain.imports.service import ImportReport, RowIssue, _Row
 from app.domain.models import (
     Container,
@@ -55,7 +62,6 @@ from app.domain.models import (
 from app.domain.ports import unlocode
 from app.domain.reporting.service import arrival_date
 
-DATE_FIELDS = ("etd", "eta", "ata", "discharged_at", "gate_out_at", "empty_returned_at")
 #: Dates that happened, in the order a box goes through them: none can be in the future, each comes
 #: after the one before, and each says where the box got to.
 HAPPENED = ("ata", "discharged_at", "gate_out_at", "empty_returned_at")

@@ -48,7 +48,12 @@ def test_a_rate_column_of_the_order_file_is_kept_as_given(client: TestClient) ->
         "PO-USD;USD;;2026-09-10;B;10;100\n".encode(),
     )
     (given,) = [w for w in report["warnings"] if w["code"] == "FX_RATE_FROM_FILE"]
-    assert given["params"] == {"currency": "VND", "base_currency": "EUR", "rate": "0.0000365"}
+    assert given["params"] == {
+        "po_number": "PO-VND",
+        "currency": "VND",
+        "base_currency": "EUR",
+        "rate": "0.0000365",
+    }
     found = orders(client)
     vnd, usd = found["PO-VND"], found["PO-USD"]
     assert (Decimal(vnd["fx_rate"]), vnd["fx_source"], vnd["fx_date"]) == (
@@ -112,6 +117,7 @@ def test_a_rate_given_on_a_later_line_of_an_order_is_taken_and_a_second_one_is_n
         (
             "FX_RATE_APPLIED",
             {
+                "po_number": "PO-USD",
                 "currency": "USD",
                 "base_currency": "EUR",
                 "rate": "0.92",
@@ -119,7 +125,10 @@ def test_a_rate_given_on_a_later_line_of_an_order_is_taken_and_a_second_one_is_n
                 "source": "ecb",
             },
         ),
-        ("FX_RATE_FROM_FILE", {"currency": "USD", "base_currency": "EUR", "rate": "0.91"}),
+        (
+            "FX_RATE_FROM_FILE",
+            {"po_number": "PO-USD", "currency": "USD", "base_currency": "EUR", "rate": "0.91"},
+        ),
         ("FX_RATE_DIFFERS_IN_ORDER", {"po_number": "PO-USD", "rate": "0.93", "kept": "0.91"}),
     ]
     usd = orders(client)["PO-USD"]

@@ -24,9 +24,10 @@ C'est souvent la phrase qui vend.
 
 ## 2. L'ordre de chargement
 
-1. **Tarif** — en premier : une fiche article ne prête son taux de droits, son code SH, son poids et
-   son volume qu'aux lignes de commande écrites **après** elle. Une ligne déjà écrite garde ce qu'elle
-   disait (un coût rendu déjà montré ne bouge pas parce que le tarif a changé).
+1. **Tarif** — en premier : une fiche article ne prête son taux de droits et son code SH qu'aux lignes de
+   commande écrites **après** elle. Une ligne déjà écrite garde ce qu'elle disait (un coût rendu déjà
+   montré ne bouge pas parce que le tarif a changé) ; seuls un poids ou un volume qui lui manquent lui
+   sont donnés, pour les frais à venir.
 2. **Commandes**.
 3. **Suivi des conteneurs** — une commande présente sur un seul conteneur et chargée nulle part y est
    chargée en entier ; une commande répartie sur plusieurs conteneurs est laissée à une personne

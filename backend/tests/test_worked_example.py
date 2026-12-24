@@ -34,8 +34,8 @@ def test_default_policy_matches_the_figures_the_api_returns() -> None:
     ex = _example()
     default = next(p for p in ex.POLICIES if p.name == "FreightSight default")
     assert ex.unit_landed_costs(default) == {
-        "COOL-12V-25L": Decimal("17.9125"),
-        "MAT-EVA-6040-GY": Decimal("26.6136"),
+        "COOL-12V-25L": Decimal("20.5433"),
+        "MAT-EVA-6040-GY": Decimal("22.6674"),
     }
 
 

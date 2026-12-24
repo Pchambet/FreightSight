@@ -47,29 +47,26 @@ CHARGES = [
     ("CUSTOMS_DUTY", seed.DEMO_INVOICE_CUSTOMS_DUTY),
 ]
 
-#: Space-driven charges: what a box costs to move does not depend on what the goods are worth.
-SPACE_DRIVEN = {"OCEAN_FREIGHT", "THC", "DRAYAGE"}
-
 
 @dataclass(frozen=True)
 class Policy:
     name: str
     description: str
-    freight_method: str  # ocean freight, THC and haulage
+    method: str  # every charge but the duty
     duty_method: str
 
 
 POLICIES = [
     Policy("Spreadsheet", "every charge pro rata of FOB value", "BY_VALUE", "BY_VALUE"),
     Policy(
-        "FreightSight default",
+        "By value",
         "value pro rata, duty on each line's rate times CIF value (second pass)",
         "BY_VALUE",
         "BY_THEORETICAL_DUTY",
     ),
     Policy(
-        "Freight by volume",
-        "freight, THC and haulage by m³, duty on rate times CIF value",
+        "FreightSight default",
+        "every charge by the room each product takes (m³), duty on rate times CIF value",
         "BY_VOLUME",
         "BY_THEORETICAL_DUTY",
     ),
@@ -99,7 +96,7 @@ def costs(policy: Policy) -> list[Cost]:
     def method(cost_type: str) -> str:
         if cost_type == "CUSTOMS_DUTY":
             return policy.duty_method
-        return policy.freight_method if cost_type in SPACE_DRIVEN else "BY_VALUE"
+        return policy.method
 
     return [
         Cost(uuid5(NS, cost_type), "CONTAINER", CONTAINER, cost_type, amount, method(cost_type))

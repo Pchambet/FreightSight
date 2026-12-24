@@ -125,8 +125,12 @@ TARGET_ALIASES: dict[ImportKind, dict[str, list[str]]] = {
             "line_volume",
             "cbm_total",
         ],
-        "hs_code": ["hs_code", "hs", "nc", "code_nc", "taric", "tariff"],
-        "duty_rate": ["duty_rate", "duty", "droits", "taux_droits"],
+        "hs_code": ["hs_code", "hs", "nc", "code_nc", "taric", "tariff", "code_sh", "nomenclature",
+                    "nomenclature_douaniere", "code_nomenclature", "code_douanier", "code_douane",
+                    "position_tarifaire", "nomenclature_combinee", "ngp", "hts", "hts_code", "tariff_code",
+                    "commodity_code"],
+        "duty_rate": ["duty_rate", "duty", "droits", "taux_droits", "taux_de_droits", "taux_dd", "dd",
+                      "taux_droits_de_douane", "taux_de_droits_de_douane", "taux_douane", "duty_pct"],
         "container_number": [
             "container_number",
             "container",
@@ -177,18 +181,23 @@ TARGET_ALIASES: dict[ImportKind, dict[str, list[str]]] = {
         "destination_port": ["destination_port", "port_de_dechargement", "port_dechargement", "pod",
                              "port_of_discharge", "discharge_port", "port_arrivee", "port_d_arrivee",
                              "destination"],
-        "etd": ["etd", "date_de_depart_prevue", "depart_prevu"],
-        "eta": ["eta", "date_d_arrivee_prevue", "arrivee_prevue"],
+        "etd": ["etd", "date_de_depart_prevue", "depart_prevu", "depart", "date_de_depart", "date_depart",
+                "depart_le", "navire_parti_le"],
+        "eta": ["eta", "date_d_arrivee_prevue", "arrivee_prevue", "arrivee_estimee", "arrivee_theorique"],
         "ata": ["ata", "arrivee_reelle", "date_d_arrivee", "date_arrivee", "arrivee", "actual_arrival",
-                "arrival_date", "arrival"],
+                "arrival_date", "arrival", "arrive_le", "navire_arrive_le"],
         "discharged_at": ["discharged_at", "decharge_le", "date_de_dechargement", "date_dechargement",
-                          "dechargement", "discharge_date", "discharged"],
+                          "dechargement", "discharge_date", "discharged", "decharge", "debarque_le",
+                          "mise_a_quai"],
         "gate_out_at": ["gate_out_at", "sorti_du_terminal_le", "sortie_terminal", "date_de_sortie",
                         "date_sortie",
-                        "gate_out", "sortie", "enlevement", "date_d_enlevement"],
+                        "gate_out", "sortie", "enlevement", "date_d_enlevement", "sorti_port", "sorti_le",
+                        "sorti_du_port", "sortie_port", "sortie_du_port", "sortie_du_terminal",
+                        "enleve_le"],
         "empty_returned_at": ["empty_returned_at", "vide_restitue_le", "restitution", "date_de_restitution",
                               "restitution_vide", "empty_return", "empty_returned", "retour_vide",
-                              "date_retour_vide"],
+                              "date_retour_vide", "rendu_vide", "rendu_vide_le", "vide_rendu",
+                              "vide_rendu_le", "retour_du_vide", "vide_restitue", "restitue_le"],
     },
     # A costs ledger — the purchase journal's lines for the forwarders, hauliers and customs brokers.
     ImportKind.COSTS: {
@@ -222,19 +231,27 @@ TARGET_ALIASES: dict[ImportKind, dict[str, list[str]]] = {
         "sku": ["sku", "reference", "ref", "reference_article", "ref_article", "code_article", "article",
                 "item", "product", "code"],
         "description": ["description", "designation", "libelle", "label"],
-        "hs_code": ["hs_code", "code_sh", "hs", "nc", "code_nc", "taric", "tariff", "nomenclature"],
-        "duty_rate": ["duty_rate", "taux_de_droits", "taux_droits", "droits", "duty"],
+        "hs_code": ["hs_code", "code_sh", "hs", "nc", "code_nc", "taric", "tariff", "nomenclature",
+                    "nomenclature_douaniere", "code_nomenclature", "code_douanier", "code_douane",
+                    "position_tarifaire", "nomenclature_combinee", "ngp", "hts", "hts_code", "tariff_code",
+                    "commodity_code"],
+        "duty_rate": ["duty_rate", "taux_de_droits", "taux_droits", "droits", "duty", "taux_dd", "dd",
+                      "taux_droits_de_douane", "taux_de_droits_de_douane", "taux_douane", "duty_pct"],
         "unit_weight_kg": ["unit_weight_kg", "poids_unitaire_kg", "poids_unitaire", "poids_net",
                            "poids_net_kg",
                            "poids", "poids_kg", "weight", "weight_kg"],
         "unit_volume_cbm": ["unit_volume_cbm", "volume_unitaire_m3", "volume_unitaire", "volume", "volume_m3",
-                            "cbm", "m3"],
+                            "cbm", "m3", "cubage", "cubage_m3", "volume_cbm"],
         "sale_price": ["sale_price", "prix_de_vente_ht", "prix_de_vente", "prix_vente", "pv_ht", "pv",
                        "tarif",
-                       "prix_public", "selling_price"],
+                       "prix_public", "selling_price", "pvht", "prix_vente_ht", "pu_vente", "tarif_ht",
+                       "tarif_public_ht"],
         "sale_currency": ["sale_currency", "devise_de_vente", "devise_vente", "devise", "currency"],
     },
 }  # fmt: skip
+
+#: The dates of a tracking sheet, none of them required.
+DATE_FIELDS = ("etd", "eta", "ata", "discharged_at", "gate_out_at", "empty_returned_at")
 
 REQUIRED: dict[ImportKind, list[str]] = {kind: required_fields(kind) for kind in FIELDS}
 
@@ -962,9 +979,13 @@ def _parse_xlsx(content: bytes) -> Table:
     return _tabulate(rows, "xlsx", "")
 
 
-def suggest_mapping(kind: ImportKind, columns: list[str]) -> dict[str, str]:
+def suggest_mapping(kind: ImportKind, columns: list[str], table: Table | None = None) -> dict[str, str]:
     """target field -> source column, by alias match. An order file's weight or volume column that
-    does not say per unit or per line is left unmapped (see `_UNIT_EXPLICIT`)."""
+    does not say per unit or per line is left unmapped (see `_UNIT_EXPLICIT`).
+
+    With the `table`, a tracking sheet's milestone is only read from a column that holds dates: « Départ »
+    is the port in one sheet and the day in another, « Vide rendu » a yes or a no beside « Vide rendu le ».
+    A milestone left out is asked for; one that cannot be read refuses the row."""
     normalised = {normalize_header(c): c for c in columns}
     mapping: dict[str, str] = {}
     for target, aliases in TARGET_ALIASES[kind].items():
@@ -975,9 +996,17 @@ def suggest_mapping(kind: ImportKind, columns: list[str]) -> dict[str, str]:
             per_unit = kind is ImportKind.PURCHASE_ORDERS and target in PER_UNIT_FIELDS
             if per_unit and is_ambiguous_unit_column(column):
                 continue
+            if table is not None and target in DATE_FIELDS and not _holds_a_date(table, column):
+                continue
             mapping[target] = column
             break
     return mapping
+
+
+def _holds_a_date(table: Table, column: str) -> bool:
+    said = [value for row in table.rows if (value := (row.get(column) or "").strip())]
+    patterns = (_ISO_DATE_RE, _SLASHED_DATE_RE, _FEC_DATE_RE)
+    return not said or any(pattern.match(value) for value in said for pattern in patterns)
 
 
 def looks_like(kind: ImportKind, column: str) -> str | None:

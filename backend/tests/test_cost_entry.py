@@ -84,6 +84,42 @@ def read_invoice(
     return invoice_id, lines
 
 
+def box_of(client: TestClient, number: str, volumes: Sequence[str | None]) -> str:
+    """A container of one order: a hundred units worth 1 000 € per line, each with its volume."""
+    lines = [
+        {"line_no": n, "sku": f"ART-{n}", "quantity": "100", "unit_price": "10",
+         **({"unit_volume_cbm": volume} if volume is not None else {})}
+        for n, volume in enumerate(volumes, start=1)
+    ]  # fmt: skip
+    body = {"po_number": f"PO-{number}", "currency": "EUR", "lines": lines}
+    po = client.post("/api/v1/purchase-orders", json=body).json()
+    box = client.post("/api/v1/containers", json={"container_number": number}).json()
+    loads = [{"po_line_id": line["id"], "quantity": "100"} for line in po["lines"]]
+    assert client.put(f"/api/v1/containers/{box['id']}/loads", json=loads).status_code == 200
+    return str(box["id"])
+
+
+def test_a_charge_goes_by_the_room_each_article_takes_and_by_value_when_one_volume_is_unknown(
+    client: TestClient,
+) -> None:
+    """A ship bills room. The same 100 € went by value when typed or imported, and by volume on the
+    arrival screen: a bulky chair and a small lamp of the same price then cost the same to ship."""
+    known = box_of(client, "MSCU4821990", ["0.090", "0.010"])
+    assert typed(client, known, "OCEAN_FREIGHT", "100.00")["allocation_method"] == "BY_VOLUME"
+    report = client.get(f"/api/v1/landed-costs/containers/{known}").json()
+    freight = {line["sku"]: line["by_cost_type"]["OCEAN_FREIGHT"] for line in report["lines"]}
+    assert freight == {"ART-1": "90.00", "ART-2": "10.00"}
+
+    for number, volume in (("TGHU7743018", None), ("CMAU4437293", "0")):  # a zero is nobody's volume
+        unknown = box_of(client, number, ["0.090", volume])
+        assert typed(client, unknown, "OCEAN_FREIGHT", "100.00")["allocation_method"] == "BY_VALUE"
+
+    # A method the company chose is used as it is.
+    chosen = client.patch("/api/v1/organization", json={"default_allocation_method": "BY_QUANTITY"})
+    assert chosen.status_code == 200
+    assert typed(client, known, "THC", "50.00")["allocation_method"] == "BY_QUANTITY"
+
+
 def accept(client: TestClient, invoice_id: str, line: dict[str, Any], **patch: Any) -> None:
     res = client.patch(f"/api/v1/invoices/{invoice_id}/lines/{line['id']}", json={"accepted": True, **patch})
     assert res.status_code == 200, res.text
@@ -165,6 +201,22 @@ def test_a_duty_billed_in_two_goes_is_weighed_with_what_was_already_paid(client:
     assert typed(client, box, DUTY, "100.00")["allocation_method"] == "BY_THEORETICAL_DUTY"
     assert typed(client, box, DUTY, "20.00")["allocation_method"] == "BY_THEORETICAL_DUTY"
     assert duty_by_sku(client, box) == {"TYRE": Decimal("120.00"), "JACK": Decimal("0.00")}
+
+
+def test_a_charge_spread_by_value_for_want_of_a_volume_becomes_a_duty_like_any_other(
+    client: TestClient,
+) -> None:
+    """The value stood in for a volume, nobody chose it: re-typed as duty, it goes by the duty owed."""
+    box = container_with(client, "MSCU4821990", [("TYRE", "0.045"), ("JACK", "0")])
+    other = typed(client, box, "OTHER", "45.00")
+    assert other["allocation_method"] == "BY_VALUE"
+    (order,) = client.get("/api/v1/purchase-orders").json()
+    lines = client.get(f"/api/v1/purchase-orders/{order['id']}").json()["lines"]
+    measured = [{k: ln[k] for k in ("id", "line_no", "sku", "quantity", "unit_price", "duty_rate")}
+                | {"unit_volume_cbm": "0.01"} for ln in lines]  # fmt: skip
+    assert client.patch(f"/api/v1/purchase-orders/{order['id']}", json={"lines": measured}).is_success
+    duty = client.patch(f"/api/v1/costs/{other['id']}", json={"cost_type": DUTY})
+    assert duty.json()["allocation_method"] == "BY_THEORETICAL_DUTY"
 
 
 def test_a_cost_retyped_to_or_from_duty_takes_the_method_of_what_it_became(client: TestClient) -> None:
@@ -515,3 +567,75 @@ def test_the_doors_that_write_an_organization_s_costs_take_turns(
         free = other_request.execute(try_lock, {"space": space, "org": org}).scalar()
         other_request.rollback()
     assert (taken, free) == (False, True)
+
+
+def price_list(client: TestClient, *rows: str) -> str:
+    content = ("Référence;Volume unitaire (m³)\n" + "\n".join(rows) + "\n").encode()
+    job = client.post(
+        "/api/v1/imports", data={"kind": "PRODUCTS"}, files={"file": ("tarif.csv", content, "text/csv")}
+    ).json()
+    seen = client.post(f"/api/v1/imports/{job['id']}/validate", json={"mapping": job["mapping"]})
+    assert seen.status_code == 200, seen.text
+    done = client.post(
+        f"/api/v1/imports/{job['id']}/commit",
+        json={"on_error": "abort", "preview_key": seen.json()["preview_key"]},
+    )
+    assert done.status_code == 200, done.text
+    return str(job["id"])
+
+
+def volumes(client: TestClient) -> dict[str, Decimal | None]:
+    (order,) = client.get("/api/v1/purchase-orders").json()
+    lines = client.get(f"/api/v1/purchase-orders/{order['id']}").json()["lines"]
+    return {ln["sku"]: None if (v := ln["unit_volume_cbm"]) is None else Decimal(v) for ln in lines}
+
+
+def test_a_price_list_loaded_after_the_orders_gives_them_their_volumes(client: TestClient) -> None:
+    """Its volumes used to stay in the catalogue, and every charge of the quarter went by value for the
+    only reason that one file was dropped before the other."""
+    box = box_of(client, "MSCU4821990", [None, None])
+    price_list(client, "ART-1;0,090", "ART-2;0,010")
+    assert typed(client, box, "OCEAN_FREIGHT", "100.00")["allocation_method"] == "BY_VOLUME"
+
+    # A list that puts a volume right says so to the lines nothing was charged on, and to no other.
+    price_list(client, "ART-1;0,050", "ART-2;0,050")
+    assert volumes(client) == {"ART-1": Decimal("0.09"), "ART-2": Decimal("0.01")}
+
+
+def test_a_wrong_price_list_is_put_right_or_taken_back(client: TestClient) -> None:
+    """Volumes in dm³ read as m³: a corrected list replaces them, and taking the list back leaves the
+    lines as they were, without a volume."""
+    box_of(client, "MSCU4821990", [None, "0.010"])
+    first = price_list(client, "ART-1;90", "ART-2;10")
+    assert volumes(client) == {
+        "ART-1": Decimal(90),
+        "ART-2": Decimal("0.01"),
+    }  # what an order says is its own
+    second = price_list(client, "ART-1;0,090")
+    assert volumes(client)["ART-1"] == Decimal("0.09")
+    for job in (second, first):
+        assert client.delete(f"/api/v1/imports/{job}").is_success
+    assert volumes(client) == {"ART-1": None, "ART-2": Decimal("0.01")}
+
+
+def test_a_charge_entered_before_its_goods_is_spread_once_they_are_known(client: TestClient) -> None:
+    """The forwarder bills a box nobody has said the content of: by volume when every article has one,
+    by value otherwise — and never left on no article at all."""
+    for number, second, expected in (
+        ("MSCU4821990", "0.010", "BY_VOLUME"),
+        ("TGHU7743018", None, "BY_VALUE"),
+    ):
+        box = client.post("/api/v1/containers", json={"container_number": number}).json()["id"]
+        cost = typed(client, box, "OCEAN_FREIGHT", "100.00")
+        lines = [
+            {"line_no": 1, "sku": "ART-1", "quantity": "10", "unit_price": "10", "unit_volume_cbm": "0.09"},
+            {"line_no": 2, "sku": "ART-2", "quantity": "10", "unit_price": "10", "unit_volume_cbm": second},
+        ]
+        body = {"po_number": f"PO-{number}", "currency": "EUR", "lines": lines}
+        po = client.post("/api/v1/purchase-orders", json=body).json()
+        loads = [{"po_line_id": line["id"], "quantity": "10"} for line in po["lines"]]
+        assert client.put(f"/api/v1/containers/{box}/loads", json=loads).status_code == 200
+        (now,) = [c for c in client.get("/api/v1/costs").json() if c["id"] == cost["id"]]
+        assert now["allocation_method"] == expected
+        report = client.get(f"/api/v1/landed-costs/containers/{box}").json()
+        assert report["totals"]["allocated"] == "100.00"

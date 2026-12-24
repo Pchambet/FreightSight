@@ -252,6 +252,7 @@ def test_duty_is_computed_on_the_customs_value(client: TestClient, org: Organiza
                         "line_no": 1,
                         "quantity": "1000",
                         "unit_price": "10.00",
+                        "unit_volume_cbm": "0.01",
                         "duty_rate": "0.0450",
                     }
                 ]

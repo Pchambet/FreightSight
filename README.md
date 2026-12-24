@@ -19,11 +19,11 @@ purchase-order line, in Decimal, to the cent, with the method written on each co
 
 - **The question.** An importer pays one forwarder invoice for a container that carries several
   products. What did *each* product actually cost, landed? The allocation key alone (value, volume,
-  weight…) can move a product's unit cost by double-digit percentages (+14 % / −14 % in the example
+  weight…) can move a product's unit cost by double-digit percentages (+15 % / −15 % in the example
   below), and a spreadsheet split pro rata of value never makes that choice explicit.
 - **Worked example below, run on the real engine:** on the same 26,741.17 € container, charging freight
-  by volume instead of by value moves a cool box's landed cost from 17.91 € to 20.47 € (+2.56 €, +14 %)
-  and a floor mat's from 26.61 € to 22.77 € (−3.84 €, −14 %). Totals are identical; the margin per
+  by volume instead of by value moves a cool box's landed cost from 17.91 € to 20.54 € (+2.63 €, +15 %)
+  and a floor mat's from 26.61 € to 22.67 € (−3.95 €, −15 %). Totals are identical; the margin per
   product is not.
 - **Allocation engine:** a pure function (no I/O), two passes because EU customs duty is assessed on the
   CIF value, largest-remainder rounding so the parts of every charge sum exactly to the charge, and
@@ -45,26 +45,26 @@ invoice (ocean freight 3,915.40 €, THC 268.00 €, customs brokerage 142.50 �
 duty 1,049.27 €). Landed cost per unit = (FOB + allocated charges) / quantity:
 
 <!-- worked-example:start -->
-| SKU | Qty | FOB / unit | Spreadsheet | FreightSight default | Freight by volume |
+| SKU | Qty | FOB / unit | Spreadsheet | By value | FreightSight default |
 |---|--:|--:|--:|--:|--:|
-| `COOL-12V-25L` (12 V cool box, 0.050 m³) | 750 | 14.00 € | 18.26 € | 17.91 € | 20.47 € |
-| `MAT-EVA-6040-GY` (EVA floor mat, 0.010 m³) | 500 | 20.00 € | 26.09 € | 26.61 € | 22.77 € |
+| `COOL-12V-25L` (12 V cool box, 0.050 m³) | 750 | 14.00 € | 18.26 € | 17.91 € | 20.54 € |
+| `MAT-EVA-6040-GY` (EVA floor mat, 0.010 m³) | 500 | 20.00 € | 26.09 € | 26.61 € | 22.67 € |
 
 - **Spreadsheet**: every charge pro rata of FOB value.
-- **FreightSight default**: value pro rata, duty on each line's rate times CIF value (second pass).
-- **Freight by volume**: freight, THC and haulage by m³, duty on rate times CIF value.
+- **By value**: value pro rata, duty on each line's rate times CIF value (second pass).
+- **FreightSight default**: every charge by the room each product takes (m³), duty on rate times CIF value.
 
 Container landed cost: **26,741.17 €** under all three policies (the parts of every charge sum to the cent).
 <!-- worked-example:end -->
 
-The cool boxes fill 37.5 of the 42.5 m³ loaded but only 51 % of the value. If space is what drives the
-freight charge, a value split has the mats subsidise the cool boxes' freight; a volume split puts it on
-the cool boxes, and because ocean freight enters the customs value, they also carry more of the duty. Which policy is right
-is a business decision (what drives the charge?), which is why FreightSight writes the method on each
-cost and shows a "what if" preview before anything is saved. The "FreightSight default" column is
-exactly what the application displays for this container: `backend/tests/test_demo_story.py` pins
-17.9125 € and 26.6136 € through the API and a real database, and `backend/tests/test_worked_example.py`
-fails if this table drifts from `backend/scripts/worked_example.py`.
+The cool boxes fill 37.5 of the 42.5 m³ loaded but only 51 % of the value. A ship bills room, so a value
+split has the mats subsidise the cool boxes' freight; a volume split puts it on the cool boxes, and because
+ocean freight enters the customs value, they also carry more of the duty. FreightSight spreads by volume as
+soon as every article on a box has one, and by value until then. The method is written on each cost, can be
+changed for the company or for one cost, and a "what if" preview shows the effect before anything is saved.
+The "FreightSight default" column is exactly what the application displays for this container:
+`backend/tests/test_demo_story.py` pins 20.5433 € and 22.6674 € through the API and a real database, and
+`backend/tests/test_worked_example.py` fails if this table drifts from `backend/scripts/worked_example.py`.
 
 ```bash
 cd backend && uv run python scripts/worked_example.py          # prints the table above
