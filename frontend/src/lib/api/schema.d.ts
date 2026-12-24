@@ -4415,6 +4415,26 @@ export interface components {
             via: string;
         };
         /**
+         * MeantMargin
+         * @description The price the margin meant is read from, and the real cost it was decided on: null when nobody has.
+         */
+        "MeantMargin-Input": {
+            /** Price */
+            price?: number | string | null;
+            /** Cost */
+            cost?: number | string | null;
+        };
+        /**
+         * MeantMargin
+         * @description The price the margin meant is read from, and the real cost it was decided on: null when nobody has.
+         */
+        "MeantMargin-Output": {
+            /** Price */
+            price?: string | null;
+            /** Cost */
+            cost?: string | null;
+        };
+        /**
          * MemberRole
          * @enum {string}
          */
@@ -4940,6 +4960,9 @@ export interface components {
             sale_price?: number | string | null;
             /** Sale Currency */
             sale_currency?: string | null;
+            /** Decided On Cost */
+            decided_on_cost?: number | string | null;
+            meant?: components["schemas"]["MeantMargin-Input"] | null;
         };
         /** ProductPage */
         ProductPage: {
@@ -5000,6 +5023,9 @@ export interface components {
             sale_price?: number | string | null;
             /** Sale Currency */
             sale_currency?: string | null;
+            /** Decided On Cost */
+            decided_on_cost?: number | string | null;
+            meant?: components["schemas"]["MeantMargin-Input"] | null;
         };
         /** ProductsFromOrders */
         ProductsFromOrders: {
@@ -5798,8 +5824,43 @@ export interface components {
         SkuListResponse: {
             /** Base Currency */
             base_currency: string;
+            /** Assumed Coefficient */
+            assumed_coefficient: string | null;
+            /** To Recover */
+            to_recover: string;
+            /** Margin */
+            margin: string | null;
             /** Skus */
             skus: components["schemas"]["SkuSummary"][];
+        };
+        /**
+         * SkuPricing
+         * @description An article's price against the real cost of its last arrival, and what it should become.
+         */
+        SkuPricing: {
+            /** Cost */
+            cost: string;
+            /** Quantity */
+            quantity: string;
+            /** Bought */
+            bought: string | null;
+            /** Estimated */
+            estimated: boolean;
+            /** Margin Unit */
+            margin_unit: string | null;
+            /** Margin Pct */
+            margin_pct: string | null;
+            /** Basis */
+            basis: ("DECIDED" | "COEFFICIENT") | null;
+            meant: components["schemas"]["MeantMargin-Output"] | null;
+            /** Advised Price */
+            advised_price: string | null;
+            /** Advised Margin Unit */
+            advised_margin_unit: string | null;
+            /** Advised Margin Pct */
+            advised_margin_pct: string | null;
+            /** To Recover */
+            to_recover: string;
         };
         /** SkuSummary */
         SkuSummary: {
@@ -5845,6 +5906,7 @@ export interface components {
             last_margin_unit?: string | null;
             /** Last Margin Pct */
             last_margin_pct?: string | null;
+            pricing?: components["schemas"]["SkuPricing"] | null;
             /** Fob Missing */
             fob_missing?: string | null;
             /**

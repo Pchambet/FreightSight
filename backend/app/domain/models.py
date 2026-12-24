@@ -1058,6 +1058,10 @@ class Product(Timestamped, OrgScoped, Base):
     #: Excluding VAT, per unit. Null currency means the organization's own.
     sale_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 4))
     sale_currency: Mapped[str | None] = mapped_column(CHAR(3))
+    #: The margin the price was meant to leave (`reporting/pricing.py`): the price it is read from, and
+    #: the real unit cost somebody had in front of them that day. A null cost: nobody has yet.
+    reference_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 4))
+    reference_cost: Mapped[Decimal | None] = mapped_column(Numeric(14, 4))
 
 
 class PeriodClose(OrgScoped, Base):

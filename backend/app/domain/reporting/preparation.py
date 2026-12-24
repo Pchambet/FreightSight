@@ -50,7 +50,6 @@ from app.domain.models import (
 )
 from app.domain.reporting.audit import (
     FREIGHT,
-    _assumed,
     _costs_of,
     _double_entries,
     _number,
@@ -59,6 +58,7 @@ from app.domain.reporting.audit import (
     check_period,
     documents_of,
 )
+from app.domain.reporting.pricing import assumed_coefficient
 from app.domain.reporting.service import UNKNOWN, _route, arrival_date
 from app.domain.reporting.skus import sku_report
 
@@ -789,7 +789,7 @@ class _Period:
         return _item("NO_SALE_PRICE", len(unpriced), (Example("sku", a.sku, a.sku) for a in unpriced))
 
     def no_assumed_coefficient(self) -> list[Item]:
-        return _item("NO_ASSUMED_COEFFICIENT", 1 if _assumed(self.org) is None else 0)
+        return _item("NO_ASSUMED_COEFFICIENT", 1 if assumed_coefficient(self.org) is None else 0)
 
     def estimates_open(self) -> list[Item]:
         costs = self._costs(lambda cost: cost.status is CostStatus.ESTIMATE)

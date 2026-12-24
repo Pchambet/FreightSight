@@ -1825,6 +1825,14 @@ class OverviewResponse(BaseModel):
 # ---------------------------------------------------------------------------- products
 
 
+class MeantMargin(BaseModel):
+    """The price the margin meant is read from, and the real cost it was decided on: null when nobody has."""
+
+    model_config = ConfigDict(from_attributes=True)
+    price: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
+    cost: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
+
+
 class ProductIn(BaseModel):
     sku: str = Field(min_length=1, max_length=120)
     description: str | None = None
@@ -1836,6 +1844,12 @@ class ProductIn(BaseModel):
     sale_price: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
     #: Null means the organization's own currency, the only case a margin is derived in.
     sale_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    #: The real unit cost on the screen when this price was set, or kept as it is: from then on, its margin
+    #: is the one the company means to earn, and a dearer arrival says what the price should become.
+    #: Null, and sent: a person chose the price while no real cost was known.
+    decided_on_cost: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
+    #: The margin meant before, sent back with its price to undo a decision.
+    meant: MeantMargin | None = None
 
     @field_validator("sku")
     @classmethod
@@ -1855,6 +1869,12 @@ class ProductUpdate(BaseModel):
     unit_volume_cbm: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=6)
     sale_price: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
     sale_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    #: The real unit cost on the screen when this price was set, or kept as it is: from then on, its margin
+    #: is the one the company means to earn, and a dearer arrival says what the price should become.
+    #: Null, and sent: a person chose the price while no real cost was known.
+    decided_on_cost: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
+    #: The margin meant before, sent back with its price to undo a decision.
+    meant: MeantMargin | None = None
 
 
 class ProductResponse(BaseModel):
@@ -1884,6 +1904,31 @@ class ProductsFromOrders(BaseModel):
 
 
 # ---------------------------------------------------------------------------- articles (SKU reports)
+
+
+class SkuPricing(BaseModel):
+    """An article's price against the real cost of its last arrival, and what it should become."""
+
+    model_config = ConfigDict(from_attributes=True)
+    cost: Qty
+    #: Units in that arrival: the stock being sold.
+    quantity: Qty
+    bought: Qty | None
+    estimated: bool
+    #: Null without a price in the organization's currency.
+    margin_unit: Qty | None
+    margin_pct: Decimal | None
+    #: DECIDED: the margin of the price somebody set beside its real cost. COEFFICIENT: the one the
+    #: company's own coefficient promised. Null when neither says what was meant.
+    basis: Literal["DECIDED", "COEFFICIENT"] | None
+    #: As stored, to send back when a decision is undone. Null without a price.
+    meant: MeantMargin | None
+    #: The price that gives that margin back; null when the present one already does.
+    advised_price: Money | None
+    advised_margin_unit: Qty | None
+    advised_margin_pct: Decimal | None
+    #: What that arrival cost beyond what its price was meant for.
+    to_recover: Money
 
 
 class SkuSummary(BaseModel):
@@ -1923,6 +1968,8 @@ class SkuSummary(BaseModel):
     #: The same two against `last_unit_landed`: what the stock about to be sold leaves.
     last_margin_unit: Qty | None = None
     last_margin_pct: Decimal | None = None
+    #: Null while no arrival of it has a real cost.
+    pricing: SkuPricing | None = None
     fob_missing: str | None = None
     fob_missing_lines: int = 0
     containers_without_charge: int
@@ -1994,6 +2041,12 @@ class SkuBox(BaseModel):
 
 class SkuListResponse(BaseModel):
     base_currency: str
+    #: The coefficient the company says it applies, when it said so.
+    assumed_coefficient: Qty | None
+    #: Sums over the articles' last arrivals: what the advised prices bring back, and what the present
+    #: ones earn. The second is null while no article has both a price and a real cost.
+    to_recover: Money
+    margin: Money | None
     skus: list[SkuSummary]
 
 
@@ -2570,6 +2623,8 @@ class ArrivalCreate(BaseModel):
     order_number: str | None = Field(default=None, min_length=1, max_length=64)
     goods: list[ArrivalGood] = Field(min_length=1, max_length=200)
     currency: TradeCurrency = "EUR"
+    #: The coefficient typed beside the result: kept as the company's own when it is a plausible one.
+    assumed_coefficient: Decimal | None = Field(default=None, ge=1, le=10, max_digits=6, decimal_places=4)
     invoices: list[ArrivalInvoiceIn] = Field(min_length=1, max_length=10)
 
     @field_validator("container_number")

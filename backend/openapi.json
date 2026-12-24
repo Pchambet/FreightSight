@@ -15440,6 +15440,72 @@
         ],
         "title": "MeResponse"
       },
+      "MeantMargin-Input": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "title": "MeantMargin",
+        "description": "The price the margin meant is read from, and the real cost it was decided on: null when nobody has."
+      },
+      "MeantMargin-Output": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "title": "MeantMargin",
+        "description": "The price the margin meant is read from, and the real cost it was decided on: null when nobody has."
+      },
       "MemberRole": {
         "type": "string",
         "enum": [
@@ -17054,6 +17120,31 @@
               }
             ],
             "title": "Sale Currency"
+          },
+          "decided_on_cost": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided On Cost"
+          },
+          "meant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeantMargin-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -17313,6 +17404,31 @@
               }
             ],
             "title": "Sale Currency"
+          },
+          "decided_on_cost": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided On Cost"
+          },
+          "meant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeantMargin-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -19651,6 +19767,32 @@
             "type": "string",
             "title": "Base Currency"
           },
+          "assumed_coefficient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumed Coefficient"
+          },
+          "to_recover": {
+            "type": "string",
+            "title": "To Recover"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          },
           "skus": {
             "items": {
               "$ref": "#/components/schemas/SkuSummary"
@@ -19662,9 +19804,140 @@
         "type": "object",
         "required": [
           "base_currency",
+          "assumed_coefficient",
+          "to_recover",
+          "margin",
           "skus"
         ],
         "title": "SkuListResponse"
+      },
+      "SkuPricing": {
+        "properties": {
+          "cost": {
+            "type": "string",
+            "title": "Cost"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "bought": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bought"
+          },
+          "estimated": {
+            "type": "boolean",
+            "title": "Estimated"
+          },
+          "margin_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Unit"
+          },
+          "margin_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Pct"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "DECIDED",
+                  "COEFFICIENT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "meant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeantMargin-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "advised_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advised Price"
+          },
+          "advised_margin_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advised Margin Unit"
+          },
+          "advised_margin_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advised Margin Pct"
+          },
+          "to_recover": {
+            "type": "string",
+            "title": "To Recover"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost",
+          "quantity",
+          "bought",
+          "estimated",
+          "margin_unit",
+          "margin_pct",
+          "basis",
+          "meant",
+          "advised_price",
+          "advised_margin_unit",
+          "advised_margin_pct",
+          "to_recover"
+        ],
+        "title": "SkuPricing",
+        "description": "An article's price against the real cost of its last arrival, and what it should become."
       },
       "SkuSummary": {
         "properties": {
@@ -19872,6 +20145,16 @@
               }
             ],
             "title": "Last Margin Pct"
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkuPricing"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "fob_missing": {
             "anyOf": [

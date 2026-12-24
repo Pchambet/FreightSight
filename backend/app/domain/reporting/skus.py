@@ -22,6 +22,7 @@ from app.domain.costing.engine import EXCLUDED_FROM_LANDED
 from app.domain.costing.service import Computation, charged_containers, held_containers
 from app.domain.costing.value import FX_RATE_MISSING, coefficient, missing_code, total
 from app.domain.models import CostStatus, Organization, Product
+from app.domain.reporting.pricing import Pricing, assumed_coefficient, pricing_of
 from app.domain.reporting.service import arrival_date
 from app.domain.search.service import fold
 
@@ -126,6 +127,8 @@ class SkuSummary:
     #: Units in containers that have actually landed (a discharge or an arrival on record): a box still
     #: on its way, dated by the shipment's ETA, is in `quantity` and not received.
     received_quantity: Decimal = Decimal(0)
+    #: The price against the real cost of the last arrival; None while there is no such cost.
+    pricing: Pricing | None = None
 
     @property
     def charged(self) -> bool:
@@ -214,8 +217,10 @@ def sku_report(
         p.sku: p
         for p in db.scalars(select(Product).where(Product.org_id == org.id, Product.sku.in_(summaries)))
     }
+    coefficient_said = assumed_coefficient(org)
     for summary in summaries.values():
         _summarise(summary, products.get(summary.sku), org)
+        summary.pricing = pricing_of(summary, products.get(summary.sku), org.base_currency, coefficient_said)
     return sorted(summaries.values(), key=lambda s: s.sku)
 
 

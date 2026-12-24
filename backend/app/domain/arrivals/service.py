@@ -25,7 +25,14 @@ from app.core.errors import Conflict, Unprocessable
 from app.core.money import q2
 from app.core.tenancy import TenantSession
 from app.domain.arrivals.preview import Charge, ChargeInvoice, Good, day_of, method_for, spread_for, today
-from app.domain.audit.service import COST_CREATED, COST_FIELDS, INVOICE_CONFIRMED, record, snapshot
+from app.domain.audit.service import (
+    COST_CREATED,
+    COST_FIELDS,
+    INVOICE_CONFIRMED,
+    ORGANIZATION_UPDATED,
+    record,
+    snapshot,
+)
 from app.domain.costing import entry
 from app.domain.costing.service import recompute_org
 from app.domain.documents.ports import DocumentStore
@@ -49,6 +56,7 @@ from app.domain.models import (
     PurchaseOrderLine,
 )
 from app.domain.products import service as products
+from app.domain.reporting.pricing import assumed_coefficient
 
 SALE_CURRENCY = "EUR"
 
@@ -74,6 +82,7 @@ class Arrival:
     goods: Sequence[Good]
     invoices: Sequence[ReadInvoice]
     order_number: str | None = None
+    assumed_coefficient: Decimal | None = None
 
 
 @dataclass
@@ -112,6 +121,7 @@ def record_arrival(
     for line in order.lines:
         t.add(ContainerLoad(container_id=container.id, po_line_id=line.id, quantity=line.quantity))
     _sale_prices(t, arrival.goods)
+    _keep_coefficient(t, arrival.assumed_coefficient, created_by)
     t.db.flush()
 
     recorded = Recorded(container, order)
@@ -123,6 +133,25 @@ def record_arrival(
             recorded.invoices.append(_confirmed(t, fx, store, container, invoice, spread, created_by))
     recompute_org(t.db, t.org)
     return recorded
+
+
+def _keep_coefficient(t: TenantSession, said: Decimal | None, created_by: UUID | None) -> None:
+    """The coefficient typed beside the result is the company's: asked once, it is not asked again. One
+    the settings would refuse is left aside rather than made a reason to lose the arrival."""
+    if said is None or not Decimal(1) <= said <= Decimal(3) or assumed_coefficient(t.org) == said:
+        return
+    before = t.org.settings or {}
+    t.org.settings = {**before, "assumed_coefficient": format(said.normalize(), "f")}
+    record(
+        t.db,
+        t.org_id,
+        actor_user_id=created_by,
+        action=ORGANIZATION_UPDATED,
+        entity_type="organization",
+        entity_id=t.org_id,
+        before={"settings": before},
+        after={"settings": t.org.settings},
+    )
 
 
 def _order(t: TenantSession, fx: FxService, arrival: Arrival, day: date) -> PurchaseOrder:
@@ -176,7 +205,7 @@ def _sale_prices(t: TenantSession, goods: Sequence[Good]) -> None:
             product = catalogue[good.label] = t.add(Product(sku=good.label))
         if good.sale_price is not None:
             # In euros, as the screen asks for it, whatever currency the company keeps its books in.
-            product.sale_price, product.sale_currency = good.sale_price, SALE_CURRENCY
+            products.set_price(product, good.sale_price, SALE_CURRENCY, t.org.base_currency)
 
 
 def _waiting(t: TenantSession, content: bytes) -> Invoice | None:

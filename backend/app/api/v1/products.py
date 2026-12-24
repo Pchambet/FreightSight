@@ -14,7 +14,7 @@ from app.api.v1.deps import WriterDep
 from app.core.errors import Conflict, Unprocessable
 from app.core.tenancy import TenantDep
 from app.domain.models import Product
-from app.domain.products.service import create_from_orders
+from app.domain.products.service import create_from_orders, write
 from app.domain.search.service import fold
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -61,10 +61,10 @@ def upsert_product(payload: schemas.ProductIn, response: Response, t: TenantDep,
     is filled from files and from screens alike, and neither should have to ask first."""
     product = t.db.scalar(t.q(Product).where(Product.sku == payload.sku))
     if product is None:
-        product = t.add(Product(**payload.model_dump()))
+        product = t.add(Product(sku=payload.sku))
+        write(product, payload.model_dump(exclude_unset=True), t.org.base_currency)
     else:
-        for name, value in payload.model_dump(exclude_unset=True).items():
-            setattr(product, name, value)
+        write(product, payload.model_dump(exclude_unset=True), t.org.base_currency)
         response.status_code = status.HTTP_200_OK
     t.db.commit()
     t.db.refresh(product)
@@ -89,8 +89,7 @@ def update_product(product_id: UUID, payload: schemas.ProductUpdate, t: TenantDe
         if not sku:
             raise Unprocessable("sku must not be blank", code="PRODUCT_SKU_BLANK")
         changes["sku"] = sku
-    for name, value in changes.items():
-        setattr(product, name, value)
+    write(product, changes, t.org.base_currency)
     try:
         t.db.commit()
     except IntegrityError as exc:

@@ -22,6 +22,7 @@ from app.domain.reporting import service as reporting
 from app.domain.reporting.audit import Audit, audit_report
 from app.domain.reporting.overview import overview as build_overview
 from app.domain.reporting.preparation import audit_preparation as prepare_audit
+from app.domain.reporting.pricing import assumed_coefficient
 from app.domain.reporting.skus import sku_report
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -322,8 +323,16 @@ def skus(
     found = sku_report(
         t.db, compute(t.db, t.org), t.org, period_from=period_from, period_to=period_to, query=q
     )
+    earning = [
+        s.pricing.margin_unit * s.pricing.quantity
+        for s in found
+        if s.pricing is not None and s.pricing.margin_unit is not None
+    ]
     return schemas.SkuListResponse(
         base_currency=t.org.base_currency,
+        assumed_coefficient=assumed_coefficient(t.org),
+        to_recover=sum((s.pricing.to_recover for s in found if s.pricing is not None), ZERO),
+        margin=q2(sum(earning, ZERO)) if earning else None,
         skus=[schemas.SkuSummary.model_validate(s) for s in found],
     )
 

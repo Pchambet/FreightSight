@@ -36,6 +36,7 @@ from app.domain.costing.entry import DUTY_GUARD, normalize_invoice_number, norma
 from app.domain.costing.service import Computation, charged_containers, held_containers
 from app.domain.costing.value import total
 from app.domain.models import Container, Cost, CostStatus, Invoice, InvoiceLine, InvoiceStatus, Organization
+from app.domain.reporting.pricing import assumed_coefficient
 from app.domain.reporting.service import (
     UNKNOWN,
     AvoidedRule,
@@ -336,7 +337,7 @@ def audit_report(
     boxes = _period_containers(comp, period_from, period_to)
     costs_in = _costs_of(comp, boxes)
     quantities = _quantities(comp, boxes)
-    assumed = _assumed(org)
+    assumed = assumed_coefficient(org)
 
     margins = _margins(db, comp, org, period_from, period_to, assumed)
     # One euro, one finding: what the rules on invoices have already found is taken out of the charges
@@ -975,19 +976,6 @@ def _coefficient(bucket: Bucket) -> CoefficientBucket:
 
 def _q2(value: Decimal | None) -> Decimal | None:
     return None if value is None else q2(value)
-
-
-def _assumed(org: Organization) -> Decimal | None:
-    """The coefficient the company says it applies — if what is stored is one. The settings route
-    refuses anything else at the door; this does not rely on it."""
-    raw = (org.settings or {}).get("assumed_coefficient")
-    if raw is None or isinstance(raw, bool):
-        return None
-    try:
-        ratio = Decimal(str(raw))
-    except ArithmeticError:
-        return None
-    return q4(ratio) if ratio.is_finite() and Decimal(1) <= ratio <= Decimal(3) else None
 
 
 def _completeness(

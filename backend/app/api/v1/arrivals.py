@@ -204,6 +204,7 @@ def record_arrival(
                 goods=[_good(good) for good in arrival.goods],
                 invoices=invoices,
                 order_number=arrival.order_number,
+                assumed_coefficient=arrival.assumed_coefficient,
             ),
             p.user_id,
         )

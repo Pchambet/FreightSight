@@ -18,6 +18,7 @@ from app.core.tenancy import TenantSession
 from app.domain.imports.parsing import ColumnNumbers, Table
 from app.domain.imports.service import ImportReport, RowIssue, _Row
 from app.domain.models import Product
+from app.domain.products.service import write
 
 #: What a row may say of an article, besides its reference.
 FIELDS = (
@@ -85,8 +86,7 @@ def apply_products(
         else:
             t.match(product)
             if any(getattr(product, name) != _stored(name, said) for name, said in known.items()):
-                for name, said in known.items():
-                    setattr(product, name, said)
+                write(product, known, t.org.base_currency)
                 counters["products_updated"] += 1
         report.valid_rows += 1
     t.db.flush()
