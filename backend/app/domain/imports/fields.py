@@ -29,7 +29,7 @@ KIND_ORDER: tuple[ImportKind, ...] = (
     ImportKind.COSTS,
     ImportKind.LEGACY_PO_CONTAINER,
 )
-#: The four files of a quarter: the kinds a file is ever guessed to be.
+#: The four files of a quarter: the kinds a file is ever taken for by itself.
 MAIN_KINDS: tuple[ImportKind, ...] = KIND_ORDER[:-1]
 
 FIELDS: dict[ImportKind, tuple[Field, ...]] = {

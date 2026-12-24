@@ -282,6 +282,12 @@ class PurchaseOrderSummary(BaseModel):
     #: Null when the order has no exchange rate: a value in the base currency cannot be said.
     fob_base: Money | None
     container_numbers: list[str]
+    order_date: date | None = None
+    #: With `?fees=true`: what its goods were charged so far, import VAT aside, how much of it is still
+    #: an estimate, and the landed cost over the purchase price. Null when no charge is on them yet.
+    fees_base: Money | None = None
+    fees_estimated: Money | None = None
+    coefficient: Qty | None = None
 
 
 # ---------------------------------------------------------------------------- shipments & containers
@@ -398,7 +404,10 @@ class ContainerSummary(ContainerResponse):
     fob_base: Money | None = Decimal("0.00")
     fob_missing: str | None = None
     fob_missing_lines: int = 0
+    #: What its goods were charged, import VAT aside: recoverable, it is in no landed cost.
     allocated_base: Money = Decimal("0.00")
+    #: The part of it no invoice has replaced yet.
+    estimated_base: Money = Decimal("0.00")
     cost_types_present: list[CostType] = Field(default_factory=list)
 
 
@@ -670,6 +679,9 @@ class LandedCostReport(BaseModel):
     #: and the orders whose missing exchange rate holds them, by number.
     containers_held: int = 0
     held_orders: list[str] = Field(default_factory=list)
+    #: Of the held ones, those an exchange rate would release (`held_orders`); the others wait for a weight or
+    #: a volume.
+    containers_awaiting_rate: int = 0
     #: Every figure built on the goods' value, here and on every report, overview, list and export,
     #: is null rather than computed as if a line with no value were worth 0: `fob_missing` says why
     #: (FX_RATE_MISSING: an order has no exchange rate) and `fob_missing_lines` how many lines.
@@ -867,9 +879,6 @@ class ImportJobResponse(BaseModel):
     #: costs file, or a file whose created rows are on record. What happened since — a cost pushed to
     #: the ERP, a month closed, a later file standing on its rows — is the DELETE's to refuse, by name.
     can_undo: bool = False
-    #: A file not imported yet that reads better as another kind than the one it was dropped as — a
-    #: price list dropped as orders. POST /imports/{id}/kind reads it as that kind.
-    reads_like: ImportKind | None = None
     #: How the file got here: a person dropped it, or an ERP sync produced it. Not stored on the
     #: job — the sync run that drove it says so (see api/v1/imports.py).
     source: Literal["upload", "erp_sync"] = "upload"
@@ -1649,10 +1658,15 @@ class PeriodReadiness(BaseModel):
     estimated_total: Money
     invoices_to_review: int
     unallocated_costs: int
+    #: Of `unallocated_costs`, those an exchange rate would place.
+    costs_awaiting_rate: int = 0
     containers_without_cost: int
     #: Of those, the ones whose charges are entered but held, and the orders whose missing rate holds them.
     containers_held: int = 0
     held_orders: list[str] = Field(default_factory=list)
+    #: Of the held ones, those an exchange rate would release (`held_orders`); the others wait for a weight or
+    #: a volume.
+    containers_awaiting_rate: int = 0
     orders_without_fx_rate: list[PeriodOrder] = Field(default_factory=list)
 
 
@@ -1977,6 +1991,9 @@ class SkuSummary(BaseModel):
     #: the orders whose missing exchange rate holds them, by number: never "no charge" on a screen.
     containers_held: int = 0
     held_orders: list[str] = Field(default_factory=list)
+    #: Of the held ones, those an exchange rate would release (`held_orders`); the others wait for a weight or
+    #: a volume.
+    containers_awaiting_rate: int = 0
     #: The quantity and unit purchase price of the goods `unit_landed` is over: those whose container
     #: carries a charge. `quantity` and `unit_fob` are over every line.
     charged_quantity: Qty = Decimal(0)
@@ -2295,6 +2312,9 @@ class ReportBucket(BaseModel):
     #: the orders whose missing exchange rate holds them, by number: never "no charge" on a screen.
     containers_held: int = 0
     held_orders: list[str] = Field(default_factory=list)
+    #: Of the held ones, those an exchange rate would release (`held_orders`); the others wait for a weight or
+    #: a volume.
+    containers_awaiting_rate: int = 0
     #: The lines whose container carries a charge, and their quantity: what `landed` and
     #: `charged_fob` are over. A row reads its columns on this basis while some of its lines are left out.
     charged_lines: int = 0

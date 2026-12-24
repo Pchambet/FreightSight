@@ -136,6 +136,7 @@ def _bucket(bucket: reporting.Bucket) -> schemas.ReportBucket:
         containers_without_charge=bucket.containers_without_charge,
         containers_held=bucket.containers_held,
         held_orders=sorted(bucket.held_orders),
+        containers_awaiting_rate=len(bucket.awaiting_rate),
         charged_lines=bucket.charged_lines,
         charged_quantity=bucket.charged_quantity,
         uncharged_fob=bucket.uncharged_fob,

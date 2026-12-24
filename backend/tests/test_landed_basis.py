@@ -266,6 +266,23 @@ def test_an_order_over_a_bare_container_adds_up_its_landed_cost_over_the_charged
     assert bare["containers_without_charge"] == 1 and bare["fob_missing"] is None
 
 
+def test_the_lists_of_boxes_and_orders_carry_the_reports_figures(
+    client: TestClient, boxes: dict[str, Any]
+) -> None:
+    """The box's charges counted its 50 € of import VAT, which its own page leaves out; an order's say
+    what its goods were charged, over the charged box alone, and nothing while none is on them."""
+    rows = {c["id"]: c for c in client.get("/api/v1/containers").json()}
+    box = ("allocated_base", "estimated_base")
+    assert [rows[boxes["charged"]][k] for k in box] == ["400.00", "100.00"]
+    assert [rows[boxes["bare"]][k] for k in box] == ["0.00", "0.00"]
+
+    orders = {o["po_number"]: o for o in client.get("/api/v1/purchase-orders", params={"fees": True}).json()}
+    order = ("order_date", "fees_base", "fees_estimated", "coefficient")
+    assert [orders["PO-1"][k] for k in order] == ["2026-09-01", "400.00", "100.00", "1.4000"]
+    assert [orders["PO-2"][k] for k in order] == ["2026-09-01", None, None, None]
+    assert client.get("/api/v1/purchase-orders").json()[0]["fees_base"] is None  # not asked for
+
+
 def test_the_month_reads_the_overview_s_landed_cost_and_coefficient_open_or_closed(
     client: TestClient, db: Session, boxes: dict[str, Any]
 ) -> None:

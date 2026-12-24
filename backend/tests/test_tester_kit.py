@@ -159,9 +159,9 @@ def test_the_tester_s_kit_shows_every_figure_its_guide_promises(
         "PAR-300-BEI": "45.0436",
         "LAM-SOL-4": "7.7048",
     }
-    by_volume = {"OCEAN_FREIGHT": "BY_VOLUME", "THC": "BY_VOLUME", "DRAYAGE": "BY_VOLUME"}
+    by_volume = dict.fromkeys(("OCEAN_FREIGHT", "THC", "DRAYAGE", "CUSTOMS_BROKERAGE"), "BY_VOLUME")
     preview = client.post("/api/v1/landed-costs/preview", json=h1 | {"method_overrides": by_volume}).json()
-    assert unit_costs(preview) == {"PAR-300-BEI": "46.1299", "LAM-SOL-4": "7.2703"}
+    assert unit_costs(preview) == {"PAR-300-BEI": "46.1661", "LAM-SOL-4": "7.2559"}
 
     # Act 5 — the audit of the quarter the ledger covers, with the coefficient the company applies.
     first = min(day(r["Date du coût"]) for r in rows("4-frais-trimestre.csv"))

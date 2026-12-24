@@ -51,6 +51,7 @@ def _serialize(r: rpt.Report) -> schemas.LandedCostReport:
         containers_without_charge=r.containers_without_charge,
         containers_held=r.containers_held,
         held_orders=r.held_orders,
+        containers_awaiting_rate=r.containers_awaiting_rate,
     )
 
 

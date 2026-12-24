@@ -145,6 +145,8 @@ class Report:
     #: missing rate holds them (`held_containers`).
     containers_held: int = 0
     held_orders: list[str] = field(default_factory=list)
+    #: Of the held ones, those an exchange rate would release.
+    containers_awaiting_rate: int = 0
     #: The invoiced part of `unallocated`, import VAT excluded: invoiced all the same, so the strip
     #: that says what was invoiced counts it, as not placed.
     unallocated_actual: Decimal = ZERO
@@ -333,6 +335,7 @@ def _report(comp: Computation, base_currency: str, load_filter: set[UUID], cost_
         containers_without_charge=len({ln.container_id for ln in lines if ln.without_charge}),
         containers_held=len({ln.container_id for ln in lines if ln.charges_held}),
         held_orders=held_orders(held, {ln.container_id for ln in lines}),
+        containers_awaiting_rate=sum(bool(held.get(box)) for box in {ln.container_id for ln in lines}),
         unallocated_actual=q2(unallocated_actual),
     )
 

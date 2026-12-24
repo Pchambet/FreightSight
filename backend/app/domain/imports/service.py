@@ -58,10 +58,6 @@ CREATED_TABLES: tuple[type, ...] = (
     ContainerLoad,
 )
 
-#: How many of a file's columns another kind has to read before the file is said to read like it: a
-#: price list needs one column only, and one column in common is not a likeness.
-READS_LIKE_MIN = 3
-
 #: Columns whose commas have to be read as a number, and whose convention is therefore inferred
 #: over the whole file before the first row is parsed.
 NUMERIC_FIELDS = (
@@ -222,13 +218,76 @@ def _refuse_ledger_twice(t: TenantSession, sha256: str, kind: ImportKind) -> Non
         )
 
 
-def create_job(t: TenantSession, kind: ImportKind, content: bytes, filename: str | None) -> ImportJob:
+#: What only a price list states of an article: a weight or a quantity is on a packing list too.
+PRICE_LIST_ONLY = ("hs_code", "duty_rate", "sale_price")
+
+
+def _needs(kind: ImportKind) -> list[tuple[str, ...]]:
+    """What a file of this kind cannot do without, each as the fields of which one is enough."""
+    return [(field,) for field in REQUIRED[kind]] + list(REQUIRED_ONE_OF.get(kind, ()))
+
+
+def recognise(columns: list[str]) -> ImportKind:
+    """The kind of file these columns are: the one that reads the most of them.
+
+    Only among the kinds that have what they need, plus one that lacks a single need out of several — an
+    orders export whose price column has an unknown name is not a price list because it carries a
+    reference. When there is none, the nearest; a file no kind reads at all opens as an orders file.
+    Orders before the others when it is a draw.
+
+    Two kinds write over what is already there, and are not taken on a likeness. The old format, one row
+    an order, puts an order's total on its first line: only a person picks it. A price list gives every
+    later order its weights: a list of goods with a container, or with quantities and nothing only a
+    price list states, is not one."""
+    orders = ImportKind.PURCHASE_ORDERS
+    mapped = {k: suggest_mapping(k, columns) for k in MAIN_KINDS}
+    packed = mapped[ImportKind.CONTAINERS].get("container_number")
+    counted = mapped[orders].get("quantity")
+    priced = any(mapped[ImportKind.PRODUCTS].get(f) for f in PRICE_LIST_ONLY)
+    if packed or (counted and not priced):
+        del mapped[ImportKind.PRODUCTS]
+    read: dict[ImportKind, tuple[int, bool, int]] = {}
+    likely: list[ImportKind] = []
+    for kind in (orders, *(k for k in mapped if k is not orders)):
+        needs = _needs(kind)
+        met = sum(any(mapped[kind].get(f) for f in need) for need in needs)
+        read[kind] = (len(mapped[kind]), met == len(needs), met)
+        if met == len(needs) or met >= 2:
+            likely.append(kind)
+    best = max(likely or read, key=lambda kind: read[kind])
+    # An orders export that also carries tracking columns is an orders file: read as tracking, its
+    # quantities and prices would be left out.
+    if best is ImportKind.CONTAINERS and read[orders][1]:
+        return orders
+    return best
+
+
+def _kind_of(t: TenantSession, columns: list[str]) -> ImportKind:
+    """The kind of a file nobody named: that of the last one with these very columns that went in and
+    was not taken back — a person looked at it — else what its columns say."""
+    settled = t.db.scalar(
+        select(ImportJob.kind)
+        .where(
+            ImportJob.org_id == t.org_id,
+            ImportJob.columns == columns,
+            ImportJob.status == ImportStatus.DONE,
+            ImportJob.undone_at.is_(None),
+        )
+        .order_by(ImportJob.committed_at.desc())
+        .limit(1)
+    )
+    return settled or recognise(columns)
+
+
+def create_job(t: TenantSession, kind: ImportKind | None, content: bytes, filename: str | None) -> ImportJob:
+    """A file as it was dropped, read but not imported. `kind` None: the file says what it is."""
     try:
         table = parse_table(content, filename)
     except ImportError_ as e:
         refused = Unprocessable(e.message, code=e.code)
         refused.extra.update(e.params)  # the cap a refusal names, for the sentence
         raise refused from e
+    kind = kind or _kind_of(t, table.columns)
     mapping = _first_mapping(t, kind, table.columns)
     sha256 = hashlib.sha256(content).hexdigest()
     _refuse_ledger_twice(t, sha256, kind)
@@ -247,40 +306,6 @@ def create_job(t: TenantSession, kind: ImportKind, content: bytes, filename: str
     t.add(job)
     t.db.flush()
     return job
-
-
-def _complete(kind: ImportKind, mapping: dict[str, str]) -> bool:
-    """Every field the kind cannot do without has a column."""
-    return all(mapping.get(f) for f in REQUIRED[kind]) and all(
-        any(mapping.get(f) for f in group) for group in REQUIRED_ONE_OF.get(kind, ())
-    )
-
-
-def reads_like(job: ImportJob) -> ImportKind | None:
-    """The kind a file not yet imported reads better as than the one it was dropped as, if any: a
-    price list dropped as orders has none of the columns an order needs and every column of a price
-    list.
-
-    Another kind is better when its headers alone give it everything it requires and at least
-    `READS_LIKE_MIN` columns, and then: as many columns as the kind it was dropped as, when that one
-    lacks a column it requires; twice as many, when that one has all it requires — an orders export
-    that also carries tracking columns is an orders file. The kind it was dropped as is judged on the
-    better of its mapping and its headers: a preview refused with no mapping says nothing about the file."""
-    if job.status is ImportStatus.DONE:
-        return None
-    columns = list(job.columns)
-    said = {field: column for field, column in job.mapping.items() if column}
-    own = suggest_mapping(job.kind, columns)
-    read = max(len(said), len(own))
-    needed = read if not (_complete(job.kind, said) or _complete(job.kind, own)) else 2 * read
-    best, most = None, max(needed, READS_LIKE_MIN) - 1
-    for kind in MAIN_KINDS:
-        if kind is job.kind:
-            continue
-        mapping = suggest_mapping(kind, columns)
-        if _complete(kind, mapping) and len(mapping) > most:
-            best, most = kind, len(mapping)
-    return best
 
 
 def rekind(t: TenantSession, job: ImportJob, kind: ImportKind) -> None:

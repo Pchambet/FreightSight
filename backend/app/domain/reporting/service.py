@@ -73,6 +73,8 @@ class Bucket:
     #: (`held_containers`): never to be told as containers "with no charge".
     held: set[UUID] = field(default_factory=set)
     held_orders: set[str] = field(default_factory=set)
+    #: Of the held ones, those an exchange rate would release: the others wait for a weight, a volume.
+    awaiting_rate: set[UUID] = field(default_factory=set)
     #: The known value of the goods those containers carry, and how many of their lines have none: what
     #: a figure over the charged containers leaves out, given even while part of it is unknown.
     uncharged_fob: Decimal = ZERO
@@ -129,6 +131,8 @@ class Bucket:
             if held is not None:
                 self.held.add(box)
                 self.held_orders.update(held)
+                if held:
+                    self.awaiting_rate.add(box)
             return
         self.charged_lines += 1
         self.charged_quantity += load.quantity
@@ -337,6 +341,12 @@ def _bucket_key(group_by: str, row: object, container: Container, landed_on: dat
             return (f"{landed_on:%Y-%m}", f"{landed_on:%Y-%m}")
         case "cost_type":
             return ("all", "all")  # regrouped afterwards, from the totals
+        # The lists of orders and of containers, whose rows carry the same figures as the reports.
+        case "purchase_order":
+            order = row.po_line.purchase_order  # type: ignore[attr-defined]
+            return (str(order.id), order.po_number)
+        case "container":
+            return (str(container.id), container.container_number)
     raise ValueError(f"unknown group_by {group_by!r}")
 
 

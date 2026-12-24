@@ -28,6 +28,7 @@ from app.domain.models import (
     Shipment,
 )
 from app.domain.periods import service as periods
+from app.domain.reporting.service import landed_cost_report
 
 router = APIRouter(prefix="/containers", tags=["containers"])
 
@@ -83,11 +84,7 @@ def list_containers(
         stmt = stmt.where(Container.dnd_risk == dnd_risk)
     containers = list(t.db.scalars(stmt.order_by(Container.container_number)))
     comp = compute(t.db, t.org)
-    allocated: dict[UUID, Decimal] = {}
-    for a in comp.result.allocations:
-        ld = comp.load_rows.get(a.load_id)
-        if ld is not None:
-            allocated[ld.container_id] = allocated.get(ld.container_id, Decimal(0)) + a.amount_base
+    charged = {b.key: b for b in landed_cost_report(comp, t.org, group_by="container").buckets}
     cost_types: dict[UUID, set[str]] = {}
     for cst in comp.cost_rows.values():
         if cst.container_id:
@@ -109,7 +106,8 @@ def list_containers(
         s.fob_base = None if fob is None else q2(fob)
         s.fob_missing_lines = values.count(None)
         s.fob_missing = missing_code(s.fob_missing_lines)
-        s.allocated_base = q2(allocated.get(c.id, Decimal(0)))
+        if (bucket := charged.get(str(c.id))) is not None:
+            s.allocated_base, s.estimated_base = bucket.allocated, bucket.estimated
         s.cost_types_present = [CostType(v) for v in sorted(cost_types.get(c.id, set()))]
         out.append(s)
     return out

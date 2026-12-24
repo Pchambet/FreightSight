@@ -13,10 +13,11 @@ from app.core.errors import Conflict, Unprocessable
 from app.core.money import q2
 from app.core.tenancy import TenantDep, TenantSession
 from app.domain.audit.service import record
-from app.domain.costing.service import recompute_org
+from app.domain.costing.service import compute, recompute_org
 from app.domain.fx.orders import PURCHASE_ORDER_UPDATED, TYPED, header, rate_unconfirmed
 from app.domain.models import Container, ContainerLoad, PurchaseOrder, PurchaseOrderLine, Supplier
 from app.domain.products import service as products
+from app.domain.reporting.service import landed_cost_report
 
 router = APIRouter(prefix="/purchase-orders", tags=["purchase-orders"])
 
@@ -61,8 +62,10 @@ def _resolve_po_fx(t: TenantSession, fx: FxDep, po: PurchaseOrder, manual: Decim
 
 @router.get("", response_model=list[schemas.PurchaseOrderSummary])
 def list_purchase_orders(
-    t: TenantDep, q: str | None = None, supplier_id: UUID | None = None
+    t: TenantDep, q: str | None = None, supplier_id: UUID | None = None, fees: bool = False
 ) -> list[schemas.PurchaseOrderSummary]:
+    """The orders, by number. `fees` adds what each one's goods were charged: it runs the engine over
+    the whole company, which a list to pick an order from has no use for."""
     stmt = t.q(PurchaseOrder).options(selectinload(PurchaseOrder.lines), selectinload(PurchaseOrder.supplier))
     if q:
         stmt = stmt.where(PurchaseOrder.po_number.ilike(f"%{q}%"))
@@ -80,8 +83,16 @@ def list_purchase_orders(
     containers_by_line: dict[UUID, set[str]] = {}
     for line_id, number in rows:
         containers_by_line.setdefault(line_id, set()).add(number)
+    charged = (
+        {b.key: b for b in landed_cost_report(compute(t.db, t.org), t.org, group_by="purchase_order").buckets}
+        if fees
+        else {}
+    )
     out = []
     for po in pos:
+        bucket = charged.get(str(po.id))
+        if bucket is not None and not bucket.charged_lines:
+            bucket = None
         numbers: set[str] = set()
         for ln in po.lines:
             numbers |= containers_by_line.get(ln.id, set())
@@ -96,6 +107,10 @@ def list_purchase_orders(
                 if po.fx_rate is None
                 else q2(sum((ln.quantity * ln.unit_price * po.fx_rate for ln in po.lines), Decimal(0))),
                 container_numbers=sorted(numbers),
+                order_date=po.order_date,
+                fees_base=bucket.allocated if bucket else None,
+                fees_estimated=bucket.estimated if bucket else None,
+                coefficient=bucket.coefficient if bucket else None,
             )
         )
     return out

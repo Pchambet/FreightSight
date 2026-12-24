@@ -121,6 +121,7 @@ class SkuSummary:
     containers_without_charge: int = 0
     containers_held: int = 0
     held_orders: list[str] = field(default_factory=list)
+    containers_awaiting_rate: int = 0
     #: The unit purchase price of the goods `unit_landed` is over: those whose container carries a
     #: charge. `unit_fob` is over every line, `charged_quantity` says how many units this one counts.
     unit_charged_fob: Decimal | None = None
@@ -291,6 +292,7 @@ def _summarise(summary: SkuSummary, product: Product | None, org: Organization) 
     summary.arrivals = len({p.container_id for p in summary.points})
     summary.containers_without_charge = len({p.container_id for p in summary.points if p.without_charge})
     summary.containers_held = len({p.container_id for p in summary.points if p.charges_held})
+    summary.containers_awaiting_rate = len({p.container_id for p in summary.points if p.held_orders})
     summary.held_orders = sorted({order for p in summary.points for order in p.held_orders})
 
     grouped: dict[UUID, list[SkuArrival]] = defaultdict(list)

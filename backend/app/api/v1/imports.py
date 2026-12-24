@@ -36,7 +36,6 @@ def _responses(t: TenantSession, jobs: list[ImportJob]) -> list[schemas.ImportJo
             update={
                 "source": "erp_sync" if job.id in synced else "upload",
                 "can_undo": undo.undoable(job, synced=job.id in synced),
-                "reads_like": service.reads_like(job),
                 "preview_key": service.preview_key(job) if job.kind in BOUND else None,
             }
         )
@@ -77,10 +76,13 @@ def import_kinds(_: TenantDep) -> list[schemas.ImportKindInfo]:
 def create_import(
     t: TenantDep,
     _: WriterDep,
-    kind: Annotated[ImportKind, Form()] = ImportKind.PURCHASE_ORDERS,
+    kind: Annotated[ImportKind | None, Form()] = None,
     file: UploadFile = File(...),
 ) -> schemas.ImportJobResponse:
     """Upload a CSV/XLSX. Returns detected columns and a suggested (or remembered) mapping.
+
+    Without a `kind`, the file is read as the kind its columns say it is; POST /imports/{id}/kind reads
+    it as another.
 
     Nothing is written yet. A plain `def`, so the parsing runs in the thread pool: as `async def` it
     held the only event loop for the seconds a large file takes, and every tenant waited. The body is
@@ -205,7 +207,7 @@ def _counted(job: ImportJob) -> dict[str, object]:
 def read_as_kind(
     import_id: UUID, payload: schemas.ImportKindRequest, t: TenantDep, _: WriterDep
 ) -> schemas.ImportJobResponse:
-    """Read a file not imported yet as another kind — the price list dropped as orders. Its columns
+    """Read a file not imported yet as another kind than the one it was taken for. Its columns
     are mapped afresh and any preview it held is gone; nothing had been written."""
     job = _locked(t, import_id)
     service.rekind(t, job, payload.kind)

@@ -141,9 +141,13 @@ class Readiness:
     invoices_to_review: int
     unallocated_costs: int
     containers_without_cost: int
-    #: Of those, the ones whose charges are entered but held, and the orders holding them.
+    #: Of `unallocated_costs`, those an exchange rate would place.
+    costs_awaiting_rate: int = 0
+    #: Of `containers_without_cost`, the ones whose charges are entered but held, the orders holding them,
+    #: and how many an exchange rate would release.
     containers_held: int = 0
     held_orders: list[str] = field(default_factory=list)
+    containers_awaiting_rate: int = 0
     orders_without_fx_rate: list[OrderRef] = field(default_factory=list)
 
 
@@ -455,9 +459,11 @@ def _readiness(db: Session, comp: Computation, org: Organization, live: list[Liv
         estimated_total=q2(sum((box.estimated for box in estimated.values()), ZERO)),
         invoices_to_review=len(list(to_review)),
         unallocated_costs=len(comp.result.unallocated),
+        costs_awaiting_rate=sum(item.code == "MISSING_FX_RATE" for item in comp.result.unallocated),
         containers_without_cost=len(in_month - costed),
         containers_held=len(in_month & held.keys()),
         held_orders=held_orders(held, in_month),
+        containers_awaiting_rate=sum(bool(held.get(box)) for box in in_month),
         orders_without_fx_rate=orders_without_fx_rate(comp, live),
     )
 

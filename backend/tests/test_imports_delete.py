@@ -1,7 +1,7 @@
 """Taking any file back: what it created goes, what stands on it holds it, and the same file loads again.
 
-A person drops the wrong price list, the wrong orders, the wrong tracking sheet — or drops the right
-file on the wrong step. Each has a way back: a file not imported yet is discarded or read as the kind
+A person drops the wrong price list, the wrong orders, the wrong tracking sheet — or a file is read as
+another kind than its own. Each has a way back: a file not imported yet is discarded or read as the kind
 it is, and an imported one is taken back with exactly the rows it created. The tester's kit is the
 long case: its four files taken back one by one leave the organization as empty as it started."""
 
@@ -278,30 +278,15 @@ def test_an_invoice_being_reviewed_lets_go_of_a_container_taken_back(
     assert {line["target_id"] for line in lines} == {second}
 
 
-@pytest.mark.parametrize("file_kind", list(FILES))
-@pytest.mark.parametrize("dropped_as", list(FILES))
-def test_a_file_dropped_on_the_wrong_step_says_which_one_it_is(
-    client: TestClient, file_kind: str, dropped_as: str
-) -> None:
-    job = dropped(client, dropped_as, FILES[file_kind])
-    assert job["reads_like"] == (None if dropped_as == file_kind else file_kind)
-
-
 def test_a_price_list_dropped_as_orders_is_read_as_a_price_list(client: TestClient) -> None:
     job = dropped(client, "PURCHASE_ORDERS", FILES["PRODUCTS"])
-    assert job["reads_like"] == "PRODUCTS"
     # Previewed as orders it has nothing to say; that preview does not survive the change of kind.
     assert client.post(f"/api/v1/imports/{job['id']}/validate", json={"mapping": {}}).status_code == 422
 
     read = client.post(f"/api/v1/imports/{job['id']}/kind", json={"kind": "PRODUCTS"})
     assert read.status_code == 200, read.text
     again = read.json()
-    assert (again["kind"], again["status"], again["reads_like"], again["error_count"]) == (
-        "PRODUCTS",
-        "PARSED",
-        None,
-        0,
-    )
+    assert (again["kind"], again["status"], again["error_count"]) == ("PRODUCTS", "PARSED", 0)
     assert again["mapping"]["sku"] == "Référence" and len(again["mapping"]) == 8
     previewed = client.post(f"/api/v1/imports/{job['id']}/validate", json={"mapping": again["mapping"]})
     assert previewed.status_code == 200, previewed.text
@@ -317,7 +302,6 @@ def test_a_file_already_imported_keeps_its_kind_and_a_ledger_is_not_read_twice(c
     imported(client, "CONTAINERS")
     imported(client, "COSTS")
     stray = dropped(client, "CONTAINERS", FILES["COSTS"])
-    assert stray["reads_like"] == "COSTS"
     twice = client.post(f"/api/v1/imports/{stray['id']}/kind", json={"kind": "COSTS"})
     assert (twice.status_code, twice.json()["code"]) == (409, "FILE_ALREADY_IMPORTED")
 
@@ -505,30 +489,3 @@ def test_a_file_of_tens_of_thousands_of_rows_is_taken_back_in_one_statement(
     db.commit()
 
     assert taken_back(client, job)["lines_deleted"] == 14
-
-
-# ---------------------------------------------------------------------------- what a file reads like
-
-
-def reads_like(client: TestClient, kind: str, *lines: str) -> Any:
-    return dropped(client, kind, "export.csv", text(*lines))["reads_like"]
-
-
-def test_an_orders_export_that_carries_tracking_columns_is_an_orders_file(client: TestClient) -> None:
-    header = "N° commande;Référence;Quantité;Prix unitaire;N° conteneur;N° B/L;Port de chargement;ETD;ETA"
-    row = "PO-A;TYRE;100;10,00;MSCU4821990;MEDU1234567;Ningbo;03/06/2026;07/07/2026"
-    assert reads_like(client, "PURCHASE_ORDERS", header, row) is None
-
-
-def test_a_preview_refused_with_no_mapping_says_nothing_about_the_file(client: TestClient) -> None:
-    job = dropped(client, "PURCHASE_ORDERS")
-    assert client.post(f"/api/v1/imports/{job['id']}/validate", json={"mapping": {}}).status_code == 422
-    assert client.get(f"/api/v1/imports/{job['id']}").json()["reads_like"] is None
-
-
-def test_a_price_list_without_prices_dropped_as_orders_is_still_a_price_list(client: TestClient) -> None:
-    header = "Référence;Désignation;Code SH;Taux de droits;Poids unitaire (kg)"
-    assert reads_like(client, "PURCHASE_ORDERS", header, "TYRE;Pneu;40111000;4,5;9,5") == "PRODUCTS"
-    # One column in common is not a likeness: a ledger with a « Référence » column is no price list.
-    ledger = "Date;Référence;Libellé;Débit"
-    assert reads_like(client, "COSTS", ledger, "10/07/2026;F-1;Fret maritime;3 480,00") is None

@@ -220,3 +220,24 @@ def test_the_landed_cost_file_keeps_each_holding_order_apart(client: TestClient,
     res = client.get("/api/v1/exports/landed-costs.csv", params={"locale": "en"})
     rows = [row for row in csv.DictReader(io.StringIO(res.text.lstrip("﻿"))) if row["row_type"] == "LINE"]
     assert {r["held_orders"] for r in rows} == {"PO 77, PO 78"}
+
+
+def test_a_container_that_waits_for_a_weight_is_not_said_to_wait_for_a_rate(
+    client: TestClient, held: dict[str, Any]
+) -> None:
+    """A screen that names the order with no rate says nothing else of the boxes that rate releases. One
+    whose freight is spread by weight, with no weight entered, has to be told apart from them."""
+    box = landed_box(client, "TGHU9900112", [(order(client, "PO-KG", "EUR", "BENCH", "4"), "4")])
+    freight = charge(box, "OCEAN_FREIGHT", "90.00") | {"allocation_method": "BY_WEIGHT"}
+    assert client.post("/api/v1/costs", json=freight).status_code == 201
+
+    analysis = client.get("/api/v1/reports/landed-cost", params={"group_by": "supplier"}).json()
+    ready = client.get(f"/api/v1/periods/{PERIOD}").json()["readiness"]
+    for said in (analysis["totals"], ready):
+        assert (said["containers_held"], said["containers_awaiting_rate"]) == (2, 1)
+    assert (ready["unallocated_costs"], ready["costs_awaiting_rate"]) == (3, 2)
+    skus = {s["sku"]: s for s in client.get("/api/v1/reports/skus").json()["skus"]}
+    assert (skus["BENCH"]["containers_held"], skus["BENCH"]["containers_awaiting_rate"]) == (1, 0)
+    assert skus["TAB"]["containers_awaiting_rate"] == 1
+    page = client.get(f"/api/v1/landed-costs/containers/{box}").json()
+    assert (page["containers_held"], page["containers_awaiting_rate"]) == (1, 0)
