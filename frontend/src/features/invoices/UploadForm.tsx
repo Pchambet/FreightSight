@@ -4,9 +4,9 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { FileUp, Loader2, X } from "lucide-react";
+import { FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { btnPrimary, btnSecondary, label } from "@/components/layout/AppShell";
+import { btnSecondary, label } from "@/components/layout/AppShell";
 import { uploadInvoice } from "@/features/actions";
 import { MAX_UPLOAD_BYTES, fileSize, isTooLarge } from "@/lib/uploads";
 
@@ -47,25 +47,24 @@ export default function UploadForm() {
   const [over, setOver] = useState(false);
   const running = run !== null;
 
+  // Choosing the files is sending them: nothing enters the costs before a review, so there is nothing
+  // a second button would protect. Each choice starts a new list, which holds what became of its files.
   const add = (files: FileList | null) => {
     if (!files?.length || running) return;
-    setItems((prev) => {
-      // After a finished batch, a new choice starts a new list: the table below holds what was sent.
-      const kept = prev.some((i) => sent(i.status)) ? [] : prev;
-      const seen = new Set(kept.map((i) => i.key));
-      const fresh = [...files]
-        .filter((f) => !seen.has(keyOf(f)))
-        .map((f): Item => ({ key: keyOf(f), file: f, status: !readable(f) ? "badType" : isTooLarge(f) ? "tooLarge" : "ready" }));
-      return [...kept, ...fresh];
-    });
+    const seen = new Set<string>();
+    const chosen = [...files]
+      .filter((f) => !seen.has(keyOf(f)) && seen.add(keyOf(f)))
+      .map((f): Item => ({ key: keyOf(f), file: f, status: !readable(f) ? "badType" : isTooLarge(f) ? "tooLarge" : "ready" }));
+    setItems(chosen);
     if (inputRef.current) inputRef.current.value = "";
+    void send(chosen);
   };
 
   const update = (key: string, patch: Partial<Item>) => setItems((prev) => prev.map((i) => (i.key === key ? { ...i, ...patch } : i)));
 
-  const send = async () => {
-    const queue = items.filter((i) => i.status === "ready");
-    if (!queue.length || running) return;
+  const send = async (chosen: Item[]) => {
+    const queue = chosen.filter((i) => i.status === "ready");
+    if (!queue.length) return;
     setRun({ done: 0, total: queue.length });
     const outcomes: Partial<Item>[] = [];
     for (const [n, item] of queue.entries()) {
@@ -87,7 +86,7 @@ export default function UploadForm() {
     }
     setRun(null);
     const only = outcomes[0];
-    if (items.length === 1 && only?.invoiceId) {
+    if (chosen.length === 1 && only?.invoiceId) {
       if (only.status === "duplicate") toast.info(t("duplicateOpened"));
       else toast.success(t("done"));
       router.push(`/invoices/${only.invoiceId}`);
@@ -97,7 +96,6 @@ export default function UploadForm() {
   };
 
   const count = (s: Status) => items.filter((i) => i.status === s).length;
-  const ready = count("ready");
   const firstCreated = items.find((i) => i.status === "created")?.invoiceId;
   const finished = !running && items.some((i) => sent(i.status));
 
@@ -162,16 +160,6 @@ export default function UploadForm() {
                   {t("open")}<span className="sr-only"> {i.file.name}</span>
                 </Link>
               ) : null}
-              {!running && !sent(i.status) && i.status !== "sending" ? (
-                <button
-                  type="button"
-                  aria-label={t("remove", { name: i.file.name })}
-                  onClick={() => setItems((prev) => prev.filter((x) => x.key !== i.key))}
-                  className="-m-1 p-1 rounded text-slate-500 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                >
-                  <X className="w-4 h-4" aria-hidden />
-                </button>
-              ) : null}
             </li>
           ))}
         </ul>
@@ -179,10 +167,6 @@ export default function UploadForm() {
       {count("tooLarge") ? <p className="text-sm text-slate-600">{tu("tooLargeInvoice")}</p> : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={send} disabled={!ready || running} className={btnPrimary}>
-          {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden /> : null}
-          {running ? t("uploading") : t("submitMany", { count: ready })}
-        </button>
         {finished && firstCreated && items.length > 1 ? (
           <Link href={`/invoices/${firstCreated}`} className={btnSecondary}>{t("reviewFirst")}</Link>
         ) : null}

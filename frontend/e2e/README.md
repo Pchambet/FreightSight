@@ -6,17 +6,20 @@ Playwright's `webServer` and drives Chromium against it. Run `npm run build` fir
 
 ## What is covered
 
-The **public** pages only, without a Clerk session and without the API running:
+The **public** pages only, without a Clerk session and without the API running. `stub-api.mjs` stands in for the
+two routes `/essayer` calls, with answers recorded from the engine and held to it by `backend/tests/test_arrivals.py`:
 
 - the landing page, `/securite` and the `/design-partner` one-pager render, with a booking link;
 - the public demo (`/demo`) reveals, advances and goes back from its one button, the keyboard and the address,
   and its audit document (`/demo/audit`) renders;
+- the trial (`/essayer`) shows its example's margin, reads an invoice and a block pasted from a spreadsheet, says a
+  scan is one, and hands the calculation over to the sign-up; `arrival.spec.ts` also covers how typed figures are read;
 - the home page's calculator gives the coefficients the engine gives for the demo's containers;
 - the demurrage calculator (`/surestaries`) computes, and reads its state from the query string, old links included;
 - `/sign-in` renders and `/containers` redirects an anonymous visitor to it;
 - `robots.txt` keeps the application out of search engines;
 - a shared report link (`/r/<token>`) that does not exist is a real 404, `noindex`, with no sign-in redirect;
-- the public pages (`/`, `/demo`, `/surestaries`, `/securite`, `/design-partner`, `/r/…`), their Open Graph images, `robots.txt` and `sitemap.xml` are served without the Clerk middleware, so a crawler that keeps no cookies is never sent to Clerk's handshake.
+- the public pages (`/`, `/demo`, `/essayer`, `/surestaries`, `/securite`, `/design-partner`, `/r/…`), their Open Graph images, `robots.txt` and `sitemap.xml` are served without the Clerk middleware, so a crawler that keeps no cookies is never sent to Clerk's handshake.
 - every page sends a nonce-based Content-Security-Policy with a new nonce per request, Next's and Clerk's
   script tags carry it, and loading the public pages, `/sign-in`, `/sign-up`, a 404 and `/r/…` reports no
   violation (`content-security-policy.spec.ts`). Offline, Clerk's own script and Cloudflare Turnstile never

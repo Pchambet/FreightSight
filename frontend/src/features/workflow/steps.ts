@@ -221,14 +221,8 @@ export function invoiceDetailStep(
 ): WorkflowStep | null {
   const toNext = next ? { href: `/invoices/${next.id}`, labelKey: "invoiceDetail.nextReview" } : null;
   const skip = next ? [{ href: `/invoices/${next.id}`, labelKey: "invoiceDetail.skip" }] : [];
-  if (status === "NEEDS_REVIEW") {
-    return {
-      descriptionKey: "invoiceDetail.review",
-      primary: { href: "#lignes", labelKey: "invoiceDetail.reviewAction" },
-      secondary: [...skip, { href: "/invoices", labelKey: "invoiceDetail.backList" }],
-      variant: "warning",
-    };
-  }
+  // The lines to review are on this very screen, with their button: a card pointing at them says nothing.
+  if (status === "NEEDS_REVIEW") return null;
   const unitCosts = containers.map((c) => ({ href: `/container/${c.id}#couts-unitaires`, labelKey: "invoiceDetail.seeUnitCosts", labelParams: { container: c.number } }));
   if (status === "CONFIRMED" && toNext && next) {
     return {

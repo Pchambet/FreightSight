@@ -12,7 +12,7 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
  * /opengraph-image files were all redirected to sign-in before, which also broke sitemap indexing and
  * social previews.
  */
-const PUBLIC = [/^\/$/, /^\/robots\.txt$/, /^\/securite$/, /^\/design-partner$/, /^\/demo(\/audit)?$/, /^\/surestaries$/, /^\/confidentialite$/, /^\/mentions-legales$/, /^\/cgv$/, /^\/sign-in(\/.*)?$/, /^\/sign-up(\/.*)?$/, /^\/choose-organization(\/.*)?$/];
+const PUBLIC = [/^\/$/, /^\/robots\.txt$/, /^\/securite$/, /^\/design-partner$/, /^\/demo(\/audit)?$/, /^\/essayer$/, /^\/surestaries$/, /^\/confidentialite$/, /^\/mentions-legales$/, /^\/cgv$/, /^\/sign-in(\/.*)?$/, /^\/sign-up(\/.*)?$/, /^\/choose-organization(\/.*)?$/];
 
 // Every top-level segment under src/app/(app): the only URLs where an unauthenticated visitor
 // should be bounced to sign-in before Next.js even attempts a render.
@@ -43,14 +43,14 @@ const clerk = clerkMiddleware(async (auth, req) => {
  * Paths the Clerk middleware stays out of. `/r/<token>` is a document for someone who has no account
  * and no Clerk cookie, so a development instance must not bounce that visitor through its handshake
  * before showing the page. The public marketing and legal pages (the root, /securite,
- * /design-partner, /demo, /surestaries, /confidentialite, /mentions-legales, /cgv) stay out too, and so do the Open Graph
+ * /design-partner, /demo, /essayer, /surestaries, /confidentialite, /mentions-legales, /cgv) stay out too, and so do the Open Graph
  * and Twitter images link previews fetch (robots.txt and sitemap.xml never reach this file, see the
  * matcher). On a Clerk development instance the middleware answers any request that asks for HTML
  * without a Clerk cookie with a redirect to Clerk's handshake, and a client that keeps no cookies — a
  * search engine sends a browser's Accept — loops on it forever (measured on production, 18 Sept 2026:
  * ten 307s and no page, a 307 on robots.txt). None of these read a session.
  */
-const WITHOUT_CLERK = /^\/(?:r\/|(?:securite|design-partner|demo|demo\/audit|surestaries|confidentialite|mentions-legales|cgv)?$|[^?]*(?:opengraph|twitter)-image)/;
+const WITHOUT_CLERK = /^\/(?:r\/|(?:securite|design-partner|demo|demo\/audit|essayer|surestaries|confidentialite|mentions-legales|cgv)?$|[^?]*(?:opengraph|twitter)-image)/;
 
 // Route handlers answer with JSON and files (an invoice PDF shown in an iframe), not pages: the policy
 // is for documents that run the app's scripts.
@@ -144,7 +144,7 @@ export const config = {
   matcher: [
     // Every page, so every page gets the policy; static files and Next's own assets do not need it.
     // robots.txt, sitemap.xml and other files with an extension are left out like those.
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|txt|xml|docx?|xlsx?|zip|webmanifest)).*)",
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|pdf|ttf|woff2?|ico|csv|txt|xml|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
     "/__clerk/(.*)",
   ],

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, ArrowRight, CheckCircle2, FileSpreadsheet, FileText, FileWarning, Hourglass, PackageOpen, Plug, Receipt, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, ChevronDown, FileText, FileWarning, Hourglass, PackageOpen, Receipt } from "lucide-react";
 import { PageHeader, btnPrimary, btnSecondary } from "@/components/layout/AppShell";
 import BreakdownBar from "@/components/charts/BreakdownBar";
 import StackedColumns, { type StackedColumn } from "@/components/charts/StackedColumns";
@@ -9,14 +10,13 @@ import { COST_FAMILIES, foldFamilies, type CostFamily } from "@/components/chart
 import ApiErrorNotice from "@/components/shared/ApiErrorNotice";
 import Panel from "@/components/ui/Panel";
 import StatTile, { type Delta } from "@/components/ui/StatTile";
-import LoadSampleDataButton from "@/features/containers/LoadSampleDataButton";
+import Margins from "@/features/overview/Margins";
 import RankBars, { type RankRow } from "@/features/overview/RankBars";
-import FobMissing, { FobMissingLine } from "@/features/report/FobMissing";
-import WithoutCharge, { WithoutChargeLine, heldParams, heldRate, leftOutText } from "@/features/report/WithoutCharge";
+import FobMissing from "@/features/report/FobMissing";
+import WithoutCharge, { heldParams, heldRate, leftOutText } from "@/features/report/WithoutCharge";
 import { WINDOWS, monthLabel, monthTitle, windows, type WindowMonths } from "@/features/overview/period";
-import { skuHref } from "@/features/skus/href";
 import { api } from "@/lib/api/client";
-import { dateShort, money, pct, qty } from "@/lib/format";
+import { dateShort, money, pct } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("overview");
@@ -117,8 +117,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     .sort((x, y) => y.value - x.value)
     .slice(0, 6);
 
-  const skus = o.skus ?? [];
-
   // What needs a human today, most urgent first. Independent of the period shown.
   const atRisk = [...(o.at_risk ?? [])].sort((x, y) => (x.last_free_day ?? "9999").localeCompare(y.last_free_day ?? "9999"));
   // A held box is named with the order whose rate releases it, and the action is that rate.
@@ -139,30 +137,17 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const TODO_ICON = { review: Receipt, failed: FileWarning, estimates: Hourglass, uncosted: FileText, held: AlertTriangle, unloaded: PackageOpen };
   const hasContainers = o.current.containers + o.previous.containers + o.todo.containers_without_cost + o.todo.containers_without_loads + atRisk.length > 0;
 
+  // Nothing to show yet: a new company starts with its first arrival, not with an empty dashboard.
+  if (!hasData && !hasContainers && todo === 0 && !sp.notice && (await api.GET("/api/v1/containers")).data?.length === 0) redirect("/start");
+
   const paid = num(o.current.demurrage_paid);
   const avoided = num(o.current.demurrage_avoided);
   const variance = num(o.current.variance);
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        subtitle={t("subtitle", { from: dateShort(current.from, locale), to: dateShort(current.to, locale) })}
-        actions={
-          <nav aria-label={t("window")} className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm shadow-card">
-            {WINDOWS.map((w) => (
-              <Link
-                key={w}
-                href={`/overview?months=${w}`}
-                aria-current={w === months ? "page" : undefined}
-                className={`px-3 py-1.5 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${w === months ? "bg-slate-900 text-white font-medium" : "text-slate-600 hover:bg-slate-100"}`}
-              >
-                {t("windowMonths", { months: w })}
-              </Link>
-            ))}
-          </nav>
-        }
-      />
+      {/* On a phone the menu that holds this button is folded away. */}
+      <PageHeader title={t("title")} actions={<Link href="/start" className={`${btnPrimary} lg:hidden`}>{t("margins.first")}</Link>} />
 
       {sp.notice === "org-changed" ? (
         <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 mb-6 flex items-start gap-3 text-sm">
@@ -175,14 +160,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
 
-      <Panel
-        title={t("todo.title")}
-        right={todo === 0 ? null : <span className="rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 font-medium tabular-nums">{todo}</span>}
-        className="mb-6"
-      >
-        {todo === 0 ? (
-          <p className="flex items-center gap-2 text-sm text-slate-600"><CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden />{t("todo.none")}</p>
-        ) : (
+      <Margins />
+
+      {todo > 0 ? (
+        <Panel title={t("todo.title")} right={<span className="rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 font-medium tabular-nums">{todo}</span>} className="mb-6">
           <ul className="-my-2 divide-y divide-slate-100">
             {atRisk.map((c) => {
               const over = c.days_over ?? 0;
@@ -217,39 +198,23 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               );
             })}
           </ul>
-        )}
-      </Panel>
+        </Panel>
+      ) : null}
 
-      {!hasData && !hasContainers ? (
-        // A company's first visit: three ways in, the fastest one first.
-        <section aria-labelledby="welcome-title" className="mb-6">
-          <h2 id="welcome-title" className="text-lg font-semibold text-slate-900">{t("welcome.title")}</h2>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">{t("welcome.body")}</p>
-          <div className="mt-5 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-5 flex flex-col">
-              <Sparkles className="w-5 h-5 text-blue-700" aria-hidden />
-              <h3 className="mt-3 font-semibold text-slate-900">{t("welcome.sample.title")}</h3>
-              <p className="mt-1 text-sm text-slate-600 flex-1">{t("welcome.sample.body")}</p>
-              <div className="mt-4"><LoadSampleDataButton profile="history" primary /></div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card flex flex-col">
-              <FileSpreadsheet className="w-5 h-5 text-slate-700" aria-hidden />
-              <h3 className="mt-3 font-semibold text-slate-900">{t("welcome.start.title")}</h3>
-              <p className="mt-1 text-sm text-slate-600 flex-1">{t("welcome.start.body")}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Link href="/start" className={btnSecondary}>{t("welcome.start.action")}</Link>
-                <Link href="/imports/new" className="text-sm text-blue-700 hover:underline">{t("welcome.import.action")}</Link>
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card flex flex-col">
-              <Plug className="w-5 h-5 text-slate-700" aria-hidden />
-              <h3 className="mt-3 font-semibold text-slate-900">{t("welcome.erp.title")}</h3>
-              <p className="mt-1 text-sm text-slate-600 flex-1">{t("welcome.erp.body")}</p>
-              <div className="mt-4"><Link href="/settings#erp" className={btnSecondary}>{t("welcome.erp.action")}</Link></div>
-            </div>
-          </div>
-        </section>
-      ) : !hasData ? (
+      <details open={sp.months !== undefined} className="group">
+        <summary className="mb-4 flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-card hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
+          <ChevronDown className="w-4 h-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+          <h2 className="text-sm font-semibold text-slate-900">{t("fees.title")}</h2>
+          <span className="ml-auto text-sm tabular-nums text-slate-600">{hasData ? t("fees.summary", { fees: money(fees, currency, locale), months }) : t("fees.none", { months })}</span>
+        </summary>
+        <nav aria-label={t("window")} className="mb-4 inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm shadow-card">
+          {WINDOWS.map((w) => (
+            <Link key={w} href={`/overview?months=${w}`} scroll={false} aria-current={w === months ? "page" : undefined} className={`px-3 py-1.5 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${w === months ? "bg-slate-900 text-white font-medium" : "text-slate-600 hover:bg-slate-100"}`}>
+              {t("windowMonths", { months: w })}
+            </Link>
+          ))}
+        </nav>
+      {!hasData ? (
         <Panel className="mb-6">
           <div className="py-10 text-center max-w-md mx-auto">
             <PackageOpen className="w-8 h-8 mx-auto text-slate-400" aria-hidden />
@@ -328,57 +293,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             </Panel>
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-2 items-start">
-            <Panel title={t("suppliers.title")} subtitle={t("suppliers.subtitle")}>
-              <RankBars rows={suppliers} empty={t("suppliers.empty")} />
-            </Panel>
-
-            <Panel title={t("skus.title")} subtitle={t("skus.subtitle")} right={<Link href="/skus" className="text-blue-700 hover:underline">{t("skus.all")}</Link>}>
-              {skus.length === 0 ? (
-                <p className="text-sm text-slate-500">{t("skus.empty")}</p>
-              ) : (
-                <div className="-mx-5 -mb-5 overflow-x-auto">
-                  <table className="min-w-full text-sm">
-                    <thead>
-                      <tr className="text-xs text-slate-500 border-b border-slate-200">
-                        <th className="px-5 py-2 text-left font-medium">{t("skus.th.sku")}</th>
-                        <th className="px-3 py-2 text-right font-medium">{t("skus.th.quantity")}</th>
-                        <th className="px-3 py-2 text-right font-medium">{t("skus.th.unitFob")}</th>
-                        <th className="px-3 py-2 text-right font-medium">{t("skus.th.unitLanded")}</th>
-                        <th className="px-5 py-2 text-right font-medium">{t("skus.th.coef")}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {skus.map((s) => {
-                        // One basis per row: the quantity and purchase price of the goods the landed
-                        // cost is over, with what was left out said under the quantity.
-                        const charged = num(s.charged_quantity);
-                        const q = charged > 0 ? charged : num(s.quantity);
-                        const unitFob = charged > 0 ? s.unit_charged_fob ?? null : q > 0 && s.fob !== null ? num(s.fob) / q : null;
-                        const leftQty = charged > 0 ? num(s.quantity) - charged : 0;
-                        return (
-                          <tr key={s.sku} className="hover:bg-slate-50">
-                            <td className="px-5 py-2.5">
-                              <Link href={skuHref(s.sku)} className="font-mono text-blue-700 hover:underline">{s.sku}</Link>
-                              {num(s.estimated) > 0 ? <span className="ml-2 rounded bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 ring-1 ring-inset ring-violet-600/20">{t("skus.estimated")}</span> : null}
-                              {s.fob === null ? <FobMissingLine /> : null}
-                              <WithoutChargeLine of={s} />
-                            </td>
-                            <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">{qty(q, locale)}{leftQty > 0 ? <span className="block text-xs text-slate-500">{t("skus.leftOut", { quantity: qty(leftQty, locale) })}</span> : null}</td>
-                            <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">{unitFob === null ? "—" : money(unitFob, currency, locale)}</td>
-                            <td className="px-3 py-2.5 text-right tabular-nums font-medium text-slate-900">{money(s.unit_landed_cost, currency, locale)}</td>
-                            <td className="px-5 py-2.5 text-right tabular-nums text-slate-600">{ratioOf(s.coefficient)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </Panel>
-          </div>
+          <Panel title={t("suppliers.title")} subtitle={t("suppliers.subtitle")}>
+            <RankBars rows={suppliers} empty={t("suppliers.empty")} />
+          </Panel>
         </>
       )}
+      </details>
     </>
   );
 }

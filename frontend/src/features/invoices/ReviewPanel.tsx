@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { btnPrimary, btnSecondary, input } from "@/components/layout/AppShell";
 import ConfidenceBadge from "@/components/shared/ConfidenceBadge";
@@ -42,7 +43,8 @@ function needsRefundCost(line: InvoiceLineResponse, refundTo: string | null | un
   return !!line.refund && !!line.target_id && !!line.cost_type && !refundTo;
 }
 
-function LineRow({ invoiceId, line, targets, editable, confirmed, rejected, refundTo }: { invoiceId: string; line: InvoiceLineResponse; targets: Targets; editable: boolean; confirmed: boolean; rejected: boolean; refundTo: string | null }) {
+/** `settled`: the whole reading adds up to the invoice's total, so nothing on a line asks for a second look. */
+function LineRow({ invoiceId, line, targets, editable, confirmed, rejected, settled, refundTo }: { invoiceId: string; line: InvoiceLineResponse; targets: Targets; editable: boolean; confirmed: boolean; rejected: boolean; settled: boolean; refundTo: string | null }) {
   const t = useTranslations("invoices.line");
   const noteT = useTranslations("invoices.lineNotes");
   const typeLabel = useTranslations("domain.costType");
@@ -63,7 +65,7 @@ function LineRow({ invoiceId, line, targets, editable, confirmed, rejected, refu
   const dirty = amount !== decimalDisplay(line.amount, locale) || currency !== line.currency || costType !== (line.cost_type ?? "") || scope !== (line.scope ?? "") || target !== (line.target_id ?? "") || accepted !== line.accepted;
   const lineNotes = splitInvoiceNotes(line.notes);
   const hasDuplicate = lineNotes.some(isDuplicateCostNote);
-  const formattedNotes = lineNotes.map((n) => ({ text: formatInvoiceNote(n, noteT, (k) => typeLabel(k as CostType), locale, line.currency), info: isInformativeNote(n), duplicate: isDuplicateCostNote(n) }));
+  const formattedNotes = lineNotes.filter((n) => !(settled && isInformativeNote(n))).map((n) => ({ text: formatInvoiceNote(n, noteT, (k) => typeLabel(k as CostType), locale, line.currency), info: isInformativeNote(n), duplicate: isDuplicateCostNote(n) }));
 
   const save = (patch?: Partial<Parameters<typeof updateInvoiceLine>[2]>) =>
     start(async () => {
@@ -96,7 +98,7 @@ function LineRow({ invoiceId, line, targets, editable, confirmed, rejected, refu
               {line.refund ? <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20">{t("refund")}</span> : null}
               {missing.length > 0 ? <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">{t("toComplete", { what: missing.join(", ") })}</span> : null}
               {/* A rejected invoice has nothing left to review: « à relire » would say it is still open. */}
-              {rejected ? null : <ConfidenceBadge value={line.confidence} band={line.confidence_band} confirmed={confirmed} />}
+              {rejected || settled ? null : <ConfidenceBadge value={line.confidence} band={line.confidence_band} confirmed={confirmed} />}
             </span>
           </div>
           {editable ? (
@@ -339,6 +341,19 @@ export default function ReviewPanel({ invoice, targets, pageHasNextStep = false 
   const subtotalCents = invoice.subtotal_amount ? Math.round(Number(invoice.subtotal_amount) * 100) : null;
   const gapCents = subtotalCents !== null ? keptCents - subtotalCents : null;
 
+  // A reading that is complete and adds up to the cent to the total the invoice prints is accepted in one
+  // click: the person still decides, on a sum they can compare, and no longer ticks five boxes to say so.
+  const allCents = lines.reduce((acc, l) => acc + Math.round(Number(l.amount) * 100), 0);
+  const wholeInvoice =
+    acceptedCount === 0 && lines.length > 0 && notAccepted.length === lines.length && subtotalCents !== null && allCents === subtotalCents &&
+    lines.every((l) => l.cost_type && l.scope && l.target_id && !l.refund && l.currency === invoice.currency);
+  const acceptAndConfirm = () =>
+    start(async () => {
+      const r = await patchInvoiceLines(invoice.id, notAccepted, { accepted: true });
+      if (!r.ok) return void toast.error(r.error ?? t("failed"));
+      confirm(false);
+    });
+
   const run = (fn: () => Promise<{ ok: boolean; error?: string; data?: unknown }>, okMsg: (d: unknown) => string) =>
     start(async () => {
       const r = await fn();
@@ -364,8 +379,17 @@ export default function ReviewPanel({ invoice, targets, pageHasNextStep = false 
         </div>
       ) : null}
       {lines.length === 0 ? <p className="px-5 py-6 text-sm text-slate-500">{t("noLines")}</p> : null}
+      {/* A credit note, or an invoice for several boxes, is no arrival: /start would send it back here. */}
+      {editable && lines.length > 0 && unattached.length === lines.length && !invoice.credit_note && !invoice.notes?.includes("@multi_container") ? (
+        <div className="px-5 py-4 border-b border-slate-200 bg-blue-50 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="text-sm text-slate-900">{t("unknownContainer")}</p>
+          <Link href={`/start?invoice=${invoice.id}`} className={btnPrimary}>{t("createArrival")}</Link>
+        </div>
+      ) : null}
       {editable ? <BulkAttach key={unattached.join(",")} invoiceId={invoice.id} lineIds={unattached} targets={targets} /> : null}
-      {editable && lines.length > 0 ? (
+      {editable && wholeInvoice ? (
+        <p className="px-5 py-3 border-b border-slate-200 flex items-center gap-2 text-sm text-emerald-800"><Check className="w-4 h-4" aria-hidden />{t("wholeFound", { amount: money(allCents / 100, invoice.currency!, locale) })}</p>
+      ) : editable && lines.length > 0 ? (
         <div className="px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" aria-live="polite">
           <span className={`inline-flex items-center gap-1.5 font-medium ${acceptedCount === 0 ? "text-slate-600" : incomplete === 0 ? "text-emerald-800" : "text-amber-800"}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${acceptedCount === 0 ? "bg-slate-400" : incomplete === 0 ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden />
@@ -410,7 +434,7 @@ export default function ReviewPanel({ invoice, targets, pageHasNextStep = false 
         </div>
       ) : null}
       <ul ref={listRef} className="divide-y divide-slate-200">
-        {lines.map((l) => <LineRow key={`${l.id}:${l.accepted}:${l.cost_type ?? ""}:${l.scope ?? ""}:${l.target_id ?? ""}:${l.amount}:${l.currency}:${l.credit_cost_id ?? ""}`} invoiceId={invoice.id} line={l} targets={targets} editable={editable} confirmed={invoice.status === "CONFIRMED"} rejected={invoice.status === "REJECTED"} refundTo={refunds.get(l.id) ?? null} />)}
+        {lines.map((l) => <LineRow key={`${l.id}:${l.accepted}:${l.cost_type ?? ""}:${l.scope ?? ""}:${l.target_id ?? ""}:${l.amount}:${l.currency}:${l.credit_cost_id ?? ""}`} invoiceId={invoice.id} line={l} targets={targets} editable={editable} confirmed={invoice.status === "CONFIRMED"} rejected={invoice.status === "REJECTED"} settled={wholeInvoice} refundTo={refunds.get(l.id) ?? null} />)}
       </ul>
       {editable ? (
         <>
@@ -443,12 +467,12 @@ export default function ReviewPanel({ invoice, targets, pageHasNextStep = false 
           <div className="px-5 py-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              disabled={!ready || pending}
-              onClick={() => confirm(notTheSame)}
+              disabled={!(ready || wholeInvoice) || pending}
+              onClick={() => (wholeInvoice ? acceptAndConfirm() : confirm(notTheSame))}
               className={forceConfirm ? `${btnPrimary} !bg-amber-600 hover:!bg-amber-700 focus-visible:!ring-amber-500` : btnPrimary}
             >
               {pending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {forceConfirm ? t("confirmAnyway") : acceptedCount ? t("confirm", { count: acceptedCount }) : t("confirmNone")}
+              {forceConfirm ? t("confirmAnyway") : acceptedCount ? t("confirm", { count: acceptedCount }) : wholeInvoice ? t("acceptAndConfirm", { count: lines.length }) : t("confirmNone")}
             </button>
             <button type="button" disabled={pending} onClick={() => run(() => rejectInvoice(invoice.id), () => t("rejected", { kind: invoice.credit_note ? "credit" : "invoice" }))} className={btnSecondary}>{t("reject")}</button>
             <button type="button" disabled={pending} onClick={() => run(() => retryInvoice(invoice.id), () => t("retried"))} className="text-sm text-slate-500 hover:underline">{t("retry")}</button>

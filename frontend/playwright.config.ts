@@ -21,18 +21,23 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
   use: { baseURL, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
+  webServer: [{
+    // The API, played: only « Essayer » calls one, and it is answered what the engine answered (stub-api.mjs).
+    command: "node e2e/stub-api.mjs",
+    url: "http://127.0.0.1:3199/",
+    reuseExistingServer: !process.env.CI,
+  }, {
     command: `npx next start -p ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
-      // No backend is started: the public pages must not need one.
+      // No backend is started: the other public pages must not need one.
       API_URL: "http://127.0.0.1:3199",
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_live_Y2xlcmsuZXhhbXBsZS5jb20k",
       CLERK_SECRET_KEY: "sk_live_placeholder_for_ci_build_only",
       NEXT_PUBLIC_CLERK_SIGN_IN_URL: "/sign-in",
       NEXT_PUBLIC_CLERK_SIGN_UP_URL: "/sign-up",
     },
-  },
+  }],
 });

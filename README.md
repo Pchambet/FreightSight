@@ -13,6 +13,7 @@ purchase-order line, in Decimal, to the cent, with the method written on each co
 
 > FastAPI + PostgreSQL back end, Next.js front end. Status: pre-alpha, built and maintained by one
 > person. Two-minute demo, no account (in French): [freight-sight-two.vercel.app/demo](https://freight-sight-two.vercel.app/demo).
+> Your own invoice, no account either: [freight-sight-two.vercel.app/essayer](https://freight-sight-two.vercel.app/essayer).
 
 ## TL;DR
 
@@ -203,7 +204,8 @@ For the local API to accept those sessions, put `CLERK_ISSUER` and `CLERK_JWKS_U
 compose enables a development principal, so a request carrying an `X-Org-Id: <any uuid>` header acts as
 the owner of that organization (the front end still requires Clerk).
 
-Try it: on an empty organization, Containers → load the sample data, then upload
+Try it: a new organization opens on **New arrival**: drop a forwarder's PDF, paste the articles, and the real
+margin of each one is there to be saved. For the worked example, Containers → load the sample data, then upload
 `docs/demo/fixtures/facture-transdemo-demo.pdf` in the invoice inbox and confirm its five lines: container
 `MSCU4821990` lands on the worked example's "FreightSight default" figures. Or Imports → unfold "Other
 format" under the four steps and drop `backend/tests/fixtures/legacy_po_container.csv` there, open a

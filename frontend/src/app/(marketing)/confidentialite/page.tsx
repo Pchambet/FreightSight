@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 // Art. 13 GDPR information. Every statement here is checked against the code or the providers' own
 // pages (the owner's legal notes give the source of each); change both together.
-const UPDATED = "16 octobre 2026";
+const UPDATED = "24 décembre 2026";
 const description = "Quelles données personnelles FreightSight traite, pourquoi, combien de temps, chez qui, et vos droits.";
 
 export const metadata: Metadata = {
@@ -32,6 +32,13 @@ const PROCESSING = [
     why: "Répondre, organiser l'appel, réaliser l'essai demandé.",
     basis: "Intérêt légitime à répondre aux demandes professionnelles qui nous sont adressées (art. 6.1.f).",
     keep: "Documents joints pour l'essai : supprimés sept jours après notre réponse. Le reste de l'échange : 3 ans à compter de votre dernier message, puis supprimé. Plus tôt, dans les deux cas, sur simple demande.",
+  },
+  {
+    when: "Vous essayez le calcul sans compte, page « Essayer »",
+    data: "La facture déposée et les chiffres saisis.",
+    why: "Lire la facture et afficher le calcul.",
+    basis: "Intérêt légitime à montrer le service à qui veut l'essayer (art. 6.1.f).",
+    keep: "Rien n'est conservé chez nous : la facture est lue en mémoire, puis effacée. Si vous choisissez « Garder ce calcul », il reste dans votre navigateur jusqu'à son enregistrement dans votre compte.",
   },
   {
     when: "Vous visitez le site",

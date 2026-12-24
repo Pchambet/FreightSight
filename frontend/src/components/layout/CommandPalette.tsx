@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ClipboardList, Container, CornerDownLeft, FileUp, Plus, Receipt, Search, Settings, Ship, Tags, Truck, Upload, type LucideIcon } from "lucide-react";
-import { NAV_GROUPS } from "@/components/layout/navConfig";
+import { NAV_MAIN, NAV_MORE } from "@/components/layout/navConfig";
 import { skuHref } from "@/features/skus/href";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
@@ -130,7 +130,7 @@ export default function CommandPalette() {
       return href ? [{ id: `hit-${i}`, group: "results" as const, icon: HIT_ICON[h.kind] ?? Search, label: h.label, sub: [t(`palette.kind.${h.kind}`), h.sublabel].filter(Boolean).join(" · "), mono: h.kind !== "supplier", href }] : [];
     });
     const pages: Entry[] = [
-      ...NAV_GROUPS.flatMap((g) => g.items.map((n) => ({ id: `page-${n.key}`, group: "pages" as const, icon: n.icon, label: t(`nav.${n.key}`), href: n.href }))),
+      ...[...NAV_MAIN, ...NAV_MORE].map((n) => ({ id: `page-${n.key}`, group: "pages" as const, icon: n.icon, label: t(`nav.${n.key}`), href: n.href })),
       { id: "page-settings", group: "pages" as const, icon: Settings, label: t("nav.settings"), href: "/settings" },
     ].filter((e) => match(e.label));
     const actions: Entry[] = [

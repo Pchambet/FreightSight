@@ -35,16 +35,15 @@
     "variance": "Écarts",
     "reports": "Rapports",
     "help": "Aide",
-    "overview": "Vue d'ensemble",
-    "skus": "Références",
-    "groupSteer": "Piloter",
-    "groupFiles": "Dossiers",
-    "groupData": "Données",
+    "overview": "Vos marges",
+    "skus": "Articles",
     "search": "Rechercher",
     "collapse": "Réduire le menu",
     "expand": "Déplier le menu",
     "periods": "Clôtures",
-    "costAudit": "Audit des coûts"
+    "costAudit": "Audit des coûts",
+    "newArrival": "Nouvel arrivage",
+    "more": "Plus"
   },
   "help": {
     "subject": "Aide FreightSight — {org}",
@@ -799,8 +798,12 @@
   },
   "auth": {
     "chooseOrganization": {
-      "title": "Choisissez votre société",
-      "body": "Chaque commande, conteneur et coût appartient à une seule société."
+      "title": "Votre société",
+      "body": "Son nom suffit pour commencer.",
+      "name": "Nom de votre société",
+      "create": "Commencer",
+      "creating": "Un instant…",
+      "failed": "La société n'a pas pu être créée. Réessayez."
     },
     "signUp": {
       "privacy": "En créant un compte, vos données sont traitées comme le décrit notre <link>politique de confidentialité</link>."
@@ -1148,7 +1151,13 @@
     "PERIOD_DRIFT_ORDERS_WITHOUT_FX_RATE": "L'écart de ce mois ne peut pas être marqué comme comptabilisé : des commandes n'ont pas de taux de change ({orders}). La valeur de leurs marchandises est inconnue aujourd'hui, et avec elle le montant de l'écart. Saisissez le taux sur chacune, puis marquez l'écart.",
     "recordedItem": "{invoice} : {costs}",
     "ERP_BY_HAND_CHANGED": "L'écart à saisir a changé depuis l'affichage ({difference}) : relisez-le, puis déclarez-le saisi.",
-    "ERP_BY_HAND_NOTHING_TO_ENTER": "Plus rien n'attend d'être saisi à la main pour ce coût."
+    "ERP_BY_HAND_NOTHING_TO_ENTER": "Plus rien n'attend d'être saisi à la main pour ce coût.",
+    "CONTAINER_EXISTS": "Ce conteneur existe déjà dans votre société.",
+    "PURCHASE_ORDER_EXISTS": "Une commande porte déjà ce numéro.",
+    "DOCUMENT_ALREADY_EXISTS": "Cette facture a déjà été déposée.",
+    "CREDIT_NOTE": "Cette facture rembourse plus qu'elle ne facture : c'est un avoir.",
+    "NOTHING_TO_SPREAD_ON": "Indiquez un prix d'achat pour répartir les frais.",
+    "FILE_MISSING": "Le fichier de la facture n'est pas arrivé. Déposez-la de nouveau."
   },
   "timeline": {
     "title": "Chronologie",
@@ -1247,13 +1256,11 @@
       "fileLabel": "Fichier facture",
       "choose": "Choisir un fichier",
       "submit": "Déposer et lire",
-      "uploading": "Dépôt…",
       "done": "Facture déposée, lecture en cours",
       "failed": "Impossible de déposer la facture",
       "duplicate": "Cette facture a déjà été déposée",
       "chooseMany": "Choisissez les factures ou déposez-les ici, une ou plusieurs à la fois",
       "listLabel": "Factures à déposer",
-      "submitMany": "{count, plural, =0 {Déposer et lire} one {Déposer et lire la facture} other {Déposer et lire les # factures}}",
       "status": {
         "ready": "Prête",
         "sending": "Envoi…",
@@ -1264,7 +1271,6 @@
         "badType": "Format refusé : PDF, PNG ou JPEG"
       },
       "open": "Ouvrir",
-      "remove": "Retirer {name}",
       "progress": "Envoi {done} sur {total}…",
       "summary": "{created, plural, =0 {Aucune facture déposée} one {# facture déposée} other {# factures déposées}}{duplicate, plural, =0 {} one {, # déjà reçue} other {, # déjà reçues}}{failed, plural, =0 {} one {, # refusée} other {, # refusées}}.",
       "reviewFirst": "Relire la première",
@@ -1350,7 +1356,11 @@
       "reopenedCredit": "{kind, select, credit {Avoir rouvert} other {Facture rouverte}} : {count, plural, one {# coût a retrouvé son montant} other {# coûts ont retrouvé leur montant}}.",
       "reopenMixedBody": "{created, plural, one {Le coût créé par cette confirmation sera supprimé} other {Les # coûts créés par cette confirmation seront supprimés}}, et {credited, plural, one {le coût qu'elle a réduit retrouve son montant.} other {les # coûts qu'elle a réduits retrouvent leur montant.}} La facture revient en relecture ; rien d'autre ne change.",
       "reopenedMixed": "Facture rouverte : {created, plural, one {# coût supprimé} other {# coûts supprimés}}, {credited, plural, one {# coût a retrouvé son montant} other {# coûts ont retrouvé leur montant}}.",
-      "pageTitle": "{kind, select, credit {Avoir} other {Facture}} {number}"
+      "pageTitle": "{kind, select, credit {Avoir} other {Facture}} {number}",
+      "acceptAndConfirm": "{count, plural, one {Valider la ligne} other {Valider les # lignes}}",
+      "wholeFound": "Le total de la facture est retrouvé : {amount} HT.",
+      "unknownContainer": "Cette facture concerne un conteneur que vous n'avez pas encore enregistré.",
+      "createArrival": "Créer l'arrivage"
     },
     "lineNotes": {
       "singleContainer": "Facturé sur {container}, seul conteneur mentionné sur la facture.",
@@ -1920,8 +1930,6 @@
       "backContainers": "Retour aux conteneurs"
     },
     "invoiceDetail": {
-      "review": "Relisez chaque ligne proposée, corrigez si besoin, puis confirmez pour créer les coûts.",
-      "reviewAction": "Relire les lignes",
       "backList": "Retour à la liste",
       "confirmed": "Facture confirmée — les coûts sont ventilés. {count, plural, one {Ouvrez le conteneur pour voir le coût unitaire par référence.} other {Elle porte sur # conteneurs : ouvrez chacun pour voir le coût unitaire par référence.}}",
       "seeUnitCosts": "Coûts unitaires · {container}",
@@ -2020,8 +2028,7 @@
     "other": "Autres frais"
   },
   "overview": {
-    "title": "Vue d'ensemble",
-    "subtitle": "Marchandises arrivées du {from} au {to}. Ce que vos importations coûtent vraiment, et ce qui demande une décision aujourd'hui.",
+    "title": "Vos marges",
     "window": "Période affichée",
     "windowMonths": "{months} mois",
     "versus": "vs {months} mois précédents",
@@ -2032,7 +2039,6 @@
     "supplierSub": "{fees} de frais pour {fob} achetés",
     "todo": {
       "title": "À traiter",
-      "none": "Rien d'urgent : aucun conteneur exposé, aucune facture en attente.",
       "open": "Ouvrir",
       "exposedLate": "a dépassé son dernier jour franc ({date}) de {days, plural, one {# jour} other {# jours}} : les surestaries courent.",
       "exposedLeft": "{days, plural, =0 {sort de franchise aujourd'hui ({date}).} one {sort de franchise dans # jour ({date}).} other {sort de franchise dans # jours ({date}).}}",
@@ -2097,48 +2103,29 @@
       "subtitle": "Le plus lourd en frais d'abord. La barre mesure les frais rapportés au prix d'achat.",
       "empty": "Aucun fournisseur sur la période."
     },
-    "skus": {
-      "title": "Références qui pèsent le plus",
-      "subtitle": "Par coût rendu sur la période. Coût unitaire moyen pondéré.",
-      "all": "Toutes les références",
-      "empty": "Aucune référence sur la période.",
-      "th": {
-        "sku": "Référence",
-        "quantity": "Qté",
-        "unitFob": "Achat unitaire",
-        "unitLanded": "Rendu unitaire",
-        "coef": "Coef."
-      },
-      "estimated": "estimé",
-      "leftOut": "+ {quantity} non comptées"
-    },
     "orgChanged": {
       "title": "Votre dernière action n'a pas été enregistrée",
       "body": "Vous avez changé de société dans un autre onglet pendant que cette page était ouverte. Rien n'a été écrit. Vérifiez la société affichée en haut à droite, puis recommencez.",
       "dismiss": "Compris"
     },
-    "welcome": {
-      "title": "Bienvenue. Par où commencer ?",
-      "body": "FreightSight calcule le coût de revient rendu de vos importations à partir de vos commandes et de vos factures de frais. Trois façons d'y entrer, de la plus rapide à la plus complète.",
-      "sample": {
-        "title": "Voir le produit plein, tout de suite",
-        "body": "Six mois d'un importateur fictif : vingt conteneurs, trois fournisseurs, des factures transitaire, des surestaries. Tout est calculé par le produit, et vous l'effacez en un clic quand vous voulez repartir de vos vrais dossiers."
-      },
-      "import": {
-        "title": "Importer vos commandes",
-        "body": "Un export CSV ou Excel de Sage, EBP, Odoo ou de votre tableur. Les colonnes sont reconnues, chaque ligne en erreur est expliquée avant d'écrire quoi que ce soit.",
-        "action": "Importer un fichier"
-      },
-      "erp": {
-        "title": "Connecter Odoo",
-        "body": "Vos commandes d'achat sont lues dans Odoo, et le coût de revient y retourne en brouillon. Demande l'accès API d'Odoo (offre Custom, Odoo.sh ou on-premise).",
-        "action": "Ouvrir les réglages"
-      },
-      "start": {
-        "title": "Calculer mon premier dossier",
-        "body": "Une commande collée depuis votre tableur, son conteneur, la facture du transitaire : le coût rendu par référence en dix minutes, et le rapport à envoyer.",
-        "action": "Commencer un dossier"
-      }
+    "fees": {
+      "title": "Vos frais",
+      "summary": "{fees} sur {months} mois",
+      "none": "Aucun arrivage sur {months} mois"
+    },
+    "margins": {
+      "article": "Article",
+      "bought": "Acheté",
+      "costs": "Coût réel",
+      "sold": "Vendu HT",
+      "margin": "Marge",
+      "noPrice": "Ajouter un prix",
+      "all": "Voir les {count} articles",
+      "empty": "Vos articles apparaîtront ici avec leur vraie marge.",
+      "first": "Ajouter un arrivage",
+      "unknown": "en attente de frais",
+      "estimated": "estimé",
+      "otherCurrency": "Prix pas en {currency}"
     }
   },
   "palette": {
@@ -2169,7 +2156,7 @@
       "addContainer": "Ajouter un conteneur",
       "uploadInvoice": "Déposer une facture transitaire",
       "importOrders": "Importer des commandes (CSV, Excel)",
-      "newFile": "Nouveau dossier (commande, conteneur, frais, coût rendu)"
+      "newFile": "Nouvel arrivage"
     }
   },
   "costBreakdown": {
@@ -2182,7 +2169,7 @@
     "coefEstimated": "en partie estimé"
   },
   "skus": {
-    "title": "Références",
+    "title": "Articles",
     "subtitle": "Le coût de revient rendu de chaque référence, arrivage après arrivage, et la marge qu'il vous laisse vraiment.",
     "searchPlaceholder": "Référence ou désignation…",
     "sortBy": "Trier par",
@@ -2311,7 +2298,7 @@
     "leftOut": "+ {quantity} non comptées"
   },
   "sample": {
-    "banner": "Cette société contient des données d'exemple : les chiffres que vous voyez peuvent être ceux d'un importateur fictif.",
+    "banner": "Données d'un importateur fictif.",
     "delete": "Effacer les données d'exemple",
     "confirmTitle": "Effacer les données d'exemple ?",
     "confirmBody": "Les conteneurs, commandes, factures, coûts, fournisseurs et barèmes créés par le jeu d'exemple seront supprimés. Vos propres données, vos fiches produit et l'historique restent. L'opération est définitive.",
@@ -2577,107 +2564,6 @@
     "introAudit": "Un lien en lecture seule, pour quelqu'un qui n'a pas de compte : votre dirigeant, votre expert-comptable, votre banque.",
     "frozenHintAudit": "L'audit est figé au moment où vous créez le lien : si un coût change ensuite, le destinataire continue de voir les chiffres que vous lui avez envoyés. Pour envoyer les nouveaux, créez un nouveau lien."
   },
-  "start": {
-    "title": "Nouveau dossier",
-    "subtitle": "Une commande, son conteneur, ses frais : le coût de revient rendu par référence en quatre étapes.",
-    "steps": "Étapes",
-    "step": {
-      "order": "La commande",
-      "container": "Le conteneur",
-      "costs": "Les frais",
-      "result": "Le coût rendu"
-    },
-    "forOrder": "Commande {order}.",
-    "forContainer": "Commande {order} · conteneur {container}.",
-    "resultSubtitle": "Voici ce que ce conteneur a réellement coûté, par référence. Imprimez-le, partagez-le, ou complétez les frais.",
-    "order": {
-      "title": "1 · La commande",
-      "subtitle": "Collez les lignes depuis votre tableur, ou reprenez une commande déjà présente.",
-      "number": "N° de commande",
-      "supplier": "Fournisseur",
-      "currency": "Devise",
-      "date": "Date de commande",
-      "fxHint": "Le taux BCE {currency} → devise de la société du jour de commande sera appliqué.",
-      "lines": "Lignes",
-      "pasteHint": "Copiez un bloc de cellules dans Excel et collez-le dans une case : la grille se remplit vers la droite et vers le bas.",
-      "col": {
-        "sku": "Référence",
-        "description": "Désignation",
-        "quantity": "Quantité",
-        "unit_price": "Prix unitaire",
-        "unit_weight_kg": "Poids unit. (kg)",
-        "unit_volume_cbm": "Volume unit. (m³)",
-        "duty_rate_pct": "Droits (%)"
-      },
-      "lineNo": "ligne {line}",
-      "removeLine": "Supprimer la ligne {line}",
-      "addLine": "Ajouter une ligne",
-      "weightHint": "Poids et volume servent à ventiler le fret au poids ou au volume ; le taux de droits sert au calcul des droits de douane. Facultatifs : sans eux, la ventilation se fait à la valeur.",
-      "pasted": "{count, plural, one {# ligne collée} other {# lignes collées}}",
-      "exists": "La commande {number} existe déjà.",
-      "useExisting": "Continuer avec la commande existante",
-      "saving": "Enregistrement…",
-      "next": "Enregistrer et passer au conteneur",
-      "importInstead": "Plusieurs commandes ? Importez un fichier",
-      "orExisting": "Ou reprendre une commande déjà présente",
-      "chooseExisting": "Choisir une commande…",
-      "continueExisting": "Continuer",
-      "needNumber": "Indiquez le numéro de la commande.",
-      "needLine": "Ajoutez au moins une ligne avec une quantité et un prix.",
-      "badLine": "Ligne {line} : quantité, prix, poids, volume ou taux illisible. Utilisez des chiffres, virgule ou point pour les décimales.",
-      "failed": "Impossible d'enregistrer la commande"
-    },
-    "container": {
-      "title": "2 · Le conteneur",
-      "subtitle": "{lines, plural, one {La ligne de la commande sera chargée} other {Les # lignes de la commande seront chargées}} dans ce conteneur.",
-      "number": "N° de conteneur",
-      "format": "ISO 6346 : 4 lettres puis 7 chiffres",
-      "arrived": "Date d'arrivée",
-      "arrivedHint": "C'est elle qui place ce dossier dans un mois de la Vue d'ensemble et des Clôtures. Modifiable ensuite.",
-      "arrivedMissing": "Sans date d'arrivée, ce conteneur ne sera dans aucun mois : absent de la Vue d'ensemble et des Clôtures.",
-      "loadsHint": "Tout ce qui reste de la commande est chargé dans ce conteneur. Si une partie a déjà été chargée ailleurs, seul le reste l'est ; vous pourrez ajuster les quantités sur la fiche du conteneur.",
-      "exists": "Le conteneur {number} existe déjà.",
-      "useExisting": "Continuer avec ce conteneur",
-      "saving": "Enregistrement…",
-      "next": "Enregistrer et passer aux frais",
-      "failed": "Impossible d'enregistrer le conteneur",
-      "loadFailed": "Le conteneur est créé mais les lignes n'ont pas pu y être chargées",
-      "nothingLeft": "Toute la commande est déjà chargée dans d'autres conteneurs.",
-      "type": "Type de conteneur",
-      "typeUnset": "Non précisé",
-      "typeHint": "Sert à comparer vos frais à ceux des conteneurs de même taille."
-    },
-    "costs": {
-      "title": "3 · Les frais — la facture du transitaire",
-      "subtitle": "Déposez le PDF : il est lu ligne par ligne, chaque ligne est proposée sur ce conteneur, et vous validez.",
-      "choose": "Choisir un PDF (ou une image)…",
-      "upload": "Déposer et lire",
-      "uploading": "Envoi…",
-      "invoiceTitle": "Facture {name}",
-      "reviewSubtitle": "Retenez les lignes, complétez le type quand il manque, puis confirmez.",
-      "reading": "Lecture de la facture en cours… quelques secondes.",
-      "readingSlow": "La lecture prend plus de temps que d'habitude. Vous pouvez saisir les montants à la main ci-dessous en attendant.",
-      "readingDown": "Les tâches de fond ne répondent pas : la facture sera lue dès leur retour. Saisissez les montants à la main ci-dessous pour continuer.",
-      "readingFailed": "La facture n'a pas pu être lue (document sans texte ?). Saisissez les montants à la main ci-dessous.",
-      "manualTitle": "Ou saisir les frais à la main",
-      "manualSubtitle": "Les quatre montants qu'on connaît de tête. Le fret est souvent en dollars : le taux BCE s'applique tout seul.",
-      "currencyOf": "Devise — {cost}",
-      "manualHint": "Datés du jour d'arrivée du conteneur. Laissez vide ce que vous n'avez pas.",
-      "manualSubmit": "Enregistrer ces frais",
-      "saving": "Enregistrement…",
-      "needAmount": "Saisissez au moins un montant.",
-      "badAmount": "Un montant est illisible : chiffres seulement, virgule ou point pour les décimales.",
-      "failed": "Impossible d'enregistrer les frais",
-      "seeResult": "Voir le coût rendu",
-      "seeResultHint": "Vous pourrez revenir ajouter des frais."
-    },
-    "result": {
-      "print": "Imprimer ou enregistrer en PDF",
-      "openContainer": "Ouvrir la fiche du conteneur",
-      "moreCosts": "Ajouter d'autres frais",
-      "again": "Nouveau dossier"
-    }
-  },
   "costAudit": {
     "title": "Audit des coûts",
     "subtitle": "Ce que vos importations ont réellement coûté sur une période, ce qui est à faire justifier par vos prestataires, et jusqu'où les chiffres sont complets. Imprimable et partageable.",
@@ -2930,5 +2816,113 @@
   "unallocated": {
     "held": "{count, plural, one {Coût non ventilé : {costs}.} other {# coûts non ventilés : {costs}.}}",
     "whole": "Ces montants sont ceux des factures entières, qui couvrent aussi des lignes absentes de cette page (d'autres commandes ou d'autres conteneurs) : la part qui revient à cette page ne peut pas être calculée tant qu'elles ne sont pas ventilées."
+  },
+  "arrival": {
+    "title": "Nouvel arrivage",
+    "drop": {
+      "title": "Déposez la facture de votre transitaire",
+      "choose": "Choisir un PDF",
+      "private": "Elle est lue, puis oubliée.",
+      "reading": "Lecture…",
+      "another": "Ajouter une facture",
+      "example": "Essayer avec un exemple",
+      "manual": "Saisir les frais à la main",
+      "mine": "Essayer avec ma facture"
+    },
+    "charges": {
+      "title": "Les frais",
+      "typed": "Frais saisis",
+      "total": "Total",
+      "found": "Total de la facture retrouvé",
+      "missing": "Il manque {amount} par rapport au total de la facture.",
+      "extra": "{amount} de trop par rapport au total de la facture.",
+      "unverified": "Le total de la facture n'a pas été trouvé. Vérifiez les montants.",
+      "addMissing": "L'ajouter en autres frais",
+      "add": "Ajouter un frais",
+      "edit": "Corriger",
+      "done": "Terminer",
+      "type": "Type de frais",
+      "amountOf": "Montant, {type}",
+      "currency": "Devise",
+      "remove": "Retirer {type}",
+      "removeInvoice": "Retirer {name}",
+      "date": "Date de la facture",
+      "noDate": "Sans date : comptée au jour d'aujourd'hui.",
+      "uncounted": "Pas encore comptée : saisissez ses frais."
+    },
+    "goods": {
+      "title": "Dans ce conteneur",
+      "paste": "Tapez vos articles, ou collez-les depuis Excel.",
+      "several": "Cette facture couvre {count} conteneurs. Indiquez ce que contenait l'ensemble.",
+      "currency": "Acheté en",
+      "label": "Article",
+      "quantity": "Quantité",
+      "unit_price": "Prix d'achat",
+      "sale_price": "Vente HT, en €",
+      "volume_m3": "Volume, en m³",
+      "unnamed": "Article {n}",
+      "add": "Ajouter un article",
+      "remove": "Retirer {label}",
+      "unclear": "« {typed} » se lit de deux façons. Écrivez {thousands} ou {decimal}."
+    },
+    "result": {
+      "label": "Votre vraie marge",
+      "empty": "Un article, une quantité et un prix d'achat suffisent pour voir son vrai coût.",
+      "forgotten": "de frais oubliés par votre coefficient",
+      "tooMuch": "de frais comptés en trop par votre coefficient",
+      "margin": "de marge sur ce conteneur",
+      "coefficient": "de coefficient réel",
+      "fees": "de frais sur ce conteneur",
+      "costs": "coût réel, acheté {price}",
+      "earns": "de marge, soit {pct}",
+      "earnsNot": "de marge, au lieu de {believed}",
+      "noPrice": "Ajoutez son prix de vente pour voir la marge.",
+      "usual": "Votre coefficient habituel",
+      "byValue": "Frais répartis selon la valeur. Avec les volumes, le calcul est plus juste.",
+      "keep": "Garder ce calcul",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Arrivage enregistré",
+      "container": "N° de conteneur",
+      "containerHint": "Quatre lettres et sept chiffres, comme MSCU1234567.",
+      "severalContainers": "Une facture pour plusieurs conteneurs : créez-les dans <containers>Conteneurs</containers>, puis déposez-la dans <link>Factures</link>.",
+      "openExisting": "Ouvrir ce conteneur",
+      "csv": "Télécharger pour Excel",
+      "failed": "L'arrivage n'a pas pu être enregistré.",
+      "column": {
+        "label": "Article",
+        "quantity": "Quantité",
+        "price": "Prix d'achat (€)",
+        "fees": "Frais (€)",
+        "landed": "Coût réel (€)",
+        "sale": "Prix de vente HT (€)",
+        "margin": "Marge (€)",
+        "pct": "Marge (%)"
+      },
+      "tooHeavy": "Ces factures dépassent 4 Mo ensemble. Enregistrez l'arrivage avec la première, puis déposez les autres dans Factures.",
+      "typeCharges": "Saisissez les frais de {name}, ou retirez cette facture.",
+      "nameGoods": "Nommez chaque article pour enregistrer.",
+      "severalToKeep": "Une facture pour plusieurs conteneurs ne se garde pas d'ici. Téléchargez le calcul."
+    },
+    "other": "Vos commandes sont déjà dans Odoo ou dans un tableur ? <import>Importez-les</import> ou <erp>connectez Odoo</erp>.",
+    "problem": {
+      "NO_TEXT_LAYER": "Cette facture est un scan : elle ne contient pas de texte à lire. Saisissez ses frais ci-dessous.",
+      "UNREADABLE_PDF": "Ce PDF n'a pas pu être lu. Saisissez ses frais ci-dessous.",
+      "TOO_MANY_PAGES": "Ce PDF compte plus de 15 pages. Saisissez les frais du conteneur ci-dessous.",
+      "NO_CHARGE": "Aucun montant reconnu sur cette facture. Saisissez ses frais ci-dessous.",
+      "CREDIT_NOTE": "C'est un avoir : il rembourse des frais au lieu d'en ajouter. Déposez la facture d'origine.",
+      "UNSUPPORTED_DOCUMENT_TYPE": "Ce fichier n'est pas un PDF.",
+      "DOCUMENT_TOO_LARGE": "Ce fichier dépasse 4 Mo.",
+      "RATE_LIMITED": "Trop de demandes à la fois. Réessayez dans une minute.",
+      "NETWORK_ERROR": "Le service ne répond pas. Vérifiez votre connexion et réessayez.",
+      "FX_RATE_UNAVAILABLE": "Aucun taux de change pour cette date. Choisissez l'euro, avec des prix convertis.",
+      "NOTHING_TO_SPREAD_ON": "Indiquez un prix d'achat pour répartir les frais.",
+      "VALIDATION": "Un des montants est trop grand ou mal écrit.",
+      "FAILED": "Le calcul n'a pas abouti. Réessayez dans un instant.",
+      "of": "{name} : {problem}",
+      "close": "Fermer",
+      "ALREADY_THERE": "Cette facture est déjà comptée.",
+      "TOO_MANY_INVOICES": "Dix factures au plus par arrivage. Celle-ci n'est pas comptée."
+    }
   }
 }

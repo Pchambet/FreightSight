@@ -10,40 +10,23 @@ export type NavItem = {
   badge?: boolean;
 };
 
-export type NavGroup = { key: "groupSteer" | "groupFiles" | "groupData"; items: NavItem[] };
-
 const under = (root: string) => (p: string) => p === root || p.startsWith(`${root}/`);
 
-/**
- * Three questions, three groups: how are my imports doing (steer), which file am I working on
- * (files), where does the data come from and who touched it (data). Settings and help sit apart, at
- * the foot of the sidebar.
- */
-export const NAV_GROUPS: NavGroup[] = [
-  {
-    key: "groupSteer",
-    items: [
-      { href: "/overview", key: "overview", icon: LayoutDashboard, match: under("/overview") },
-      { href: "/reports", key: "reports", icon: BarChart3, match: under("/reports") },
-      { href: "/skus", key: "skus", icon: Tags, match: under("/skus") },
-      { href: "/periods", key: "periods", icon: LockKeyhole, match: under("/periods") },
-      { href: "/cost-audit", key: "costAudit", icon: FileSearch, match: under("/cost-audit") },
-    ],
-  },
-  {
-    key: "groupFiles",
-    items: [
-      { href: "/containers", key: "containers", icon: Container, match: (p) => p === "/containers" || p.startsWith("/container/") },
-      { href: "/purchase-orders", key: "purchaseOrders", icon: ClipboardList, match: under("/purchase-orders") },
-      { href: "/invoices", key: "invoices", icon: Receipt, match: under("/invoices") },
-      { href: "/alerts", key: "alerts", icon: Bell, match: under("/alerts"), badge: true },
-    ],
-  },
-  {
-    key: "groupData",
-    items: [
-      { href: "/imports", key: "imports", icon: Upload, match: under("/imports") },
-      { href: "/audit", key: "audit", icon: History, match: under("/audit") },
-    ],
-  },
+/** What someone opens the application for: what do I earn, on which article, from which box, with which invoice. */
+export const NAV_MAIN: NavItem[] = [
+  { href: "/overview", key: "overview", icon: LayoutDashboard, match: under("/overview") },
+  { href: "/skus", key: "skus", icon: Tags, match: under("/skus") },
+  { href: "/containers", key: "containers", icon: Container, match: (p) => p === "/containers" || p.startsWith("/container/") },
+  { href: "/invoices", key: "invoices", icon: Receipt, match: under("/invoices") },
+];
+
+/** The rest of the work, folded until it is needed: orders, analyses, closing, and where the data came from. */
+export const NAV_MORE: NavItem[] = [
+  { href: "/purchase-orders", key: "purchaseOrders", icon: ClipboardList, match: under("/purchase-orders") },
+  { href: "/reports", key: "reports", icon: BarChart3, match: under("/reports") },
+  { href: "/cost-audit", key: "costAudit", icon: FileSearch, match: under("/cost-audit") },
+  { href: "/periods", key: "periods", icon: LockKeyhole, match: under("/periods") },
+  { href: "/alerts", key: "alerts", icon: Bell, match: under("/alerts"), badge: true },
+  { href: "/imports", key: "imports", icon: Upload, match: under("/imports") },
+  { href: "/audit", key: "audit", icon: History, match: under("/audit") },
 ];

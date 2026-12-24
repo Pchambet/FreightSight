@@ -29,6 +29,7 @@ const PUBLIC_PAGES = [
   { path: "/securite", name: "security" },
   { path: "/design-partner", name: "design partner one-pager" },
   { path: "/demo", name: "demo" },
+  { path: "/essayer", name: "trial" },
   { path: "/surestaries", name: "demurrage calculator" },
 ];
 
@@ -165,6 +166,7 @@ test("robots.txt keeps the application out of search engines", async ({ request 
   expect(body).toContain("Disallow: /containers");
   expect(body).toContain("Allow: /securite");
   expect(body).toContain("Allow: /demo");
+  expect(body).toContain("Allow: /essayer");
   expect(body).toContain("Allow: /surestaries");
 });
 
@@ -176,6 +178,7 @@ test("sitemap.xml lists the public pages (it used to 307 to /sign-in)", async ({
   expect(body).toContain("/securite</loc>");
   expect(body).toContain("/design-partner</loc>");
   expect(body).toContain("/demo</loc>");
+  expect(body).toContain("/essayer</loc>");
   expect(body).toContain("/surestaries</loc>");
   expect(body).toContain("/confidentialite</loc>");
   expect(body.includes("/mentions-legales</loc>")).toBe(site.legalNoticePublished);
@@ -205,7 +208,7 @@ test("the public pages answer without the Clerk middleware, so a cookie-less cli
   // previews (seen on production, 18 Sept 2026). The middleware marks every response it handles with
   // x-clerk-auth-status. Asked the way a crawler asks: a browser's Accept, no cookie.
   const asCrawler = { headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, maxRedirects: 0 };
-  const pages = ["/", "/demo", "/surestaries", "/securite", "/design-partner"];
+  const pages = ["/", "/demo", "/essayer", "/surestaries", "/securite", "/design-partner"];
   const images: string[] = [];
   for (const path of pages) {
     const html = await (await request.get(path, asCrawler)).text();
@@ -324,7 +327,7 @@ test("the demo's audit is the customer's own document, and leads back to a next 
   await expect(page.getByText(/23\s056,93\s€/).first()).toBeVisible();
   await page.getByRole("link", { name: "Le même sur vos factures" }).click();
   await expect(page).toHaveURL(/\/demo#vous$/);
-  await expect(page.getByRole("link", { name: "Envoyer une facture" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Déposer une facture" })).toBeVisible();
 });
 
 // 320 px is below any phone it must fit: fonts are a few pixels wider on some systems than on others.
@@ -332,7 +335,7 @@ for (const width of [320, 360, 390, 768, 1024]) {
   test(`no public page scrolls sideways at ${width} px`, async ({ page }) => {
     // The landing page was 84 px wider than a phone, and 94 px wider than a tablet, until 23 December 2026.
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ["/", "/demo", "/demo#place", "/demo#facture", "/demo/audit", "/surestaries", "/design-partner", "/securite", "/confidentialite"]) {
+    for (const path of ["/", "/demo", "/demo#place", "/demo#facture", "/demo/audit", "/essayer", "/surestaries", "/design-partner", "/securite", "/confidentialite"]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
     }

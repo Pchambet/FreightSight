@@ -202,8 +202,8 @@ les précédents.
 
 ### Étape 8 — Se promener (libre)
 
-- [ ] **Vue d'ensemble** : coefficient d'approche par mois et par fournisseur.
-- [ ] **Références** → `CHA-ALU-ANT` : le coût unitaire de la chaise, conteneur après conteneur.
+- [ ] **Vos marges**, « Vos frais » déplié : coefficient d'approche par mois et par fournisseur.
+- [ ] **Articles** → `CHA-ALU-ANT` : le coût unitaire de la chaise, conteneur après conteneur.
 - [ ] **Rapports** : coût rendu par fournisseur, par route, par type de frais ; exports CSV.
 - [ ] **Historique** : un journal en ajout seul — les factures confirmées, les imports de frais, vos
   modifications, qui les a faites et quand.

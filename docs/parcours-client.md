@@ -25,7 +25,8 @@ docker compose ps                     # worker doit être « Up »
 
 1. Ouvrir http://localhost:3000
 2. **Créer une nouvelle organisation Clerk** (ex. `RoulezBio — test Marie`) — obligatoire pour avoir le bouton données d'exemple
-3. Vous arrivez sur **Conteneurs**
+3. Vous arrivez sur **Nouvel arrivage**. Pour ce film, ouvrez **Conteneurs** : c'est là que se charge son jeu
+   d'exemple. Pour un vrai dossier, il n'y a rien d'autre à ouvrir : la facture et les articles suffisent
 
 ---
 

@@ -35,16 +35,15 @@
     "variance": "Variance",
     "reports": "Reports",
     "help": "Help",
-    "overview": "Overview",
-    "skus": "SKUs",
-    "groupSteer": "Steer",
-    "groupFiles": "Files",
-    "groupData": "Data",
+    "overview": "Your margins",
+    "skus": "Items",
     "search": "Search",
     "collapse": "Collapse menu",
     "expand": "Expand menu",
     "periods": "Period close",
-    "costAudit": "Cost audit"
+    "costAudit": "Cost audit",
+    "newArrival": "New arrival",
+    "more": "More"
   },
   "help": {
     "subject": "FreightSight help — {org}",
@@ -799,8 +798,12 @@
   },
   "auth": {
     "chooseOrganization": {
-      "title": "Choose your organization",
-      "body": "Every purchase order, container and cost belongs to one organization."
+      "title": "Your company",
+      "body": "Its name is all we need to start.",
+      "name": "Company name",
+      "create": "Start",
+      "creating": "One moment…",
+      "failed": "The company could not be created. Try again."
     },
     "signUp": {
       "privacy": "By creating an account, your data is processed as described in our <link>privacy policy</link> (in French)."
@@ -1148,7 +1151,13 @@
     "PERIOD_DRIFT_ORDERS_WITHOUT_FX_RATE": "This month's gap cannot be marked as booked: some orders have no exchange rate ({orders}). The value of their goods is unknown today, and with it the amount of the gap. Set the rate on each of them, then mark the gap.",
     "recordedItem": "{invoice}: {costs}",
     "ERP_BY_HAND_CHANGED": "The difference to enter has changed since this screen was shown ({difference}): read it again, then say it is entered.",
-    "ERP_BY_HAND_NOTHING_TO_ENTER": "Nothing is waiting to be entered by hand for this cost any more."
+    "ERP_BY_HAND_NOTHING_TO_ENTER": "Nothing is waiting to be entered by hand for this cost any more.",
+    "CONTAINER_EXISTS": "This container already exists in your company.",
+    "PURCHASE_ORDER_EXISTS": "An order already has this number.",
+    "DOCUMENT_ALREADY_EXISTS": "This invoice has already been uploaded.",
+    "CREDIT_NOTE": "This invoice refunds more than it charges: it is a credit note.",
+    "NOTHING_TO_SPREAD_ON": "Enter a purchase price so the charges can be split.",
+    "FILE_MISSING": "The invoice file did not arrive. Drop it again."
   },
   "timeline": {
     "title": "Timeline",
@@ -1247,13 +1256,11 @@
       "fileLabel": "Invoice file",
       "choose": "Choose a file",
       "submit": "Upload and read",
-      "uploading": "Uploading…",
       "done": "Invoice uploaded, reading in progress",
       "failed": "Could not upload the invoice",
       "duplicate": "This invoice was already uploaded",
       "chooseMany": "Choose the invoices or drop them here, one or several at once",
       "listLabel": "Invoices to upload",
-      "submitMany": "{count, plural, =0 {Upload and read} one {Upload and read the invoice} other {Upload and read the # invoices}}",
       "status": {
         "ready": "Ready",
         "sending": "Sending…",
@@ -1264,7 +1271,6 @@
         "badType": "Format refused: PDF, PNG or JPEG"
       },
       "open": "Open",
-      "remove": "Remove {name}",
       "progress": "Sending {done} of {total}…",
       "summary": "{created, plural, =0 {No invoice uploaded} one {# invoice uploaded} other {# invoices uploaded}}{duplicate, plural, =0 {} other {, # already received}}{failed, plural, =0 {} other {, # refused}}.",
       "reviewFirst": "Review the first one",
@@ -1350,7 +1356,11 @@
       "reopenedCredit": "{kind, select, credit {Credit note reopened} other {Invoice reopened}}: {count, plural, one {# cost got its amount back} other {# costs got their amounts back}}.",
       "reopenMixedBody": "{created, plural, one {The cost this confirmation created will be deleted} other {The # costs this confirmation created will be deleted}}, and {credited, plural, one {the cost it reduced gets its amount back.} other {the # costs it reduced get their amounts back.}} The invoice goes back to review; nothing else changes.",
       "reopenedMixed": "Invoice reopened: {created, plural, one {# cost deleted} other {# costs deleted}}, {credited, plural, one {# cost got its amount back} other {# costs got their amounts back}}.",
-      "pageTitle": "{kind, select, credit {Credit note} other {Invoice}} {number}"
+      "pageTitle": "{kind, select, credit {Credit note} other {Invoice}} {number}",
+      "acceptAndConfirm": "{count, plural, one {Confirm the line} other {Confirm the # lines}}",
+      "wholeFound": "The invoice total is matched: {amount} before tax.",
+      "unknownContainer": "This invoice is about a container you have not recorded yet.",
+      "createArrival": "Create the arrival"
     },
     "lineNotes": {
       "singleContainer": "Charged to {container}, the only container named on the invoice.",
@@ -1920,8 +1930,6 @@
       "backContainers": "Back to containers"
     },
     "invoiceDetail": {
-      "review": "Review each proposed line, fix if needed, then confirm to create costs.",
-      "reviewAction": "Review lines",
       "backList": "Back to list",
       "confirmed": "Invoice confirmed — costs are allocated. {count, plural, one {Open the container to see unit cost per SKU.} other {It covers # containers: open each one to see unit cost per SKU.}}",
       "seeUnitCosts": "Unit costs · {container}",
@@ -2020,8 +2028,7 @@
     "other": "Other charges"
   },
   "overview": {
-    "title": "Overview",
-    "subtitle": "Goods landed from {from} to {to}. What your imports really cost, and what needs a decision today.",
+    "title": "Your margins",
     "window": "Period shown",
     "windowMonths": "{months} months",
     "versus": "vs previous {months} months",
@@ -2032,7 +2039,6 @@
     "supplierSub": "{fees} of charges on {fob} purchased",
     "todo": {
       "title": "To do",
-      "none": "Nothing urgent: no container exposed, no invoice waiting.",
       "open": "Open",
       "exposedLate": "is {days, plural, one {# day} other {# days}} past its last free day ({date}): demurrage is running.",
       "exposedLeft": "{days, plural, =0 {runs out of free time today ({date}).} one {runs out of free time in # day ({date}).} other {runs out of free time in # days ({date}).}}",
@@ -2097,48 +2103,29 @@
       "subtitle": "Heaviest in charges first. The bar measures charges against purchase price.",
       "empty": "No supplier in the period."
     },
-    "skus": {
-      "title": "SKUs that weigh the most",
-      "subtitle": "By landed cost in the period. Weighted average unit cost.",
-      "all": "All SKUs",
-      "empty": "No SKU in the period.",
-      "th": {
-        "sku": "SKU",
-        "quantity": "Qty",
-        "unitFob": "Unit purchase",
-        "unitLanded": "Unit landed",
-        "coef": "Ratio"
-      },
-      "estimated": "estimated",
-      "leftOut": "+ {quantity} not counted"
-    },
     "orgChanged": {
       "title": "Your last action was not saved",
       "body": "You switched company in another tab while this page was open. Nothing was written. Check the company shown at the top right, then try again.",
       "dismiss": "Got it"
     },
-    "welcome": {
-      "title": "Welcome. Where to start?",
-      "body": "FreightSight computes the landed cost of your imports from your orders and your charge invoices. Three ways in, from the fastest to the most complete.",
-      "sample": {
-        "title": "See the product full, right now",
-        "body": "Six months of a fictional importer: twenty containers, three suppliers, forwarder invoices, demurrage. Everything is computed by the product, and you delete it in one click when you want to start from your real files."
-      },
-      "import": {
-        "title": "Import your orders",
-        "body": "A CSV or Excel export from Sage, EBP, Odoo or your spreadsheet. Columns are recognised, and every row in error is explained before anything is written.",
-        "action": "Import a file"
-      },
-      "erp": {
-        "title": "Connect Odoo",
-        "body": "Your purchase orders are read from Odoo, and the landed cost goes back as a draft. Needs Odoo's API access (Custom plan, Odoo.sh or on-premise).",
-        "action": "Open settings"
-      },
-      "start": {
-        "title": "Compute my first file",
-        "body": "An order pasted from your spreadsheet, its container, the forwarder's invoice: the landed cost per SKU in ten minutes, and the report to send.",
-        "action": "Start a file"
-      }
+    "fees": {
+      "title": "Your charges",
+      "summary": "{fees} over {months} months",
+      "none": "No arrival over {months} months"
+    },
+    "margins": {
+      "article": "Item",
+      "bought": "Bought at",
+      "costs": "Real cost",
+      "sold": "Sold excl. VAT",
+      "margin": "Margin",
+      "noPrice": "Add a price",
+      "all": "See all {count} items",
+      "empty": "Your items will appear here with their real margin.",
+      "first": "Add an arrival",
+      "unknown": "waiting for charges",
+      "estimated": "estimated",
+      "otherCurrency": "Price not in {currency}"
     }
   },
   "palette": {
@@ -2169,7 +2156,7 @@
       "addContainer": "Add a container",
       "uploadInvoice": "Upload a forwarder invoice",
       "importOrders": "Import orders (CSV, Excel)",
-      "newFile": "New file (order, container, charges, landed cost)"
+      "newFile": "New arrival"
     }
   },
   "costBreakdown": {
@@ -2182,7 +2169,7 @@
     "coefEstimated": "partly estimated"
   },
   "skus": {
-    "title": "SKUs",
+    "title": "Items",
     "subtitle": "The landed cost of each SKU, arrival after arrival, and the margin it really leaves you.",
     "searchPlaceholder": "SKU or description…",
     "sortBy": "Sort by",
@@ -2311,7 +2298,7 @@
     "leftOut": "+ {quantity} not counted"
   },
   "sample": {
-    "banner": "This company holds sample data: the figures you see may be those of a fictional importer.",
+    "banner": "A made-up importer's data.",
     "delete": "Delete the sample data",
     "confirmTitle": "Delete the sample data?",
     "confirmBody": "The containers, orders, invoices, costs, suppliers and rate cards created by the sample set will be removed. Your own data, your product sheets and the history stay. This cannot be undone.",
@@ -2577,107 +2564,6 @@
     "introAudit": "A read-only link, for someone who has no account: your manager, your accountant, your bank.",
     "frozenHintAudit": "The audit is frozen when you create the link: if a cost changes later, the recipient still sees the figures you sent. To send the new ones, create a new link."
   },
-  "start": {
-    "title": "New file",
-    "subtitle": "An order, its container, its charges: the landed cost per SKU in four steps.",
-    "steps": "Steps",
-    "step": {
-      "order": "The order",
-      "container": "The container",
-      "costs": "The charges",
-      "result": "The landed cost"
-    },
-    "forOrder": "Order {order}.",
-    "forContainer": "Order {order} · container {container}.",
-    "resultSubtitle": "Here is what this container really cost, per SKU. Print it, share it, or add charges.",
-    "order": {
-      "title": "1 · The order",
-      "subtitle": "Paste the lines from your spreadsheet, or pick an order already present.",
-      "number": "Order no.",
-      "supplier": "Supplier",
-      "currency": "Currency",
-      "date": "Order date",
-      "fxHint": "The ECB rate {currency} → company currency of the order date will apply.",
-      "lines": "Lines",
-      "pasteHint": "Copy a block of cells in Excel and paste it into any cell: the grid fills rightwards and downwards.",
-      "col": {
-        "sku": "SKU",
-        "description": "Description",
-        "quantity": "Quantity",
-        "unit_price": "Unit price",
-        "unit_weight_kg": "Unit weight (kg)",
-        "unit_volume_cbm": "Unit volume (m³)",
-        "duty_rate_pct": "Duty (%)"
-      },
-      "lineNo": "line {line}",
-      "removeLine": "Remove line {line}",
-      "addLine": "Add a line",
-      "weightHint": "Weight and volume allow freight to be allocated by weight or volume; the duty rate drives customs duty. Optional: without them, allocation is by value.",
-      "pasted": "{count, plural, one {# line pasted} other {# lines pasted}}",
-      "exists": "Order {number} already exists.",
-      "useExisting": "Carry on with the existing order",
-      "saving": "Saving…",
-      "next": "Save and go to the container",
-      "importInstead": "Several orders? Import a file",
-      "orExisting": "Or pick an order already present",
-      "chooseExisting": "Choose an order…",
-      "continueExisting": "Continue",
-      "needNumber": "Enter the order number.",
-      "needLine": "Add at least one line with a quantity and a price.",
-      "badLine": "Line {line}: quantity, price, weight, volume or rate unreadable. Digits only, comma or dot for decimals.",
-      "failed": "Could not save the order"
-    },
-    "container": {
-      "title": "2 · The container",
-      "subtitle": "{lines, plural, one {The order's line will be loaded} other {The order's # lines will be loaded}} into this container.",
-      "number": "Container no.",
-      "format": "ISO 6346: 4 letters then 7 digits",
-      "arrived": "Arrival date",
-      "arrivedHint": "This is what places the file in a month of the overview and the period closes. Editable later.",
-      "arrivedMissing": "Without an arrival date this container belongs to no month: absent from the overview and the period closes.",
-      "loadsHint": "Whatever is left of the order is loaded into this container. If part of it was loaded elsewhere, only the rest is; quantities can be adjusted on the container's page.",
-      "exists": "Container {number} already exists.",
-      "useExisting": "Carry on with this container",
-      "saving": "Saving…",
-      "next": "Save and go to the charges",
-      "failed": "Could not save the container",
-      "loadFailed": "The container was created but the lines could not be loaded into it",
-      "nothingLeft": "The whole order is already loaded into other containers.",
-      "type": "Container type",
-      "typeUnset": "Not specified",
-      "typeHint": "Used to compare your charges with those of containers of the same size."
-    },
-    "costs": {
-      "title": "3 · The charges — the forwarder's invoice",
-      "subtitle": "Drop the PDF: it is read line by line, every line is proposed on this container, and you confirm.",
-      "choose": "Choose a PDF (or an image)…",
-      "upload": "Upload and read",
-      "uploading": "Uploading…",
-      "invoiceTitle": "Invoice {name}",
-      "reviewSubtitle": "Keep the lines, add the type where it is missing, then confirm.",
-      "reading": "Reading the invoice… a few seconds.",
-      "readingSlow": "The reading is taking longer than usual. You can type the amounts by hand below meanwhile.",
-      "readingDown": "Background jobs are not answering: the invoice will be read when they are back. Type the amounts by hand below to carry on.",
-      "readingFailed": "The invoice could not be read (a document with no text?). Type the amounts by hand below.",
-      "manualTitle": "Or type the charges by hand",
-      "manualSubtitle": "The four figures known by heart. Freight is often in dollars: the ECB rate applies by itself.",
-      "currencyOf": "Currency — {cost}",
-      "manualHint": "Dated on the container's arrival day. Leave blank what you do not have.",
-      "manualSubmit": "Save these charges",
-      "saving": "Saving…",
-      "needAmount": "Enter at least one amount.",
-      "badAmount": "An amount is unreadable: digits only, comma or dot for decimals.",
-      "failed": "Could not save the charges",
-      "seeResult": "See the landed cost",
-      "seeResultHint": "You can come back to add charges."
-    },
-    "result": {
-      "print": "Print or save as PDF",
-      "openContainer": "Open the container",
-      "moreCosts": "Add more charges",
-      "again": "New file"
-    }
-  },
   "costAudit": {
     "title": "Cost audit",
     "subtitle": "What your imports really cost over a period, what to have your providers justify, and how complete the figures are. Printable and shareable.",
@@ -2930,5 +2816,113 @@
   "unallocated": {
     "held": "{count, plural, one {Cost not allocated: {costs}.} other {# costs not allocated: {costs}.}}",
     "whole": "These are whole invoice amounts, which also cover lines this page does not show (other orders or other containers): this page's share cannot be worked out until they are allocated."
+  },
+  "arrival": {
+    "title": "New arrival",
+    "drop": {
+      "title": "Drop your forwarder's invoice",
+      "choose": "Choose a PDF",
+      "private": "It is read, then forgotten.",
+      "reading": "Reading…",
+      "another": "Add an invoice",
+      "example": "Try it with an example",
+      "manual": "Type the charges by hand",
+      "mine": "Try it with my invoice"
+    },
+    "charges": {
+      "title": "Charges",
+      "typed": "Charges typed by hand",
+      "total": "Total",
+      "found": "Matches the invoice total",
+      "missing": "{amount} short of the invoice total.",
+      "extra": "{amount} over the invoice total.",
+      "unverified": "The invoice total was not found. Check the amounts.",
+      "addMissing": "Add it as other charges",
+      "add": "Add a charge",
+      "edit": "Correct",
+      "done": "Done",
+      "type": "Charge type",
+      "amountOf": "Amount, {type}",
+      "currency": "Currency",
+      "remove": "Remove {type}",
+      "removeInvoice": "Remove {name}",
+      "date": "Invoice date",
+      "noDate": "No date: counted as today's.",
+      "uncounted": "Not counted yet: type its charges."
+    },
+    "goods": {
+      "title": "In this container",
+      "paste": "Type your items, or paste them from Excel.",
+      "several": "This invoice covers {count} containers. List what was in all of them.",
+      "currency": "Bought in",
+      "label": "Item",
+      "quantity": "Quantity",
+      "unit_price": "Purchase price",
+      "sale_price": "Sale excl. VAT, €",
+      "volume_m3": "Volume, m³",
+      "unnamed": "Item {n}",
+      "add": "Add an item",
+      "remove": "Remove {label}",
+      "unclear": "“{typed}” can be read two ways. Write {thousands} or {decimal}."
+    },
+    "result": {
+      "label": "Your real margin",
+      "empty": "One item, a quantity and a purchase price are enough to see its real cost.",
+      "forgotten": "of charges your factor leaves out",
+      "tooMuch": "of charges your factor counts too many",
+      "margin": "of margin on this container",
+      "coefficient": "real landed cost factor",
+      "fees": "of charges on this container",
+      "costs": "real cost, bought at {price}",
+      "earns": "of margin, or {pct}",
+      "earnsNot": "of margin, instead of {believed}",
+      "noPrice": "Add its sale price to see the margin.",
+      "usual": "Your usual factor",
+      "byValue": "Charges are split by value. With the volumes, the figures are closer to the truth.",
+      "keep": "Keep this calculation",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Arrival saved",
+      "container": "Container number",
+      "containerHint": "Four letters and seven digits, such as MSCU1234567.",
+      "severalContainers": "An invoice for several containers: create them in <containers>Containers</containers>, then drop it in <link>Invoices</link>.",
+      "openExisting": "Open this container",
+      "csv": "Download for Excel",
+      "failed": "The arrival could not be saved.",
+      "column": {
+        "label": "Item",
+        "quantity": "Quantity",
+        "price": "Purchase price (€)",
+        "fees": "Charges (€)",
+        "landed": "Real cost (€)",
+        "sale": "Sale price excl. VAT (€)",
+        "margin": "Margin (€)",
+        "pct": "Margin (%)"
+      },
+      "tooHeavy": "These invoices are over 4 MB together. Save the arrival with the first one, then drop the others in Invoices.",
+      "typeCharges": "Type the charges of {name}, or remove this invoice.",
+      "nameGoods": "Name every article to save.",
+      "severalToKeep": "An invoice for several containers cannot be kept from here. Download the calculation."
+    },
+    "other": "Your orders are already in Odoo or a spreadsheet? <import>Import them</import> or <erp>connect Odoo</erp>.",
+    "problem": {
+      "NO_TEXT_LAYER": "This invoice is a scan: there is no text in it to read. Type its charges below.",
+      "UNREADABLE_PDF": "This PDF could not be read. Type its charges below.",
+      "TOO_MANY_PAGES": "This PDF has more than 15 pages. Type the container's charges below.",
+      "NO_CHARGE": "No amount was recognised on this invoice. Type its charges below.",
+      "CREDIT_NOTE": "This is a credit note: it refunds charges instead of adding some. Drop the original invoice.",
+      "UNSUPPORTED_DOCUMENT_TYPE": "This file is not a PDF.",
+      "DOCUMENT_TOO_LARGE": "This file is over 4 MB.",
+      "RATE_LIMITED": "Too many requests at once. Try again in a minute.",
+      "NETWORK_ERROR": "The service is not answering. Check your connection and try again.",
+      "FX_RATE_UNAVAILABLE": "No exchange rate for that date. Choose euros, with converted prices.",
+      "NOTHING_TO_SPREAD_ON": "Enter a purchase price so the charges can be split.",
+      "VALIDATION": "One of the amounts is too large or badly written.",
+      "FAILED": "The calculation did not go through. Try again in a moment.",
+      "of": "{name}: {problem}",
+      "close": "Close",
+      "ALREADY_THERE": "This invoice is already counted.",
+      "TOO_MANY_INVOICES": "Ten invoices at most for one arrival. This one is not counted."
+    }
   }
 }

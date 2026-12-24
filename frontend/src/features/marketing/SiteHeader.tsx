@@ -9,6 +9,7 @@ import { frame } from "./styles";
 const NAV = [
   { href: "/", label: "Accueil" },
   { href: "/demo", label: "Démo" },
+  { href: "/essayer", label: "Essayer" },
   { href: "/#tarifs", label: "Tarifs" },
   { href: "/#questions", label: "Questions" },
 ];

@@ -139,11 +139,13 @@ export default async function ContainerPage({ params }: Params) {
 
       <FobMissing lines={report.fob_missing_lines} href={unrated ? `/purchase-orders/${unrated.po_id}#taux` : "/purchase-orders"} className="mb-6" />
 
+      {/* What each article costs is what the page is opened for: before the totals it comes from. */}
+      <div className="mb-6"><UnitCostHighlight report={report} /></div>
+
       <ReportTotals report={report} keys={TOTALS} labels={Object.fromEntries(TOTALS.map((k) => [k, t(`totals.${k}`)])) as Record<(typeof TOTALS)[number], string>} />
 
       <div className="space-y-6 mb-6">
         <CostBreakdown report={report} />
-        <UnitCostHighlight report={report} />
         <EstimatePanel report={report} currency={cur} containerId={container.id} />
         <section id="ventilation" className="scroll-mt-6">
           <AllocationPanel key={report.costs.map((c) => c.id).join(",")} containerId={container.id} report={report} />

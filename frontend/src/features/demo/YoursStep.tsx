@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { onDarkButton, primaryButton } from "@/features/marketing/styles";
 import { site } from "@/lib/site";
@@ -29,10 +30,10 @@ export default function YoursStep() {
       title="Et chez vous ?"
       stage={
         <div className="bg-navy-900 p-6 text-white sm:p-10">
-          <h2 className="font-display text-3xl leading-[1.08] text-balance sm:text-4xl">Envoyez-moi une facture et sa commande</h2>
-          <p className="mt-4 text-lg leading-relaxed text-slate-200">Vous recevez le vrai coût de chaque article avant la fin du jour ouvré suivant. C&apos;est gratuit.</p>
+          <h2 className="font-display text-3xl leading-[1.08] text-balance sm:text-4xl">Essayez avec votre facture</h2>
+          <p className="mt-4 text-lg leading-relaxed text-slate-200">Le vrai coût de chaque article s&apos;affiche aussitôt, sans compte.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href={site.quickCheckUrl} className={onDarkButton}>Envoyer une facture</a>
+            <Link href="/essayer" className={onDarkButton}>Déposer une facture</Link>
             <a href={site.bookingUrl} className={`${primaryButton} focus-visible:outline-white`}>Réserver 20 minutes</a>
           </div>
           <button type="button" onClick={copyAddress} aria-live="polite" className="mt-6 text-base text-slate-200 underline-offset-4 hover:underline">{copied ? "Adresse copiée" : <><span className="sr-only">Copier l&apos;adresse </span>{site.contactEmail}</>}</button>

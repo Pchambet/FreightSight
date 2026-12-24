@@ -146,7 +146,7 @@ export default async function SkusPage({ searchParams }: { searchParams: Promise
                     <td className="px-3 py-3 text-right tabular-nums font-medium text-slate-900">{money(s.unit_landed, currency, locale)}</td>
                     <td className="px-3 py-3 text-right tabular-nums text-slate-600">{s.last_unit_landed !== null ? money(s.last_unit_landed, currency, locale) : "—"}</td>
                     <td className="px-3 py-3 text-right"><ChangeBadge value={s.change_pct} locale={locale} /></td>
-                    <td className="px-3 py-3 text-right tabular-nums text-slate-600">{s.sale_price !== null ? money(s.sale_price, currency, locale) : <Link href={`${skuHref(s.sku)}#fiche`} className="text-xs text-blue-700 hover:underline">{t("setPrice")}</Link>}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-slate-600">{s.sale_price !== null ? money(s.sale_price, s.sale_currency ?? currency, locale) : <Link href={`${skuHref(s.sku)}#fiche`} className="text-xs text-blue-700 hover:underline">{t("setPrice")}</Link>}</td>
                     <td className={`px-5 py-3 text-right tabular-nums font-medium ${s.margin_pct !== null && Number(s.margin_pct) < 0 ? "text-red-700" : "text-slate-900"}`}>{s.margin_pct !== null ? pct(s.margin_pct, locale) : "—"}</td>
                   </tr>
                   );

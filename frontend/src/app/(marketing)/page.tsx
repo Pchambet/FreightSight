@@ -7,7 +7,7 @@ import { gains, tour } from "@/features/demo/story";
 import BeforeAfter from "@/features/marketing/BeforeAfter";
 import LandedCostCalculator from "@/features/marketing/LandedCostCalculator";
 import Photo from "@/features/marketing/Photo";
-import { frame, onDarkButton, primaryButton, sectionTitle, textLink } from "@/features/marketing/styles";
+import { darkButton, frame, onDarkButton, primaryButton, sectionTitle, textLink } from "@/features/marketing/styles";
 import { site } from "@/lib/site";
 
 const title = "FreightSight · Retrouvez la marge de vos articles importés";
@@ -47,7 +47,10 @@ export default function LandingPage() {
       <div className={`${frame} pb-6 pt-6 sm:pb-10 sm:pt-10`}>
         <h1 className="font-display text-[clamp(2.75rem,8.2vw,7rem)] leading-[0.95]">Retrouvez votre marge</h1>
         <p className="mt-4 max-w-[46ch] text-lg leading-snug sm:mt-6 sm:text-xl">FreightSight lit les factures de votre transitaire et calcule ce que chaque article importé vous rapporte vraiment.</p>
-        <Link href="/demo" className={`${primaryButton} mt-4 sm:mt-6`}>Voir la démo</Link>
+        <div className="mt-4 flex flex-wrap gap-3 sm:mt-6">
+          <Link href="/demo" className={primaryButton}>Voir la démo</Link>
+          <Link href="/essayer" className={darkButton}>Essayer avec ma facture</Link>
+        </div>
       </div>
       <BeforeAfter />
 
@@ -124,13 +127,14 @@ export default function LandingPage() {
       <section className="bg-navy-900 text-white">
         <div className="relative h-[40vw] max-h-[30rem] min-h-52 overflow-hidden"><Photo name="wake" sizes="100vw" className="object-[50%_40%]" /></div>
         <div className={`${frame} grid gap-x-10 gap-y-6 py-14 lg:grid-cols-12 lg:py-20`}>
-          <h2 className={`${sectionTitle} lg:col-span-6`}>Envoyez-moi une facture</h2>
+          <h2 className={`${sectionTitle} lg:col-span-6`}>Essayez avec une facture</h2>
           <div className="lg:col-span-6">
-            <p className="text-xl leading-relaxed text-slate-100">Je suis Pierre Chambet, ingénieur, et je construis FreightSight seul. Avec une facture et sa commande, je vous renvoie le vrai coût de chaque article avant la fin du jour ouvré suivant. C&apos;est gratuit.</p>
+            <p className="text-xl leading-relaxed text-slate-100">Le vrai coût de chaque article s&apos;affiche aussitôt, sans compte. Votre facture est lue, puis oubliée.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href={site.quickCheckUrl} className={onDarkButton}>Envoyer une facture</a>
+              <Link href="/essayer" className={onDarkButton}>Déposer une facture</Link>
               <a href={site.bookingUrl} className={`${primaryButton} focus-visible:outline-white`}>Réserver 20 minutes</a>
             </div>
+            <p className="mt-8 text-lg leading-relaxed text-slate-200">Je suis Pierre Chambet, ingénieur, et je construis FreightSight seul. Un scan, une facture compliquée&nbsp;? <a href={site.quickCheckUrl} className="font-medium text-white underline underline-offset-4 hover:no-underline">Envoyez-la-moi</a>, je m&apos;en occupe.</p>
           </div>
         </div>
       </section>

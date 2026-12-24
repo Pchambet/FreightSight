@@ -23,6 +23,11 @@ l'écran garde pour lui, puis passe au suivant. Pose la question, tais-toi, puis
 
 Pour mettre **son** coefficient, ou un de ses articles : le calculateur de la page d'accueil, « Et sur vos articles ? ».
 
+**S'il a une facture sous la main** : [/essayer](https://freight-sight-two.vercel.app/essayer). Il dépose le PDF
+lui-même, sans compte, colle ses articles depuis Excel et lit sa vraie marge. C'est la meilleure démo possible :
+c'est la sienne. Sans facture, « Essayer avec un exemple » montre la même chose. Un scan n'est pas lu : la page le
+dit et propose de taper les frais.
+
 Arrête-toi dès qu'il parle de son cas : c'est lui qui a le meilleur exemple. Le seul objectif est de repartir
 avec **une facture de transitaire et la commande correspondante**, ou une date.
 
@@ -38,7 +43,8 @@ avec **une facture de transitaire et la commande correspondante**, ou une date.
 |---|---|
 | « Ce sont de vrais chiffres ? » | La société est fictive, le calcul est celui de l'application. Les ordres de grandeur sont réalistes, ce ne sont pas des devis. |
 | « D'où sort 39,2 % ? L'audit dit 45,7 %. » | 45,7 % est la marge sur le prix d'achat nu ; 39,2 %, celle que l'on croit faire après un coefficient de 1,12. La vraie est 20,6 % dans les deux cas. |
-| « Vous lisez nos factures ? » | Les PDF d'origine, oui. Pas encore les scans ni les photos. |
+| « Vous lisez nos factures ? » | Les PDF d'origine, oui : essayez sur `/essayer`. Pas encore les scans ni les photos. |
+| « Vous gardez ma facture ? » | Sur `/essayer`, non : elle est lue en mémoire et effacée. Dans un compte, oui, avec les coûts qu'elle justifie. |
 | « Une IA voit mes factures ? » | Non : elles sont lues par des règles. À vérifier le jour même dans Paramètres → État du service. |
 | « Vous prévenez avant les retards au port ? » | L'alerte existe dans l'application. L'envoi par e-mail et le suivi automatique des navires ne sont pas encore activés. |
 | « L'accueil montre la chaise à 46,25 €. Je ne peux pas augmenter de 19 %. » | C'est une façon de garder la marge, pas la seule : renégocier l'achat, mieux remplir le conteneur, ou arrêter l'article. Dans tous les cas il faut connaître le chiffre. |
