@@ -5,10 +5,11 @@ import Link from "@/components/ui/AppLink";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Languages, LifeBuoy, Menu, Ship, X } from "lucide-react";
+import { Bell, Languages, LifeBuoy, Menu, X } from "lucide-react";
 import AppNav from "@/components/layout/AppNav";
 import CommandPalette from "@/components/layout/CommandPalette";
 import SampleData from "@/components/layout/SampleData";
+import Logo from "@/components/ui/Logo";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { setLocale } from "@/i18n/actions";
 import { site } from "@/lib/site";
@@ -66,13 +67,8 @@ export default function AppHeader({ unreadAlerts = 0, orgName, hasSampleData = f
   }, [open]);
 
   const brand = (dark: boolean) => (
-    <Link href={site.appHome} className="flex items-center gap-2 shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
-      <span className="bg-blue-600 p-1.5 rounded-md">
-        <Ship className="w-4 h-4 text-white" aria-hidden />
-      </span>
-      <span className={`text-lg font-semibold tracking-tight ${dark ? "text-white" : "text-slate-900"}`}>
-        Freight<span className={dark ? "text-blue-400" : "text-blue-600"}>Sight</span>
-      </span>
+    <Link href={site.appHome} className="flex shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+      <Logo onDark={dark} />
     </Link>
   );
 

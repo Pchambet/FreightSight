@@ -1,4 +1,9 @@
-# FreightSight
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo.svg" alt="FreightSight" height="44">
+  </picture>
+</h1>
 
 Landed cost per SKU for importers: every freight, port, customs and haulage charge allocated down to the
 purchase-order line, in Decimal, to the cent, with the method written on each cost.

@@ -39,6 +39,7 @@ for (const { path, name } of PUBLIC_PAGES) {
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(page).toHaveTitle(/FreightSight/);
+    await expect(page.locator("header").getByRole("img", { name: "FreightSight" })).toBeVisible();
     // A booking link is the point of every public page.
     await expect(page.locator('a[href*="cal.com"], a[href*="calendly"], a[href^="mailto:"]').first()).toHaveCount(1);
   });
@@ -52,6 +53,14 @@ for (const { path, name } of PUBLIC_PAGES) {
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   });
 }
+
+test("a tab, a bookmark and a phone's home screen each get the mark", async ({ page, request }) => {
+  await page.goto("/demo");
+  for (const [rel, file] of [["icon", "/icon.svg"], ["icon", "/favicon.ico"], ["apple-touch-icon", "/apple-icon.png"]]) {
+    const href = await page.locator(`link[rel="${rel}"][href^="${file}"]`).getAttribute("href");
+    expect((await request.get(href!)).status(), file).toBe(200);
+  }
+});
 
 test("the privacy policy renders without a session, names who answers and links the CNIL", async ({ page }) => {
   const response = await page.goto("/confidentialite");

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { BOX, CRANE, LOGO, NAME } from "@/lib/brand";
 import ContainerView, { BLUE, NAVY } from "./ContainerView";
 
 /**
@@ -14,8 +15,10 @@ export function renderOgImage(headline: string, topic: string) {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "52px 60px", backgroundColor: BLUE, color: "#ffffff" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 32 }}>
-          <span>FreightSight</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 32 }}>
+          <svg viewBox={`0 0 ${LOGO.width} ${LOGO.height}`} width={LOGO.width * 1.5} height={LOGO.height * 1.5}>
+            <path d={CRANE} fill="#ffffff" /><path d={BOX} fill={NAVY} /><path d={NAME} fill="#ffffff" />
+          </svg>
           <span>{topic}</span>
         </div>
         <div style={{ display: "flex", fontSize: 78, lineHeight: 1.04, letterSpacing: -3, maxWidth: 1040 }}>{headline}</div>

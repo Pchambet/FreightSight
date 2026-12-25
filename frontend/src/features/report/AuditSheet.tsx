@@ -1,6 +1,7 @@
 import Link from "@/components/ui/AppLink";
 import { getTranslations } from "next-intl/server";
 import ScrollRegion from "@/components/shared/ScrollRegion";
+import Logo from "@/components/ui/Logo";
 import { monthTitle } from "@/features/overview/period";
 import { WithoutChargeLine } from "@/features/report/WithoutCharge";
 import { band, bandFigure, h2, num, section, sheet, sheetFooter, sheetHeader, table, tdc, thc, thead, wide } from "@/features/report/sheetStyles";
@@ -371,7 +372,7 @@ export default async function AuditSheet({ audit, header, locale }: { audit: Aud
 
       <footer className={sheetFooter}>
         <span>{t("footer")}</span>
-        <span className="font-medium text-slate-700">FreightSight</span>
+        <Logo className="h-4" />
       </footer>
     </article>
   );

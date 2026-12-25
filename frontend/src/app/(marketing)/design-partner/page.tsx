@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Logo from "@/features/marketing/Logo";
+import Logo from "@/components/ui/Logo";
 import { frame, pageTitle, primaryButton, textLink } from "@/features/marketing/styles";
 import { site } from "@/lib/site";
 

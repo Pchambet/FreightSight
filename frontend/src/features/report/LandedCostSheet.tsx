@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import ScrollRegion from "@/components/shared/ScrollRegion";
+import Logo from "@/components/ui/Logo";
 import { band, bandFigure, h2, num, section, sheet, sheetFooter, sheetHeader, table, tdc, thc, thead, wide } from "@/features/report/sheetStyles";
 import { heldParams } from "@/features/report/WithoutCharge";
 import type { LandedCostReport } from "@/lib/api/client";
@@ -151,7 +152,7 @@ export default async function LandedCostSheet({ header, report, locale }: { head
 
       <footer className={sheetFooter}>
         <span>{t("footer")}</span>
-        <span className="font-medium text-slate-700">FreightSight</span>
+        <Logo className="h-4" />
       </footer>
     </article>
   );

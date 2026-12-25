@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Ship } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import Logo from "@/components/ui/Logo";
 import AuditSheet from "@/features/report/AuditSheet";
 import LandedCostSheet from "@/features/report/LandedCostSheet";
 import PrintButton from "@/features/report/PrintButton";
@@ -64,10 +64,7 @@ export default async function SharedReportPage({ params }: Params) {
     <div lang={locale} className="min-h-screen bg-slate-100 print:bg-white">
       <header className="print:hidden border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-[52rem] px-4 h-14 flex items-center justify-between gap-3">
-          <a href={site.url} className="flex items-center gap-2" rel="noopener noreferrer" referrerPolicy="no-referrer">
-            <span className="bg-blue-600 p-1.5 rounded-md"><Ship className="w-4 h-4 text-white" aria-hidden /></span>
-            <span className="text-lg font-semibold tracking-tight">Freight<span className="text-blue-600">Sight</span></span>
-          </a>
+          <a href={site.url} rel="noopener noreferrer" referrerPolicy="no-referrer"><Logo /></a>
           <PrintButton label={t("actions.print")} />
         </div>
       </header>

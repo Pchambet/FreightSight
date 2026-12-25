@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 import SiteHeader from "@/features/marketing/SiteHeader";
 import { frame } from "@/features/marketing/styles";
 import { displayFont } from "@/lib/displayFont";
@@ -17,7 +18,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <SiteHeader />
       <div className="flex-1">{children}</div>
       <footer className="bg-navy-950 text-base text-slate-300 print:hidden">
-        <div className={`${frame} flex flex-wrap gap-x-7 gap-y-3 py-10 [&_a:hover]:text-white [&_a:hover]:underline [&_a]:underline-offset-4`}>
+        <div className={`${frame} flex pt-10`}><Link href="/"><Logo onDark /></Link></div>
+        <div className={`${frame} flex flex-wrap gap-x-7 gap-y-3 pb-10 pt-6 [&_a:hover]:text-white [&_a:hover]:underline [&_a]:underline-offset-4`}>
           <Link href="/design-partner">Programme pilote</Link>
           <Link href="/surestaries">Calculateur de surestaries</Link>
           <Link href="/securite">Sécurité</Link>

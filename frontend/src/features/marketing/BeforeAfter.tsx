@@ -6,8 +6,8 @@ import { chair } from "@/features/demo/story";
 function PriceBar({ sale, margin, tones, className }: { sale: number; margin: number; tones: string[]; className: string }) {
   const parts = [["Achat", chair.bought], ["Frais", sale - margin - chair.bought], ["Marge", margin]] as const;
   return (
-    <div className={`mt-5 flex h-14 text-base font-medium sm:mt-8 sm:h-24 ${className}`} style={{ width: `${(sale / chair.fairPrice) * 100}%` }} aria-hidden>
-      {parts.map(([name, value], i) => <div key={name} className={`flex items-end p-2 ${tones[i]}`} style={{ width: `${(value / sale) * 100}%` }}>{name}</div>)}
+    <div className={`mt-5 flex h-14 text-sm font-medium sm:mt-8 sm:h-24 sm:text-base ${className}`} style={{ width: `${(sale / chair.fairPrice) * 100}%` }} aria-hidden>
+      {parts.map(([name, value], i) => <div key={name} className={`flex items-end p-1.5 sm:p-2 ${tones[i]}`} style={{ width: `${(value / sale) * 100}%` }}>{name}</div>)}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import Link from "@/components/ui/AppLink";
 import { X } from "lucide-react";
+import Logo from "@/components/ui/Logo";
 import { site } from "@/lib/site";
 import AccountLink from "./AccountLink";
-import Logo from "./Logo";
 import MobileNav from "./MobileNav";
 import { frame } from "./styles";
 
