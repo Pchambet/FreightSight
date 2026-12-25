@@ -38,7 +38,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             would only make those pages heavier. The application's own layout provides the messages its
             client components use; a client component outside it brings its own. */}
         <NextIntlClientProvider messages={null}>
-          <ClerkProvider nonce={nonce} localization={clerkLocalization(locale)} taskUrls={{ "choose-organization": "/choose-organization" }} afterSignOutUrl="/">
+          {/* Without a domain of our own the sign-in runs on Clerk's development instance (docs/04_ops_railway_vercel.md);
+              its orange « Development mode » says nothing to a customer. */}
+          <ClerkProvider nonce={nonce} localization={clerkLocalization(locale)} taskUrls={{ "choose-organization": "/choose-organization" }} afterSignOutUrl="/" appearance={{ options: { unsafe_disableDevelopmentModeWarnings: true } }}>
             {children}
             <Toaster position="top-right" richColors toastOptions={{ style: { fontSize: "1rem" } }} />
           </ClerkProvider>
