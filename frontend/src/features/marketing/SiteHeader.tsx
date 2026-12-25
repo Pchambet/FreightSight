@@ -23,7 +23,7 @@ export default function SiteHeader({ inDemo = false }: { inDemo?: boolean }) {
   return (
     <header className="sticky top-0 z-20 bg-white print:hidden">
       <div className={`${frame} flex h-16 items-center gap-2 lg:gap-8`}>
-        <Link href="/" aria-label="FreightSight, accueil"><Logo /></Link>
+        <Link href="/" aria-label="FreightSight, accueil"><Logo className="h-5 sm:h-6" /></Link>
         {inDemo ? null : <nav aria-label="Navigation principale" className="hidden items-center gap-6 text-base lg:flex">
           {NAV.map((n) => <Link key={n.href} href={n.href} className="text-slate-700 hover:text-blue-700">{n.label}</Link>)}
         </nav>}
